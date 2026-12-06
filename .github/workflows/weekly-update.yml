@@ -74,11 +74,22 @@ jobs:
           print("page data OK")
           EOF
 
-      - name: Keep the report
+      - name: Keep the report and select PR paths
+        id: pr_paths
         if: steps.enrich.outputs.items != '0'
         run: |
           mkdir -p updates
           cp build/report.md "updates/$(date -u +%Y-%m-%d).md"
+          briefings=$(git ls-files --cached --others --exclude-standard -- 'briefings/*.json')
+          {
+            echo 'paths<<EOF'
+            echo 'index.html'
+            echo 'updates/*.md'
+            if [[ -n "$briefings" ]]; then
+              echo 'briefings/*.json'
+            fi
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
 
       - name: Open pull request
         if: steps.enrich.outputs.items != '0'
@@ -86,10 +97,7 @@ jobs:
         with:
           branch: bot/weekly-update
           delete-branch: true
-          add-paths: |
-            index.html
-            updates/*.md
-            briefings/*.json
+          add-paths: ${{ steps.pr_paths.outputs.paths }}
           commit-message: "Weekly PQC update"
           title: "Weekly PQC update (${{ steps.enrich.outputs.changed == 'true' && 'drafted edits' || 'digest' }})"
           body-path: build/report.md
