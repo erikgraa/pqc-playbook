@@ -1,0 +1,95 @@
+name: Weekly PQC update
+
+# Every Monday: fetch PQC news from the feeds in scripts/update/sources.json,
+# optionally draft edits with an LLM, and open a pull request for human review.
+# Nothing is merged automatically.
+#
+# Enrichment provider: the first one configured wins (or force it with the
+# ENRICH_PROVIDER repo variable: anthropic | foundry | copilot).
+#   Anthropic  secret ANTHROPIC_API_KEY            (variable ANTHROPIC_MODEL optional)
+#   Foundry    secrets FOUNDRY_ENDPOINT, FOUNDRY_API_KEY, variable FOUNDRY_MODEL (deployment name)
+#   Copilot    secret COPILOT_GITHUB_TOKEN (fine-grained PAT with "Copilot Requests")
+#   none       digest-only PR
+on:
+  schedule:
+    - cron: "23 5 * * 1"   # Mondays 05:23 UTC
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Look-back window in days (use e.g. 28 to backfill after adding a key)"
+        required: false
+        default: "8"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: weekly-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HAS_COPILOT: ${{ secrets.COPILOT_GITHUB_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch candidate items
+        run: python scripts/update/fetch_sources.py --days "${{ inputs.days || '8' }}"
+
+      - name: Install Copilot CLI (only if that provider is configured)
+        if: env.HAS_COPILOT == 'true'
+        run: npm install -g @github/copilot
+
+      - name: Draft updates
+        id: enrich
+        env:
+          ENRICH_PROVIDER: ${{ vars.ENRICH_PROVIDER }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL }}
+          FOUNDRY_ENDPOINT: ${{ secrets.FOUNDRY_ENDPOINT }}
+          FOUNDRY_API_KEY: ${{ secrets.FOUNDRY_API_KEY }}
+          FOUNDRY_MODEL: ${{ vars.FOUNDRY_MODEL }}
+          FOUNDRY_API_STYLE: ${{ vars.FOUNDRY_API_STYLE }}
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+          COPILOT_MODEL: ${{ vars.COPILOT_MODEL }}
+        run: python scripts/update/enrich.py
+
+      - name: Validate page data
+        run: |
+          python - <<'EOF'
+          import json, sys
+          sys.path.insert(0, "scripts/update")
+          import qdata
+          d = qdata.load()
+          assert d["news"]["items"] and d["timeline"] and d["vendors"], "page data is missing sections"
+          assert "<" not in json.dumps(d), "markup found in page data"
+          print("page data OK")
+          EOF
+
+      - name: Keep the report
+        if: steps.enrich.outputs.items != '0'
+        run: |
+          mkdir -p updates
+          cp build/report.md "updates/$(date -u +%Y-%m-%d).md"
+
+      - name: Open pull request
+        if: steps.enrich.outputs.items != '0'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: bot/weekly-update
+          delete-branch: true
+          add-paths: |
+            index.html
+            updates/*.md
+          commit-message: "Weekly PQC update"
+          title: "Weekly PQC update (${{ steps.enrich.outputs.changed == 'true' && 'drafted edits' || 'digest' }})"
+          body-path: build/report.md
+          labels: weekly-update

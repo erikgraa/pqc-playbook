@@ -1,0 +1,20 @@
+{
+  "_comment": "Feeds checked weekly. 'filter': true keeps only items matching the PQC keyword list. Broken feeds are reported in the PR, not fatal.",
+  "window_days": 8,
+  "keywords": "post[- ]?quantum|quantum[- ](safe|resistant|computer|threat)|\\bPQC\\b|ML-?KEM|ML-?DSA|SLH-?DSA|FN-?DSA|Kyber|Dilithium|Falcon|SPHINCS|\\bHQC\\b|CNSA|X25519MLKEM|MLKEM|harvest[- ]now|Q-?day|P-256|secp256r1|Merkle Tree Cert|crypto[- ]?agility|lattice|IR 8547|FIPS 20[3-6]",
+  "sources": [
+    {"name": "Cloudflare blog · post-quantum", "url": "https://blog.cloudflare.com/tag/post-quantum/rss", "kind": "vendor", "filter": false},
+    {"name": "Google Security blog", "url": "https://security.googleblog.com/feeds/posts/default", "kind": "vendor", "filter": true},
+    {"name": "Chromium blog", "url": "https://blog.chromium.org/feeds/posts/default", "kind": "vendor", "filter": true},
+    {"name": "AWS Security blog", "url": "https://aws.amazon.com/blogs/security/feed/", "kind": "vendor", "filter": true},
+    {"name": "Microsoft Security blog", "url": "https://www.microsoft.com/en-us/security/blog/feed/", "kind": "vendor", "filter": true},
+    {"name": "NIST CSRC news", "url": "https://csrc.nist.gov/csrc/media/feeds/metafeeds/all.rss", "kind": "standards", "filter": true},
+    {"name": "UK NCSC", "url": "https://www.ncsc.gov.uk/api/1/services/v1/all-rss-feed.xml", "kind": "government", "filter": true},
+    {"name": "OpenSSL releases", "url": "https://github.com/openssl/openssl/releases.atom", "kind": "software", "filter": false},
+    {"name": "OpenSSH portable tags", "url": "https://github.com/openssh/openssh-portable/tags.atom", "kind": "software", "filter": false},
+    {"name": "liboqs releases", "url": "https://github.com/open-quantum-safe/liboqs/releases.atom", "kind": "software", "filter": false},
+    {"name": "Filippo Valsorda", "url": "https://words.filippo.io/rss/", "kind": "expert", "filter": true},
+    {"name": "The Hacker News", "url": "https://feeds.feedburner.com/TheHackersNews", "kind": "press", "filter": true},
+    {"name": "BleepingComputer", "url": "https://www.bleepingcomputer.com/feed/", "kind": "press", "filter": true}
+  ]
+}

@@ -4,412 +4,1252 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Q-Ready · Post-Quantum Cryptography Field Guide</title>
-<meta name="description" content="A practical field guide to post-quantum cryptography: timelines, vendors, hardening SSH/TLS, and PQ PKI.">
-<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta name="description" content="A practical field guide to post-quantum cryptography: what to do first, deadlines, vendor status, copy-paste hardening for SSH/TLS/VPN, and PQ PKI.">
+<meta property="og:title" content="Q-Ready · Post-Quantum Cryptography Field Guide">
+<meta property="og:description" content="What to do first, the deadlines, who ships what, and copy-paste hardening for SSH, TLS, VPN and PKI.">
+<meta name="theme-color" content="#070914">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="PQC Field Guide logo"%3E%3Cdefs%3E%3ClinearGradient id="g" x1="0" y1="0" x2="1" y2="1"%3E%3Cstop offset="0" stop-color="%237c5cff"/%3E%3Cstop offset="1" stop-color="%2300e0c6"/%3E%3C/linearGradient%3E%3CradialGradient id="glow" cx="0.5" cy="0.5" r="0.5"%3E%3Cstop offset="0" stop-color="%23fff"/%3E%3Cstop offset="0.35" stop-color="%2300e0c6"/%3E%3Cstop offset="1" stop-color="%2300e0c6" stop-opacity="0"/%3E%3C/radialGradient%3E%3CclipPath id="shield"%3E%3Cpath d="M64 8 L108 24 V60 C108 88 90 108 64 120 C38 108 20 88 20 60 V24 Z"/%3E%3C/clipPath%3E%3C/defs%3E%3Cpath d="M64 8 L108 24 V60 C108 88 90 108 64 120 C38 108 20 88 20 60 V24 Z" fill="%230d1024" stroke="url%28%23g%29" stroke-width="5" stroke-linejoin="round"/%3E%3Cg clip-path="url%28%23shield%29" stroke="url%28%23g%29" stroke-width="1.4" opacity="0.55"%3E%3Cpath d="M10 30 L118 46 M10 50 L118 66 M10 70 L118 86 M10 90 L118 106"/%3E%3Cpath d="M34 0 L22 128 M54 0 L42 128 M74 0 L62 128 M94 0 L82 128 M114 0 L102 128"/%3E%3C/g%3E%3Cg fill="url%28%23g%29"%3E%3Ccircle cx="31.6" cy="37.2" r="2.6"/%3E%3Ccircle cx="51.4" cy="40.1" r="2.6"/%3E%3Ccircle cx="71.1" cy="43" r="2.6"/%3E%3Ccircle cx="90.9" cy="45.9" r="2.6"/%3E%3Ccircle cx="29.7" cy="57.4" r="2.6"/%3E%3Ccircle cx="49.5" cy="60.3" r="2.6"/%3E%3Ccircle cx="89" cy="66.1" r="2.6"/%3E%3Ccircle cx="27.8" cy="77.6" r="2.6"/%3E%3Ccircle cx="47.6" cy="80.5" r="2.6"/%3E%3Ccircle cx="67.3" cy="83.4" r="2.6"/%3E%3Ccircle cx="87.1" cy="86.3" r="2.6"/%3E%3Ccircle cx="45.7" cy="100.7" r="2.6"/%3E%3Ccircle cx="65.4" cy="103.6" r="2.6"/%3E%3C/g%3E%3Ccircle cx="69.2" cy="63.2" r="16" fill="url%28%23glow%29"/%3E%3Ccircle cx="69.2" cy="63.2" r="4.2" fill="%23fff"/%3E%3Cellipse cx="69.2" cy="63.2" rx="13" ry="5" fill="none" stroke="%23fff" stroke-width="1.2" opacity="0.8" transform="rotate%28-30 69.2 63.2%29"/%3E%3C/svg%3E" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<script>document.documentElement.dataset.theme=localStorage.getItem('qready-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script>
+(()=>{let t;try{t=localStorage.getItem('qready-theme')}catch(e){}
+document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
+let m;try{m=localStorage.getItem('qready-mode')}catch(e){}document.documentElement.dataset.mode=m||'transition'})();
+</script>
 <style>
 :root{
-  --bg:#070914;--bg2:#0d1024;--card:#11152e;--line:#232a52;--text:#e7e9ff;--mute:#9aa1d0;
+  --bg:#070914;--bg2:#0b0e20;--card:#10142b;--card2:#141936;--line:#222850;--line2:#2d3466;--text:#e9ebff;--mute:#99a0cf;--faint:#6b72a3;
   --a:#7c5cff;--b:#00e0c6;--warn:#ffb547;--bad:#ff5c7a;--ok:#33e29b;
   --grad:linear-gradient(135deg,var(--a),var(--b));
-  --nav:rgba(7,9,20,.75);--orb:radial-gradient(circle,#1b2150,#0b0e22);--well:#0a0d1f;--on-grad:#050713;
-  --code:#060816;--code-text:#cfd3ff;--code-cm:#5d6596;color-scheme:dark;
-  --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  --nav:rgba(7,9,20,.72);--well:#0a0d1f;--on-grad:#050713;
+  --code:#060816;--code-text:#cfd3ff;--code-cm:#5d6596;
+  --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 20px 40px -24px rgba(0,0,0,.6);
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+  --r:16px;color-scheme:dark;
 }
-
 [data-theme=light]{
-  --bg:#f6f7fc;--bg2:#eef0fa;--card:#ffffff;--line:#dfe2f0;--text:#141833;--mute:#5a6085;
-  --a:#6a46ff;--b:#00a896;--warn:#c27400;--bad:#d92c52;--ok:#0e9f62;
-  --nav:rgba(246,247,252,.8);--orb:radial-gradient(circle,#ffffff,#e9ecf8);--well:#eceff8;--on-grad:#ffffff;
-  --code:#0f1229;--code-text:#d7dbff;--code-cm:#7f88bd;color-scheme:light;
+  --bg:#f5f6fb;--bg2:#eceff8;--card:#ffffff;--card2:#f7f8fd;--line:#dfe2f0;--line2:#cfd4ea;--text:#121631;--mute:#565c82;--faint:#8a90b3;
+  --a:#6a46ff;--b:#009e8d;--warn:#b86e00;--bad:#d42a50;--ok:#0b9a5e;
+  --nav:rgba(245,246,251,.8);--well:#eceff8;--on-grad:#ffffff;
+  --code:#0f1229;--code-text:#d7dbff;--code-cm:#7f88bd;
+  --shadow:0 1px 2px rgba(20,24,51,.04),0 10px 30px -12px rgba(20,24,51,.12);color-scheme:light;
 }
-[data-theme=light] .card{box-shadow:0 1px 2px rgba(20,24,51,.04),0 8px 24px rgba(20,24,51,.06)}
-[data-theme=light] .hero .logo-big{filter:drop-shadow(0 20px 40px rgba(106,70,255,.25))}
-[data-theme=light] .code{border-color:#1d2247}
-[data-theme=light] .code .lbl{color:#9aa1d0;border-color:#1d2247}
-[data-theme=light] .copy{background:#1a1f40;border-color:#2a3166;color:#9aa1d0}
-[data-theme=light] #lattice{opacity:.6}
-.theme-btn{background:var(--card);border:1px solid var(--line);color:var(--text);width:38px;height:38px;border-radius:10px;cursor:pointer;font-size:1.05rem;display:grid;place-items:center;margin-left:.4rem;transition:transform .3s}
-.theme-btn:hover{transform:rotate(20deg)}
-@media (max-width:900px){.theme-btn{margin-left:auto}}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
-a{color:var(--b)}
-#lattice{position:fixed;inset:0;z-index:-1;opacity:.5}
-nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:1.5rem;padding:.8rem 2rem;background:var(--nav);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-nav .brand{display:flex;align-items:center;gap:.6rem;font-weight:800;text-decoration:none;color:var(--text);letter-spacing:-.02em}
-nav .brand img{width:32px;height:32px}
-nav .links{display:flex;gap:1.2rem;margin-left:auto;flex-wrap:wrap}
-nav .links a{color:var(--mute);text-decoration:none;font-size:.9rem;font-weight:500}
-nav .links a:hover{color:var(--text)}
-section{max-width:1180px;margin:0 auto;padding:5rem 2rem 2rem}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:var(--b);text-underline-offset:3px}
+code{font-family:var(--mono);font-size:.86em;background:var(--well);border:1px solid var(--line);padding:.05em .35em;border-radius:6px}
+:focus-visible{outline:2px solid var(--b);outline-offset:2px;border-radius:6px}
+.ic{width:1em;height:1em;flex:none;vertical-align:-.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#lattice{position:fixed;inset:0;z-index:-1;opacity:.55;pointer-events:none}
+.glow{position:fixed;z-index:-1;pointer-events:none;width:900px;height:900px;border-radius:50%;filter:blur(120px);opacity:.16}
+.glow.g1{background:var(--a);top:-450px;left:-300px}.glow.g2{background:var(--b);top:-300px;right:-450px;opacity:.1}
+[data-theme=light] .glow{opacity:.09}
+
+/* nav */
+.progress-top{position:fixed;top:0;left:0;height:2px;background:var(--grad);z-index:20;width:0}
+nav{position:sticky;top:0;z-index:10;background:var(--nav);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);border-bottom:1px solid var(--line)}
+.nav-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:1rem;padding:.7rem 1.5rem}
+.brand{display:flex;align-items:center;gap:.6rem;font-weight:800;text-decoration:none;color:var(--text);letter-spacing:-.02em;font-size:1.05rem}
+.brand .logo{width:30px;height:30px;flex:none}
+.brand small{font-family:var(--mono);font-size:.62rem;font-weight:400;color:var(--faint);letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);border-radius:6px;padding:.05rem .35rem}
+.links{display:flex;gap:.15rem;margin-left:auto;align-items:center}
+.links .grp{font-family:var(--mono);font-size:.62rem;color:var(--faint);text-transform:uppercase;letter-spacing:.12em;margin:0 .2rem 0 .7rem}
+.links a{color:var(--mute);text-decoration:none;font-size:.86rem;font-weight:500;padding:.35rem .55rem;border-radius:8px;transition:color .15s,background .15s}
+.links a:hover{color:var(--text);background:var(--card)}
+.links a.active{color:var(--text);background:var(--card2);box-shadow:inset 0 -2px 0 var(--b)}
+.icon-btn{background:var(--card);border:1px solid var(--line);color:var(--text);width:36px;height:36px;border-radius:10px;cursor:pointer;display:grid;place-items:center;font-size:1rem;flex:none}
+.icon-btn:hover{border-color:var(--line2)}
+#menuBtn{display:none}
+.theme-btn .moon{display:none}[data-theme=light] .theme-btn .moon{display:block}[data-theme=light] .theme-btn .sun{display:none}
+
+/* layout */
+section{max-width:1180px;margin:0 auto;padding:5.5rem 1.5rem 1rem}
 h1,h2,h3{letter-spacing:-.03em;line-height:1.15}
-h2{font-size:2.2rem;margin:0 0 .4rem}
-h2 + .lede{color:var(--mute);margin:0 0 2rem;max-width:760px}
+h2{font-size:clamp(1.8rem,3.4vw,2.4rem);margin:.3rem 0 .5rem}
+.lede{color:var(--mute);margin:0 0 2rem;max-width:760px;font-size:1.02rem}
 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.eyebrow{font-family:var(--mono);font-size:.78rem;text-transform:uppercase;letter-spacing:.18em;color:var(--b)}
+.eyebrow{font-family:var(--mono);font-size:.74rem;text-transform:uppercase;letter-spacing:.18em;color:var(--b);display:inline-flex;gap:.6rem;align-items:center}
+.eyebrow .part{color:var(--faint)}
+.part-head{max-width:1180px;margin:5rem auto -3.5rem;padding:0 1.5rem;display:flex;align-items:center;gap:1rem;font-family:var(--mono);font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
+.part-head::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line2),transparent)}
+.part-head b{color:var(--text);font-weight:600}
+
+.card{background:linear-gradient(180deg,rgba(255,255,255,.025),transparent 60%),var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.5rem;box-shadow:var(--shadow)}
+.grid{display:grid;gap:1rem}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.75rem 1.2rem;border-radius:12px;font-weight:600;text-decoration:none;border:1px solid var(--line2);color:var(--text);background:var(--card);cursor:pointer;font:inherit;font-weight:600;transition:transform .15s,border-color .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);border-color:var(--b)}
+.btn.primary{background:var(--grad);border:0;color:var(--on-grad);box-shadow:0 10px 30px -10px rgba(124,92,255,.6)}
+.btn.sm{padding:.4rem .8rem;font-size:.82rem;border-radius:9px}
+.muted{color:var(--mute)}.small{font-size:.82rem}
 
 /* hero */
-.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:3rem;align-items:center;min-height:82vh;padding-top:3rem}
-.hero h1{font-size:clamp(2.6rem,6vw,4.6rem);margin:.6rem 0 1rem;font-weight:800}
-.hero p{font-size:1.15rem;color:var(--mute);max-width:560px}
-.hero .logo-big{width:100%;max-width:340px;justify-self:center;filter:drop-shadow(0 0 60px rgba(0,224,198,.35));animation:float 6s ease-in-out infinite}
-@keyframes float{50%{transform:translateY(-12px)}}
-.cta{display:flex;gap:1rem;margin-top:2rem;flex-wrap:wrap}
-.btn{padding:.8rem 1.3rem;border-radius:12px;font-weight:600;text-decoration:none;border:1px solid var(--line);color:var(--text);background:var(--card);cursor:pointer;font:inherit}
-.btn.primary{background:var(--grad);border:0;color:var(--on-grad)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:3rem}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem}
-.stat b{display:block;font-size:1.6rem}
-.stat span{color:var(--mute);font-size:.82rem}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:3.5rem;align-items:center;padding-top:4.5rem;padding-bottom:0}
+.hero h1{font-size:clamp(2.5rem,5.6vw,4.4rem);margin:.8rem 0 1.1rem;font-weight:800;letter-spacing:-.045em}
+.hero p.sub{font-size:1.14rem;color:var(--mute);max-width:560px;margin:0}
+.hero p.sub b{color:var(--text);font-weight:600}
+.cta{display:flex;gap:.8rem;margin-top:2rem;flex-wrap:wrap}
+.live{position:relative;overflow:hidden;padding:0}
+.live::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:linear-gradient(160deg,var(--line2),transparent 40%,transparent 60%,var(--line2));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.live-head{display:flex;justify-content:space-between;align-items:center;padding:.9rem 1.2rem;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.live-head .dot{width:8px;height:8px;border-radius:50%;background:var(--faint);display:inline-block;margin-right:.5rem}
+.live[data-s=ok] .live-head .dot{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.live[data-s=bad] .live-head .dot{background:var(--warn)}
+.live-body{padding:1.6rem 1.4rem 1.3rem;display:grid;grid-template-columns:auto 1fr;gap:1.3rem;align-items:center}
+.orb{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;font-size:2.4rem;background:radial-gradient(circle at 50% 35%,var(--card2),var(--well));border:2px solid var(--line2);color:var(--faint);transition:.4s;position:relative}
+.orb .ic{stroke-width:1.6}
+.live[data-s=ok] .orb{border-color:var(--ok);color:var(--ok);box-shadow:0 0 50px -6px rgba(51,226,155,.55)}
+.live[data-s=bad] .orb{border-color:var(--warn);color:var(--warn);box-shadow:0 0 40px -8px rgba(255,181,71,.45)}
+.live[data-s=load] .orb{animation:spin 1.2s linear infinite;border-top-color:var(--b)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.live h3{margin:0 0 .3rem;font-size:1.2rem}
+.live .hint{color:var(--mute);font-size:.88rem;margin:0}
+.kvgrid{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
+.kvgrid div{padding:.8rem 1.2rem;border-right:1px solid var(--line);min-width:0}
+.kvgrid div:last-child{border-right:0}
+.kvgrid span{display:block;font-family:var(--mono);font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.kvgrid b{font-family:var(--mono);font-size:.82rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.live-foot{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.8rem 1.2rem;border-top:1px solid var(--line);background:var(--well)}
+.live-foot small{color:var(--faint);font-size:.76rem}
 
-.card{background:linear-gradient(180deg,rgba(255,255,255,.03),transparent),var(--card);border:1px solid var(--line);border-radius:18px;padding:1.5rem}
-.grid{display:grid;gap:1.2rem}
-.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.stats{max-width:1180px;margin:3.5rem auto 0;padding:0 1.5rem}
+.stats-in{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:var(--r);background:var(--card);box-shadow:var(--shadow)}
+.stat{padding:1.2rem 1.4rem;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat b{display:block;font-size:2rem;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.stat span{color:var(--mute);font-size:.84rem}
 
-/* browser check */
-.check{display:grid;grid-template-columns:auto 1fr;gap:1.5rem;align-items:center}
-.orb{width:110px;height:110px;border-radius:50%;display:grid;place-items:center;font-size:2.6rem;background:var(--orb);border:2px solid var(--line);transition:.4s}
-.orb.ok{border-color:var(--ok);box-shadow:0 0 50px rgba(51,226,155,.45)}
-.orb.bad{border-color:var(--warn);box-shadow:0 0 50px rgba(255,181,71,.35)}
-.kv{font-family:var(--mono);font-size:.9rem;color:var(--mute)}
-.kv b{color:var(--text)}
+/* news ribbon + briefing */
+.ribbon{display:inline-flex;align-items:center;gap:.6rem;padding:.3rem .8rem .3rem .35rem;border-radius:99px;border:1px solid color-mix(in srgb,var(--bad) 45%,transparent);background:color-mix(in srgb,var(--bad) 8%,transparent);color:var(--text);text-decoration:none;font-size:.82rem;margin-bottom:1.2rem;transition:border-color .15s}
+.ribbon:hover{border-color:var(--bad)}
+.ribbon b{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;background:var(--bad);color:#fff;padding:.12rem .5rem;border-radius:99px}
+.ribbon .ic{color:var(--mute)}
+.brief{display:grid;grid-template-columns:1.25fr .75fr;gap:1rem;align-items:start}
+.feed{padding:0}
+.feed-h{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.3rem;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.item-n{display:grid;grid-template-columns:62px 1fr;gap:1rem;padding:1rem 1.3rem;border-bottom:1px solid var(--line)}
+.item-n:last-child{border-bottom:0}
+.item-n time{font-family:var(--mono);font-size:.74rem;color:var(--b);line-height:1.3;padding-top:.15rem}
+.item-n time small{display:block;color:var(--faint);font-size:.66rem}
+.item-n h3{margin:0 0 .25rem;font-size:1rem;letter-spacing:-.01em;line-height:1.35}
+.item-n p{margin:0;color:var(--mute);font-size:.88rem}
+.item-n .src{display:inline-flex;gap:.3rem;align-items:center;font-size:.76rem;margin-top:.35rem;text-decoration:none;font-family:var(--mono)}
+.item-n .src:hover{text-decoration:underline}
+.sev{font-family:var(--mono);font-size:.62rem;padding:.08rem .4rem;border-radius:5px;margin-left:.4rem;vertical-align:.12em;letter-spacing:.04em}
+.sev.act{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.sev.calm{background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--ok)}
+.sev.info{background:color-mix(in srgb,var(--b) 12%,transparent);color:var(--b)}
+.take{position:sticky;top:90px;display:flex;flex-direction:column;gap:1rem}
+.take h3{margin:0;font-size:1.15rem}
+.take ol{margin:0;padding-left:1.2rem;color:var(--mute);font-size:.89rem}
+.take li{margin:.55rem 0}.take li b{color:var(--text)}
+.take .note{font-size:.76rem;color:var(--faint);border-top:1px solid var(--line);padding-top:.8rem;margin:0}
+.countdown{display:flex;gap:1rem;align-items:center;padding:1rem 1.2rem;border-radius:12px;background:color-mix(in srgb,var(--warn) 9%,transparent);border:1px solid color-mix(in srgb,var(--warn) 40%,transparent)}
+.countdown b{font-size:2.1rem;font-weight:800;letter-spacing:-.03em;line-height:1;color:var(--warn)}
+.countdown span{font-size:.84rem;color:var(--text)}
+.countdown a{font-weight:600;text-decoration:none}
 
-/* algos */
-.algo h3{margin:.2rem 0;font-size:1.25rem}
-.tag{display:inline-block;font-family:var(--mono);font-size:.7rem;padding:.15rem .5rem;border-radius:99px;border:1px solid var(--line);color:var(--mute);margin:0 .3rem .3rem 0}
-.tag.std{border-color:var(--ok);color:var(--ok)}.tag.draft{border-color:var(--warn);color:var(--warn)}
-.algo p{color:var(--mute);font-size:.92rem;margin:.5rem 0 0}
-
-/* timeline */
-.tl{position:relative;margin-top:1rem}
-.tl-track{position:relative;height:120px;margin:0 1rem}
-.tl-line{position:absolute;top:58px;left:0;right:0;height:4px;border-radius:4px;background:linear-gradient(90deg,#2a3166 0%,var(--a) 30%,var(--b) 60%,var(--bad) 100%)}
-.tl-dot{position:absolute;top:50px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--bg);border:3px solid var(--a);cursor:pointer;transition:.2s}
-.tl-dot:hover,.tl-dot.on{transform:scale(1.35);border-color:var(--b);box-shadow:0 0 18px var(--b)}
-.tl-dot.reg{border-color:var(--warn)}
-.tl-dot.dead{border-color:var(--bad)}
-.tl-year{position:absolute;top:84px;font-family:var(--mono);font-size:.72rem;color:var(--mute);transform:translateX(-50%)}
-.now{position:absolute;top:0;bottom:0;width:2px;background:var(--ok)}
-.now::before{content:"YOU ARE HERE";position:absolute;top:-4px;left:6px;font-family:var(--mono);font-size:.68rem;color:var(--ok);white-space:nowrap;letter-spacing:.12em}
-.now::after{content:"";position:absolute;top:50px;left:-7px;width:16px;height:16px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(51,226,155,.7);animation:pulse 1.8s infinite}
-@keyframes pulse{to{box-shadow:0 0 0 18px rgba(51,226,155,0)}}
-.tl-detail{min-height:110px;margin-top:1rem}
-.tl-detail h3{margin:.2rem 0}
-.legend{display:flex;gap:1.2rem;font-size:.8rem;color:var(--mute);margin-top:.6rem;flex-wrap:wrap}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid;margin-right:.35rem;vertical-align:middle}
-.deadlines{margin-top:1.5rem}
-.deadlines table{width:100%;border-collapse:collapse;font-size:.9rem}
-.deadlines th,.deadlines td{text-align:left;padding:.6rem .8rem;border-bottom:1px solid var(--line)}
-.deadlines th{color:var(--mute);font-weight:500;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}
+/* start here */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;counter-reset:s}
+.step{position:relative;display:flex;flex-direction:column;gap:.6rem}
+.step .when{display:flex;justify-content:space-between;align-items:center}
+.step .num{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;color:var(--faint)}
+.pill{font-family:var(--mono);font-size:.68rem;padding:.18rem .55rem;border-radius:99px;border:1px solid}
+.pill.now{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 50%,transparent);background:color-mix(in srgb,var(--ok) 10%,transparent)}
+.pill.soon{color:var(--b);border-color:color-mix(in srgb,var(--b) 50%,transparent);background:color-mix(in srgb,var(--b) 10%,transparent)}
+.pill.later{color:var(--a);border-color:color-mix(in srgb,var(--a) 55%,transparent);background:color-mix(in srgb,var(--a) 12%,transparent)}
+.step h3{margin:.2rem 0 0;font-size:1.25rem}
+.step p{margin:0;color:var(--mute);font-size:.92rem}
+.step ul{margin:.2rem 0 0;padding:0;list-style:none;font-size:.88rem}
+.step li{display:flex;gap:.5rem;padding:.3rem 0;color:var(--text)}
+.step li .ic{color:var(--b);margin-top:.25rem}
+.step .go{margin-top:auto;padding-top:.8rem;display:flex;gap:1rem;flex-wrap:wrap;font-size:.86rem;font-weight:600}
+.step .go a{text-decoration:none;display:inline-flex;gap:.3rem;align-items:center}
+.step .go a:hover{text-decoration:underline}
+.step::after{content:"";position:absolute;left:1.5rem;right:1.5rem;top:0;height:2px;border-radius:2px;background:var(--grad);opacity:.7}
+.hndl{margin-top:1rem;display:flex;gap:1rem;align-items:center;padding:1rem 1.3rem;border-radius:var(--r);border:1px dashed var(--line2);color:var(--mute);font-size:.92rem}
+.hndl .ic{font-size:1.4rem;color:var(--warn)}
+.hndl b{color:var(--text)}
 
 /* mosca */
-.mosca .row{display:grid;grid-template-columns:200px 1fr 60px;gap:1rem;align-items:center;margin:.6rem 0}
-.mosca input[type=range]{width:100%;accent-color:var(--b)}
-.bar{display:flex;height:38px;border-radius:10px;overflow:hidden;margin-top:1.2rem;position:relative;background:var(--well);border:1px solid var(--line)}
-.bar div{display:grid;place-items:center;font-size:.75rem;font-weight:600;color:var(--on-grad);transition:width .3s;white-space:nowrap;overflow:hidden}
-.bar .x{background:var(--a);color:#fff}.bar .y{background:var(--b)}
-.bar .z{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--bad);transition:left .3s}
-.verdict{margin-top:1rem;font-size:1.1rem;font-weight:600}
+.mosca{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+.presets{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1.2rem}
+.slider{margin:1rem 0 1.3rem}
+.slider .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.4rem}
+.slider label{font-weight:600;font-size:.92rem}
+.slider label i{font-style:normal;font-family:var(--mono);color:var(--b);margin-right:.4rem}
+.slider small{display:block;color:var(--faint);font-size:.78rem;font-weight:400}
+.slider output{font-family:var(--mono);font-weight:600;font-size:1.05rem}
+input[type=range]{width:100%;accent-color:var(--b);height:6px;cursor:pointer}
+.viz{display:flex;flex-direction:column;justify-content:center}
+.bar{display:flex;height:48px;border-radius:12px;overflow:visible;position:relative;background:var(--well);border:1px solid var(--line);margin-top:2rem}
+.bar .x,.bar .y{display:grid;place-items:center;font-size:.78rem;font-weight:700;transition:width .35s;white-space:nowrap;overflow:hidden}
+.bar .x{background:var(--a);color:#fff;border-radius:11px 0 0 11px}.bar .y{background:var(--b);color:var(--on-grad)}
+.bar .z{position:absolute;top:-28px;bottom:-8px;width:2px;background:var(--bad);transition:left .35s}
+.bar .z::before{content:"Q‑day";position:absolute;top:0;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:.68rem;color:var(--bad);background:var(--card);padding:0 .3rem;white-space:nowrap}
+.bar .danger{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,rgba(255,92,122,.35) 0 6px,transparent 6px 12px);transition:left .35s,width .35s;border-radius:0 11px 11px 0}
+.axis{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.68rem;color:var(--faint);margin-top:.4rem}
+.verdict{margin-top:1.5rem;padding:1rem 1.2rem;border-radius:12px;font-size:.95rem;border:1px solid}
+.verdict.bad{border-color:color-mix(in srgb,var(--bad) 45%,transparent);background:color-mix(in srgb,var(--bad) 8%,transparent)}
+.verdict.ok{border-color:color-mix(in srgb,var(--ok) 45%,transparent);background:color-mix(in srgb,var(--ok) 8%,transparent)}
+.verdict b.big{display:block;font-size:1.25rem;margin-bottom:.2rem}
+.verdict.bad b.big{color:var(--bad)}.verdict.ok b.big{color:var(--ok)}
+
+/* timeline */
+.tl{padding:2rem 1.5rem 1.2rem}
+.tl-track{position:relative;height:110px;margin:0 1rem}
+.tl-line{position:absolute;top:50px;left:0;right:0;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--line2) 0%,var(--a) 30%,var(--b) 60%,var(--bad) 100%)}
+.tl-dot{position:absolute;top:42px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--bg);border:3px solid var(--a);cursor:pointer;transition:transform .2s,box-shadow .2s;padding:0}
+.tl-dot:hover,.tl-dot.on{transform:scale(1.35);box-shadow:0 0 0 4px color-mix(in srgb,var(--b) 25%,transparent)}
+.tl-dot.on{background:var(--b);border-color:var(--b)}
+.tl-dot.reg{border-color:var(--warn)}.tl-dot.reg.on{background:var(--warn)}
+.tl-dot.dead{border-color:var(--bad)}.tl-dot.dead.on{background:var(--bad)}
+.tl-dot.past{opacity:.75}
+.tl-year{position:absolute;top:76px;font-family:var(--mono);font-size:.72rem;color:var(--mute);transform:translateX(-50%);pointer-events:none}
+.tl-now{position:absolute;top:8px;bottom:22px;width:2px;background:var(--ok);margin-left:-1px}
+.tl-now::before{content:"TODAY";position:absolute;top:-6px;left:7px;font-family:var(--mono);font-size:.64rem;color:var(--ok);white-space:nowrap;letter-spacing:.14em}
+.tl-now::after{content:"";position:absolute;top:36px;left:-5px;width:12px;height:12px;border-radius:50%;background:var(--ok);animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(51,226,155,.7)}100%{box-shadow:0 0 0 16px rgba(51,226,155,0)}}
+.tl-detail{display:grid;grid-template-columns:1fr auto;gap:1rem;align-items:start;min-height:120px;margin-top:1rem;padding-top:1.2rem;border-top:1px solid var(--line)}
+.tl-detail h3{margin:.25rem 0 .3rem;font-size:1.3rem}
+.tl-detail p{color:var(--mute);margin:0;max-width:780px}
+.tl-nav{display:flex;gap:.4rem}
+.legend{display:flex;gap:1.2rem;font-size:.78rem;color:var(--mute);flex-wrap:wrap;margin-top:.3rem}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid;margin-right:.35rem;vertical-align:middle}
+.tl-list{display:none;list-style:none;margin:0;padding:0;position:relative}
+.tl-list::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--a),var(--b),var(--bad))}
+.tl-list li{position:relative;padding:0 0 1.1rem 2rem}
+.tl-list li::before{content:"";position:absolute;left:0;top:.35rem;width:12px;height:12px;border-radius:50%;background:var(--bg);border:3px solid var(--a)}
+.tl-list li.reg::before{border-color:var(--warn)}.tl-list li.dead::before{border-color:var(--bad)}
+.tl-list li.today{color:var(--ok);font-family:var(--mono);font-size:.72rem;letter-spacing:.14em}
+.tl-list li.today::before{background:var(--ok);border-color:var(--ok)}
+.tl-list b{display:block}.tl-list span{font-family:var(--mono);font-size:.74rem;color:var(--b)}
+.tl-list p{margin:.15rem 0 0;color:var(--mute);font-size:.88rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:.75rem .9rem;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{color:var(--faint);font-weight:500;font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;font-family:var(--mono)}
+td .yr{font-family:var(--mono);font-weight:600;color:var(--text)}
+td{color:var(--mute)} td:first-child{color:var(--text)}
+.table-wrap{overflow-x:auto;padding:.4rem .6rem}
+
+/* algos */
+.algo{display:flex;flex-direction:column;gap:.2rem}
+.algo h3{margin:.4rem 0 0;font-size:1.3rem}
+.algo .aka{font-family:var(--mono);font-size:.74rem;color:var(--faint)}
+.algo p{color:var(--mute);font-size:.9rem;margin:.5rem 0 0}
+.algo .repl{margin-top:auto;padding-top:.9rem;font-size:.78rem;color:var(--faint);display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
+.algo .repl s{color:var(--mute);text-decoration-color:var(--bad)}
+.tag{display:inline-block;font-family:var(--mono);font-size:.68rem;padding:.12rem .5rem;border-radius:99px;border:1px solid var(--line2);color:var(--mute);margin:0 .25rem .25rem 0}
+.tag.std{border-color:color-mix(in srgb,var(--ok) 55%,transparent);color:var(--ok)}
+.tag.draft{border-color:color-mix(in srgb,var(--warn) 55%,transparent);color:var(--warn)}
+.sym{display:flex;gap:1rem;align-items:center;margin-top:1rem}
+.sym .ic{font-size:1.5rem;color:var(--ok)}
+.sym p{margin:0;color:var(--mute);font-size:.92rem}.sym b{color:var(--text)}
 
 /* sizes */
-.sizes .item{display:grid;grid-template-columns:150px 1fr 90px;gap:.8rem;align-items:center;margin:.35rem 0;font-size:.85rem}
-.sizes .track{height:16px;background:var(--well);border-radius:6px;overflow:hidden}
-.sizes .fill{height:100%;border-radius:6px;transition:width .6s}
-.sizes .fill.classic{background:#4a5180}.sizes .fill.pq{background:var(--grad)}
-.sizes .num{font-family:var(--mono);text-align:right;color:var(--mute)}
-.seg{display:inline-flex;background:var(--well);border:1px solid var(--line);border-radius:10px;padding:3px;margin-bottom:1rem;flex-wrap:wrap}
-.seg button{background:none;border:0;color:var(--mute);padding:.45rem .9rem;border-radius:8px;cursor:pointer;font:inherit;font-size:.85rem}
+.size-top{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.2rem}
+.seg{display:inline-flex;background:var(--well);border:1px solid var(--line);border-radius:11px;padding:3px;flex-wrap:wrap}
+.seg button{background:none;border:0;color:var(--mute);padding:.45rem .9rem;border-radius:8px;cursor:pointer;font:inherit;font-size:.84rem;font-weight:500}
 .seg button.on{background:var(--grad);color:var(--on-grad);font-weight:600}
+.toggle{display:inline-flex;gap:.5rem;align-items:center;font-size:.84rem;color:var(--mute);cursor:pointer;user-select:none}
+.toggle input{accent-color:var(--b)}
+.sizes .item{display:grid;grid-template-columns:150px 1fr 82px 58px;gap:.9rem;align-items:center;padding:.32rem 0;font-size:.86rem}
+.sizes .item .n{font-family:var(--mono);font-size:.8rem}
+.sizes .track{height:14px;background:var(--well);border-radius:6px;overflow:hidden}
+.sizes .fill{height:100%;border-radius:6px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.sizes .fill.classic{background:var(--line2)}.sizes .fill.pq{background:var(--grad)}
+.sizes .num{font-family:var(--mono);text-align:right;color:var(--text);font-size:.8rem}
+.sizes .mult{font-family:var(--mono);font-size:.72rem;text-align:right;color:var(--faint)}
+.sizes .mult.hi{color:var(--warn)}
+.sizes .sep{height:1px;background:var(--line);margin:.5rem 0}
+.foot-note{color:var(--faint);font-size:.78rem;margin-top:1rem}
 
 /* vendors */
-.filters{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.2rem}
-.chip{border:1px solid var(--line);background:var(--card);color:var(--mute);padding:.35rem .8rem;border-radius:99px;cursor:pointer;font:inherit;font-size:.82rem}
+.vbar{display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem}
+.search{flex:1;min-width:220px;display:flex;align-items:center;gap:.5rem;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:0 .8rem;color:var(--faint)}
+.search input{flex:1;background:none;border:0;color:var(--text);font:inherit;padding:.6rem 0;outline:none}
+.search:focus-within{border-color:var(--b)}
+.filters{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1.2rem}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--mute);padding:.32rem .8rem;border-radius:99px;cursor:pointer;font:inherit;font-size:.8rem;transition:.15s}
+.chip:hover{color:var(--text);border-color:var(--line2)}
 .chip.on{color:var(--on-grad);background:var(--grad);border-color:transparent;font-weight:600}
-.vendor{display:flex;flex-direction:column;gap:.5rem;transition:transform .2s,border-color .2s}
-.vendor:hover{transform:translateY(-4px);border-color:var(--a)}
-.vendor header{display:flex;justify-content:space-between;align-items:center}
-.vendor h3{margin:0;font-size:1.1rem}
-.status{font-family:var(--mono);font-size:.68rem;padding:.15rem .5rem;border-radius:6px}
-.status.shipping{background:rgba(51,226,155,.12);color:var(--ok)}
-.status.partial{background:rgba(255,181,71,.12);color:var(--warn)}
-.status.planned{background:rgba(154,161,208,.12);color:var(--mute)}
-.vendor ul{margin:0;padding-left:1.1rem;color:var(--mute);font-size:.88rem}
-.vendor .tidbit{font-size:.85rem;border-left:3px solid var(--b);padding:.3rem .7rem;background:rgba(0,224,198,.05);border-radius:0 8px 8px 0}
+.chip .c{opacity:.6;margin-left:.25rem;font-family:var(--mono);font-size:.72rem}
+.vcount{font-family:var(--mono);font-size:.74rem;color:var(--faint);margin-left:auto}
+.vendor{display:flex;flex-direction:column;gap:.55rem;transition:transform .2s,border-color .2s}
+.vendor:hover{transform:translateY(-3px);border-color:var(--line2)}
+.vendor header{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.vendor h3{margin:0;font-size:1.08rem}
+.vendor .cat{font-family:var(--mono);font-size:.7rem;color:var(--faint);letter-spacing:.04em}
+.status{font-family:var(--mono);font-size:.66rem;padding:.18rem .5rem;border-radius:6px;display:inline-flex;align-items:center;gap:.35rem;white-space:nowrap}
+.status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.status.shipping{background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--ok)}
+.status.partial{background:color-mix(in srgb,var(--warn) 12%,transparent);color:var(--warn)}
+.status.planned{background:color-mix(in srgb,var(--mute) 12%,transparent);color:var(--mute)}
+.vendor ul{margin:0;padding-left:1.05rem;color:var(--mute);font-size:.86rem}
+.vendor li{margin:.15rem 0}
+.vendor li::marker{color:var(--faint)}
+.vendor .tidbit{margin-top:auto;font-size:.83rem;display:flex;gap:.55rem;padding:.6rem .75rem;background:var(--well);border:1px solid var(--line);border-radius:10px;color:var(--text)}
+.vendor .tidbit .ic{color:var(--b);margin-top:.2rem}
+mark{background:color-mix(in srgb,var(--b) 30%,transparent);color:inherit;border-radius:3px;padding:0 .1em}
+.empty{grid-column:1/-1;text-align:center;color:var(--faint);padding:2rem}
 
 /* tabs + code */
-.tabs{display:flex;gap:.3rem;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:1.5rem}
-.tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--mute);padding:.7rem 1rem;cursor:pointer;font:inherit;font-weight:500}
+.mode{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin-bottom:1.4rem;padding:1rem 1.2rem}
+.mode .lbl{font-weight:600;font-size:.92rem}
+.mode p{margin:0;flex:1;min-width:240px;color:var(--mute);font-size:.86rem}
+.tabs{display:flex;gap:.2rem;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:1.2rem;scrollbar-width:thin}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--mute);padding:.7rem 1rem;cursor:pointer;font:inherit;font-weight:500;white-space:nowrap;font-size:.92rem}
+.tabs button:hover{color:var(--text)}
 .tabs button.on{color:var(--text);border-bottom-color:var(--b)}
 .pane{display:none}.pane.on{display:block;animation:fade .3s}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}}
-.pane h4{margin:1.4rem 0 .5rem;font-size:.82rem;text-transform:uppercase;letter-spacing:.12em;color:var(--b);font-family:var(--mono)}
-.pane p{color:var(--mute);margin:.3rem 0}
-.code{position:relative;background:var(--code);border:1px solid var(--line);border-radius:12px;margin:.6rem 0}
-.code .lbl{font-family:var(--mono);font-size:.7rem;color:var(--mute);padding:.5rem .9rem;border-bottom:1px solid var(--line)}
-.code pre{margin:0;padding:1rem;overflow-x:auto;font-family:var(--mono);font-size:.83rem;line-height:1.55;color:var(--code-text)}
-.code .cm{color:var(--code-cm)}.code .kw{color:var(--b)}
-.copy{position:absolute;top:.35rem;right:.5rem;background:var(--card);border:1px solid var(--line);color:var(--mute);border-radius:8px;font-size:.72rem;padding:.2rem .6rem;cursor:pointer;font-family:var(--mono)}
-.copy.done{color:var(--ok);border-color:var(--ok)}
-.req{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0 1rem}
-.expect{border-left:3px solid var(--ok);background:rgba(51,226,155,.06);padding:.5rem .9rem;border-radius:0 8px 8px 0;font-size:.88rem;color:var(--text)}
-.callout{border-left:3px solid var(--warn);background:rgba(255,181,71,.06);padding:.6rem 1rem;border-radius:0 8px 8px 0;font-size:.9rem;color:var(--text);margin:1rem 0}
+.pane h4{margin:1.6rem 0 .5rem;font-size:.76rem;text-transform:uppercase;letter-spacing:.14em;color:var(--b);font-family:var(--mono);font-weight:600}
+.pane h4:first-of-type{margin-top:1rem}
+.pane p,.pane ol{color:var(--mute);margin:.3rem 0}
+.pane-link{float:right;font-size:.76rem;color:var(--faint);text-decoration:none;display:inline-flex;gap:.3rem;align-items:center;font-family:var(--mono)}
+.pane-link:hover{color:var(--b)}
+.code{position:relative;background:var(--code);border:1px solid var(--line);border-radius:12px;margin:.6rem 0;overflow:hidden}
+[data-theme=light] .code{border-color:#1d2247}
+.code .lbl{display:flex;align-items:center;gap:.5rem;font-family:var(--mono);font-size:.7rem;color:#8a91c4;padding:.5rem .9rem;border-bottom:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.02)}
+.code .lbl::before{content:"";width:8px;height:8px;border-radius:50%;background:#2c3263;box-shadow:12px 0 0 #2c3263,24px 0 0 #2c3263;margin-right:2rem}
+.code .lbl .mtag{margin-left:.3rem;font-size:.62rem;padding:.05rem .4rem;border-radius:5px;border:1px solid #3a4280;color:#9aa1d0}
+.code pre{margin:0;padding:1rem;overflow-x:auto;font-family:var(--mono);font-size:.82rem;line-height:1.6;color:var(--code-text)}
+.code .cm{color:var(--code-cm)}
+.code .pq{color:#5ff2dc}
+[data-mode=transition] .m-s,[data-mode=strict] .m-t{display:none}
+.copy{position:absolute;top:.3rem;right:.4rem;display:inline-flex;gap:.35rem;align-items:center;background:#161b3a;border:1px solid #2a3166;color:#9aa1d0;border-radius:8px;font-size:.7rem;padding:.22rem .6rem;cursor:pointer;font-family:var(--mono)}
+.copy:hover{color:#e7e9ff;border-color:#3a4280}
+.copy.done{color:#33e29b;border-color:#33e29b}
+.req{display:flex;gap:.3rem;flex-wrap:wrap;margin:0 0 1rem}
+.expect{display:flex;gap:.6rem;align-items:flex-start;border:1px solid color-mix(in srgb,var(--ok) 40%,transparent);background:color-mix(in srgb,var(--ok) 7%,transparent);padding:.65rem .9rem;border-radius:10px;font-size:.87rem;color:var(--text);margin:.8rem 0}
+.expect .ic{color:var(--ok);margin-top:.2rem}
+.callout{display:flex;gap:.6rem;align-items:flex-start;border:1px solid color-mix(in srgb,var(--warn) 40%,transparent);background:color-mix(in srgb,var(--warn) 7%,transparent);padding:.75rem 1rem;border-radius:10px;font-size:.88rem;color:var(--text);margin:1rem 0}
+.callout .ic{color:var(--warn);margin-top:.2rem}
+.callout>div,.expect>div{min-width:0}
 
 /* checklist */
-.checklist label{display:flex;gap:.8rem;align-items:flex-start;padding:.8rem 0;border-bottom:1px solid var(--line);cursor:pointer}
-.checklist input{accent-color:var(--b);width:18px;height:18px;margin-top:.2rem}
-.checklist small{display:block;color:var(--mute)}
-.progress{height:10px;border-radius:99px;background:var(--well);overflow:hidden;margin:1rem 0}
-.progress div{height:100%;background:var(--grad);transition:width .4s}
+.plan{display:grid;grid-template-columns:280px 1fr;gap:1.2rem;align-items:start}
+.ring-card{position:sticky;top:90px;text-align:center}
+.ring{position:relative;width:170px;height:170px;margin:.5rem auto 1rem}
+.ring svg{transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:12}
+.ring .bgc{stroke:var(--well)}
+.ring .fg{stroke:url(#ringGrad);stroke-linecap:round;transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)}
+.ring .val{position:absolute;inset:0;display:grid;place-content:center}
+.ring .val b{font-size:2.2rem;font-weight:800;letter-spacing:-.03em;line-height:1}
+.ring .val span{font-size:.76rem;color:var(--mute)}
+.phase-mini{display:flex;flex-direction:column;gap:.45rem;margin:1rem 0;text-align:left}
+.phase-mini div{display:flex;justify-content:space-between;font-size:.82rem;color:var(--mute)}
+.phase-mini b{font-family:var(--mono);color:var(--text);font-weight:600}
+.ring-card .btns{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap}
+.phase{margin-bottom:1rem;padding:0}
+.phase-h{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.3rem;border-bottom:1px solid var(--line)}
+.phase-h h3{margin:0;font-size:1.05rem;display:flex;align-items:center;gap:.6rem}
+.phase-h h3 span{font-family:var(--mono);font-size:.7rem;color:var(--faint);letter-spacing:.1em;font-weight:400}
+.phase-h .cnt{font-family:var(--mono);font-size:.76rem;color:var(--mute)}
+.checklist label{display:flex;gap:.9rem;align-items:flex-start;padding:.85rem 1.3rem;border-bottom:1px solid var(--line);cursor:pointer;transition:background .15s}
+.checklist label:last-child{border-bottom:0}
+.checklist label:hover{background:var(--card2)}
+.checklist input{appearance:none;-webkit-appearance:none;width:20px;height:20px;border-radius:6px;border:2px solid var(--line2);margin-top:.15rem;flex:none;display:grid;place-items:center;cursor:pointer;transition:.15s}
+.checklist input:checked{background:var(--grad);border-color:transparent}
+.checklist input:checked::after{content:"";width:5px;height:10px;border:solid var(--on-grad);border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.checklist label b{font-weight:600}
+.checklist input:checked + span b{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--faint)}
+.checklist small{display:block;color:var(--mute);font-size:.84rem;margin-top:.1rem}
+.checklist small a{font-weight:600;text-decoration:none}
 
-footer{max-width:1180px;margin:4rem auto 0;padding:2rem;border-top:1px solid var(--line);color:var(--mute);font-size:.82rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+footer{max-width:1180px;margin:5rem auto 0;padding:2rem 1.5rem 3rem;border-top:1px solid var(--line);color:var(--mute);font-size:.82rem;display:grid;grid-template-columns:1fr 1.4fr;gap:2rem}
+footer .brand{font-size:.95rem;margin-bottom:.5rem}
+footer h4{margin:0 0 .5rem;font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-weight:500}
+footer ul{list-style:none;margin:0;padding:0;columns:2;column-gap:1.5rem}
+footer li{margin:.2rem 0;break-inside:avoid}
+footer a{color:var(--mute)}footer a:hover{color:var(--b)}
 
-.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translate(-50%,20px);background:var(--card2);border:1px solid var(--line2);color:var(--text);padding:.6rem 1rem;border-radius:10px;font-size:.86rem;opacity:0;pointer-events:none;transition:.25s;z-index:30;box-shadow:var(--shadow)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .7s,transform .7s}
 .reveal.in{opacity:1;transform:none}
 
-@media (max-width:900px){
-  .hero,.g2,.g3,.g4,.stats{grid-template-columns:1fr}
-  .hero .logo-big{max-width:200px;order:-1}
-  nav .links{display:none}
-  .mosca .row{grid-template-columns:1fr}
-  .sizes .item{grid-template-columns:100px 1fr 70px}
+@media (max-width:1080px){
+  .links .grp{display:none}
+  .links a{padding:.35rem .4rem;font-size:.82rem}
+}
+@media (max-width:940px){
+  #menuBtn{display:grid}
+  .links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;background:var(--bg);border-bottom:1px solid var(--line);padding:.6rem 1rem 1rem;gap:.1rem}
+  .links.open{display:flex}
+  .links .grp{display:block;margin:.7rem 0 .2rem .5rem}
+  .links a{padding:.55rem .6rem;font-size:.95rem}
+  .theme-btn{margin-left:auto}
+  .hero,.mosca,.plan,.brief{grid-template-columns:1fr}
+  .take{position:static}
+  .hero{gap:2rem;padding-top:3rem}
+  .g3,.g4,.steps{grid-template-columns:1fr 1fr}
+  .stats-in{grid-template-columns:1fr 1fr}
+  .stat:nth-child(2){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .ring-card{position:static}
+  footer{grid-template-columns:1fr}
+}
+@media (max-width:700px){
+  section{padding-top:4rem}
+  .g2,.g3,.g4,.steps{grid-template-columns:1fr}
+  .tl-track,.tl-detail,.tl .legend{display:none}
+  .tl-list{display:block}
+  .kvgrid{grid-template-columns:1fr 1fr}
+  .kvgrid div:nth-child(2){border-right:0}.kvgrid div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .live-body{grid-template-columns:1fr;text-align:center;justify-items:center}
+  .sizes .item{grid-template-columns:110px 1fr 64px;gap:.6rem}
+  .sizes .mult{display:none}
+  footer ul{columns:1}
+  .part-head{margin-bottom:-2.5rem}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .reveal{opacity:1;transform:none}
+}
+@media print{
+  nav,#lattice,.glow,.progress-top,.copy,.cta,.live-foot button,.toast,.tl-nav,.ring-card .btns,.vbar,.filters,.mode .seg{display:none!important}
+  body{background:#fff;color:#000}
+  .reveal{opacity:1;transform:none}
+  .pane{display:block!important;break-inside:avoid}
+  .m-s,.m-t{display:block!important}
+  .card{box-shadow:none;break-inside:avoid}
+  section{padding-top:2rem}
 }
 </style>
 </head>
 <body>
-<canvas id="lattice"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#00e0c6"/></linearGradient></defs>
+  <symbol id="logo" viewBox="0 0 128 128"><defs><linearGradient id="lg-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#00e0c6"/></linearGradient><radialGradient id="lg-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff"/><stop offset="0.35" stop-color="#00e0c6"/><stop offset="1" stop-color="#00e0c6" stop-opacity="0"/></radialGradient><clipPath id="lg-shield"><path d="M64 8 L108 24 V60 C108 88 90 108 64 120 C38 108 20 88 20 60 V24 Z"/></clipPath></defs><path d="M64 8 L108 24 V60 C108 88 90 108 64 120 C38 108 20 88 20 60 V24 Z" fill="#0d1024" stroke="url(#lg-g)" stroke-width="5" stroke-linejoin="round"/><g clip-path="url(#lg-shield)" stroke="url(#lg-g)" stroke-width="1.4" opacity="0.55"><path d="M10 30 L118 46 M10 50 L118 66 M10 70 L118 86 M10 90 L118 106"/><path d="M34 0 L22 128 M54 0 L42 128 M74 0 L62 128 M94 0 L82 128 M114 0 L102 128"/></g><g fill="url(#lg-g)"><circle cx="31.6" cy="37.2" r="2.6"/><circle cx="51.4" cy="40.1" r="2.6"/><circle cx="71.1" cy="43" r="2.6"/><circle cx="90.9" cy="45.9" r="2.6"/><circle cx="29.7" cy="57.4" r="2.6"/><circle cx="49.5" cy="60.3" r="2.6"/><circle cx="89" cy="66.1" r="2.6"/><circle cx="27.8" cy="77.6" r="2.6"/><circle cx="47.6" cy="80.5" r="2.6"/><circle cx="67.3" cy="83.4" r="2.6"/><circle cx="87.1" cy="86.3" r="2.6"/><circle cx="45.7" cy="100.7" r="2.6"/><circle cx="65.4" cy="103.6" r="2.6"/></g><circle cx="69.2" cy="63.2" r="16" fill="url(#lg-glow)"/><circle cx="69.2" cy="63.2" r="4.2" fill="#fff"/><ellipse cx="69.2" cy="63.2" rx="13" ry="5" fill="none" stroke="#fff" stroke-width="1.2" opacity="0.8" transform="rotate(-30 69.2 63.2)"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9.5-8 11-4.5-1.5-8-6-8-11V5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.7-1.7"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0012 2z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+</svg>
+<canvas id="lattice" aria-hidden="true"></canvas>
+<div class="glow g1"></div><div class="glow g2"></div>
+<div class="progress-top" id="readBar"></div>
 
 <nav>
-  <a class="brand" href="#top"><img src="logo.svg" alt="">Q‑Ready</a>
-  <div class="links">
-    <a href="#check">Live check</a><a href="#algos">Algorithms</a><a href="#timeline">Timeline</a>
-    <a href="#risk">Risk</a><a href="#vendors">Vendors</a><a href="#harden">Harden</a><a href="#pki">PKI</a><a href="#plan">Plan</a>
+  <div class="nav-in">
+    <a class="brand" href="#top"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>Q‑Ready <small>field guide</small></a>
+    <div class="links" id="links">
+      <a href="#news">This week</a><a href="#start">Start here</a>
+      <span class="grp">Why</span><a href="#risk">Risk</a><a href="#timeline">Deadlines</a>
+      <span class="grp">What</span><a href="#algos">Algorithms</a><a href="#sizes">Cost</a>
+      <span class="grp">Who</span><a href="#vendors">Vendors</a>
+      <span class="grp">How</span><a href="#harden">Harden</a><a href="#pki">PKI</a><a href="#plan">Checklist</a>
+    </div>
+    <button class="icon-btn theme-btn" id="themeBtn" aria-label="Toggle light/dark mode" title="Toggle light/dark"><svg class="ic sun"><use href="#i-sun"/></svg><svg class="ic moon"><use href="#i-moon"/></svg></button>
+    <button class="icon-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="links"><svg class="ic"><use href="#i-menu"/></svg></button>
   </div>
-  <button class="theme-btn" id="themeBtn" title="Toggle light/dark" aria-label="Toggle light/dark mode"></button>
 </nav>
 
+<main>
 <section class="hero" id="top">
   <div>
-    <span class="eyebrow">Post‑Quantum Cryptography · Field Guide</span>
+    <a class="ribbon" href="#news"><b>NEW</b><span id="ribbonText"></span> <svg class="ic"><use href="#i-arrow"/></svg></a><br>
+    <span class="eyebrow">Post‑quantum cryptography · field guide</span>
     <h1>Encrypt today<br>for the <span class="grad">quantum tomorrow.</span></h1>
-    <p>Adversaries can record encrypted traffic now and decrypt it once a cryptographically relevant quantum computer exists. This guide covers the standards, the deadlines, vendor support, and copy‑paste hardening for SSH, TLS, and PKI.</p>
+    <p class="sub">Traffic recorded today can be decrypted once a large quantum computer exists. <b>Fix key exchange now, inventory your crypto this year, and plan certificates for later.</b> This guide gives you the deadlines, who ships what, and copy‑paste configs with commands to verify them.</p>
     <div class="cta">
-      <a class="btn primary" href="#check">Test my browser →</a>
+      <a class="btn primary" href="#start">Where do I start? <svg class="ic"><use href="#i-arrow"/></svg></a>
       <a class="btn" href="#harden">Hardening playbooks</a>
     </div>
-    <div class="stats">
-      <div class="stat"><b class="grad">3</b><span>final NIST PQC standards<br>(FIPS 203/204/205)</span></div>
-      <div class="stat"><b class="grad">2030</b><span>RSA &amp; ECC deprecated<br>(NIST IR 8547)</span></div>
-      <div class="stat"><b class="grad">2035</b><span>RSA &amp; ECC disallowed<br>(NIST, EU, UK)</span></div>
-      <div class="stat"><b class="grad" id="yearsLeft">–</b><span>years until 2035<br>from today</span></div>
-    </div>
   </div>
-  <img class="logo-big" src="logo.svg" alt="Q-Ready logo: lattice shield with a glowing qubit">
+
+  <div class="card live" id="live" data-s="load" aria-live="polite">
+    <div class="live-head"><span><span class="dot"></span>Live check · your connection</span><span id="liveTime"></span></div>
+    <div class="live-body">
+      <div class="orb" id="orb"><svg class="ic"><use href="#i-lock"/></svg></div>
+      <div>
+        <h3 id="checkTitle">Checking your browser…</h3>
+        <p class="hint" id="checkHint">Opening a TLS connection to Cloudflare and reading back the negotiated key exchange.</p>
+      </div>
+    </div>
+    <div class="kvgrid" id="checkKv">
+      <div><span>Key exchange</span><b>–</b></div><div><span>TLS</span><b>–</b></div><div><span>HTTP</span><b>–</b></div><div><span>Edge</span><b>–</b></div>
+    </div>
+    <div class="live-foot"><small><code>X25519MLKEM768</code> = hybrid post‑quantum</small><button class="btn sm" id="rerun"><svg class="ic"><use href="#i-refresh"/></svg>Re‑run</button></div>
+  </div>
 </section>
 
-<!-- LIVE CHECK -->
-<section id="check" class="reveal">
-  <span class="eyebrow">01 · Live check</span>
-  <h2>Is <span class="grad">your browser</span> post‑quantum?</h2>
-  <p class="lede">We open a TLS connection to a Cloudflare endpoint and read back the key exchange it negotiated. <code>X25519MLKEM768</code> means a hybrid post‑quantum key exchange was used.</p>
-  <div class="card check">
-    <div class="orb" id="orb">⏳</div>
+<div class="stats reveal">
+  <div class="stats-in">
+    <div class="stat"><b class="grad">3</b><span>final NIST PQC standards (FIPS 203 / 204 / 205)</span></div>
+    <div class="stat"><b class="grad">2030</b><span>all RSA &amp; ECC deprecated (NIST IR 8547, final)</span></div>
+    <div class="stat"><b class="grad">2035</b><span>RSA &amp; ECC disallowed (NIST · EU · UK · NSA)</span></div>
+    <div class="stat"><b class="grad" id="yearsLeft">–</b><span id="yearsLbl">years left until 2035</span></div>
+  </div>
+</div>
+
+<!-- NEWS (rendered from QREADY_DATA) -->
+<section id="news" class="reveal">
+  <span class="eyebrow" id="newsRange">Briefing</span>
+  <h2 id="newsHead"></h2>
+  <p class="lede" id="newsLede"></p>
+  <div class="brief">
+    <div class="card feed">
+      <div class="feed-h"><span>What happened</span><span>newest last</span></div>
+      <div id="newsItems"></div>
+    </div>
+    <div class="take">
+      <div class="countdown"><b id="p256Days">–</b><span>days until Chrome distrusts P‑256 CA keys. <a href="#pki/chrome-p-256-check">Check your chains →</a></span></div>
+      <div class="card">
+        <h3>Our read: what changes</h3>
+        <ol id="newsTake"></ol>
+        <p class="note" id="newsNote"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- START HERE -->
+<section id="start" class="reveal">
+  <span class="eyebrow">00 <span class="part">·</span> Start here</span>
+  <h2>Three moves, in <span class="grad">this order</span></h2>
+  <p class="lede">Post‑quantum migration has three parts, and the order matters: start with the cheapest change that closes the most urgent risk.</p>
+  <div class="steps">
+    <div class="card step">
+      <div class="when"><span class="num">STEP 1</span><span class="pill now">now · days</span></div>
+      <h3>Hybrid key exchange</h3>
+      <p>This stops "harvest now, decrypt later". Most stacks support it already, and it's often a single config line.</p>
+      <ul>
+        <li><svg class="ic"><use href="#i-check"/></svg>OpenSSL 3.5 / OpenSSH 10 / Go 1.24+</li>
+        <li><svg class="ic"><use href="#i-check"/></svg>Edge TLS, SSH, VPN first</li>
+        <li><svg class="ic"><use href="#i-check"/></svg>Watch middleboxes &amp; TLS inspection</li>
+      </ul>
+      <div class="go"><a href="#harden">Playbooks <svg class="ic"><use href="#i-arrow"/></svg></a><a href="#top">Test browser</a></div>
+    </div>
+    <div class="card step">
+      <div class="when"><span class="num">STEP 2</span><span class="pill soon">this year · months</span></div>
+      <h3>Inventory &amp; agility</h3>
+      <p>You can't migrate what you can't see. Map every key, certificate, library, and HSM, then rank them by how long the data must stay secret.</p>
+      <ul>
+        <li><svg class="ic"><use href="#i-check"/></svg>Crypto inventory (CycloneDX CBOM)</li>
+        <li><svg class="ic"><use href="#i-check"/></svg>Score systems with Mosca's x + y &gt; z</li>
+        <li><svg class="ic"><use href="#i-check"/></svg>Automate cert issuance (ACME / EST)</li>
+      </ul>
+      <div class="go"><a href="#risk">Risk calculator <svg class="ic"><use href="#i-arrow"/></svg></a><a href="#pki">ADCS inventory</a></div>
+    </div>
+    <div class="card step">
+      <div class="when"><span class="num">STEP 3</span><span class="pill later">started · through 2027</span></div>
+      <h3>PQ signatures &amp; PKI</h3>
+      <p>Certificates take the longest, because every relying party must understand ML‑DSA. <b>New:</b> Chrome distrusts P‑256 CA keys from 15 Mar 2027, so chain audits can't wait.</p>
+      <ul>
+        <li><svg class="ic"><use href="#i-check"/></svg>Check chains for P‑256 CA keys now</li>
+        <li><svg class="ic"><use href="#i-check"/></svg>LMS / ML‑DSA for firmware &amp; code</li>
+        <li><svg class="ic"><use href="#i-check"/></svg>ML‑DSA lab CA, interop testing</li>
+        <li><svg class="ic"><use href="#i-check"/></svg>Vendor roadmaps in procurement</li>
+      </ul>
+      <div class="go"><a href="#pki">PQ PKI <svg class="ic"><use href="#i-arrow"/></svg></a><a href="#vendors">Vendor radar</a></div>
+    </div>
+  </div>
+  <div class="hndl"><svg class="ic"><use href="#i-eye"/></svg><div><b>Why key exchange first?</b> An attacker can record your encrypted traffic today and decrypt it years from now. Forged signatures only work against live connections, so authentication used to be able to wait. <b>Since December 2026 it can't wait much longer</b>, because weaknesses in classical crypto may arrive before quantum computers do. Run steps 2 and 3 in parallel, not years apart.</div></div>
+</section>
+
+<div class="part-head"><b>I</b> Why · the risk and the clock</div>
+
+<!-- RISK -->
+<section id="risk" class="reveal">
+  <span class="eyebrow">01 <span class="part">· Why ·</span> Risk math</span>
+  <h2>Are you <span class="grad">already exposed?</span></h2>
+  <p class="lede">Mosca's inequality: if <b>x</b> (how long your data must stay secret) plus <b>y</b> (how long migration takes) is greater than <b>z</b> (years until a quantum computer can break today's crypto), data you send today is already at risk.</p>
+  <div class="card mosca">
     <div>
-      <h3 id="checkTitle" style="margin:.2rem 0">Checking…</h3>
-      <div class="kv" id="checkKv"></div>
-      <p style="color:var(--mute);font-size:.88rem;margin:.6rem 0 0" id="checkHint"></p>
-      <button class="btn" style="margin-top:.8rem;padding:.45rem .9rem;font-size:.85rem" onclick="runCheck()">Re‑run</button>
+      <div class="presets" id="presets"></div>
+      <div class="slider"><div class="top"><label for="mx"><i>x</i>Data shelf life<small>How long must it stay confidential?</small></label><output id="mxv"></output></div><input type="range" id="mx" min="0" max="30" value="10"></div>
+      <div class="slider"><div class="top"><label for="my"><i>y</i>Migration time<small>Inventory → upgrade → verify, end to end</small></label><output id="myv"></output></div><input type="range" id="my" min="0" max="15" value="5"></div>
+      <div class="slider"><div class="top"><label for="mz"><i>z</i>Years to Q‑day<small>Your estimate of a cryptographically relevant QC</small></label><output id="mzv"></output></div><input type="range" id="mz" min="1" max="30" value="10"></div>
     </div>
-  </div>
-</section>
-
-<!-- ALGOS -->
-<section id="algos" class="reveal">
-  <span class="eyebrow">02 · The new primitives</span>
-  <h2>Algorithm <span class="grad">cheat sheet</span></h2>
-  <p class="lede">These are the NIST algorithms that replace RSA, ECDH, and ECDSA. Symmetric crypto (AES‑256, SHA‑384 and up) is still fine. Grover's algorithm only halves its effective strength.</p>
-  <div class="grid g4">
-    <div class="card algo"><span class="tag std">FIPS 203</span><span class="tag">KEM</span><h3>ML‑KEM</h3><small class="kv">ex‑CRYSTALS‑Kyber · lattice</small><p>Key encapsulation for key exchange. Use ML‑KEM‑768 in hybrid mode with X25519 for TLS and SSH today.</p></div>
-    <div class="card algo"><span class="tag std">FIPS 204</span><span class="tag">Signature</span><h3>ML‑DSA</h3><small class="kv">ex‑CRYSTALS‑Dilithium · lattice</small><p>General‑purpose signatures for certificates, code signing, and documents. Comes in levels 44, 65 and 87.</p></div>
-    <div class="card algo"><span class="tag std">FIPS 205</span><span class="tag">Signature</span><h3>SLH‑DSA</h3><small class="kv">ex‑SPHINCS+ · hash‑based</small><p>Conservative and stateless, relying only on hash security. Small keys but large, slow signatures. Good for root CAs and firmware.</p></div>
-    <div class="card algo"><span class="tag draft">FIPS 206 draft</span><span class="tag">Signature</span><h3>FN‑DSA</h3><small class="kv">ex‑Falcon · NTRU lattice</small><p>Compact signatures, but it needs tricky floating‑point arithmetic. The standard is still being finalized.</p></div>
-  </div>
-  <div class="grid g3" style="margin-top:1.2rem">
-    <div class="card algo"><span class="tag">Backup KEM</span><h3>HQC</h3><p>Code‑based KEM selected in March 2025 as a non‑lattice fallback to ML‑KEM. A draft standard is expected first, then a final one around 2027.</p></div>
-    <div class="card algo"><span class="tag std">SP 800‑208</span><h3>LMS / XMSS</h3><p>Stateful hash‑based signatures. CNSA 2.0 requires them for firmware and software signing now. Never reuse state.</p></div>
-    <div class="card algo"><span class="tag">Pattern</span><h3>Hybrid</h3><p>Classical + PQ combined (e.g. X25519 + ML‑KEM‑768). The connection is secure if <em>either</em> one holds. This is the default migration path.</p></div>
+    <div class="viz">
+      <div class="bar" role="img" id="moscaBar"><div class="x" id="bx"></div><div class="y" id="by"></div><span class="danger" id="bd"></span><span class="z" id="bz"></span></div>
+      <div class="axis"><span>today</span><span id="axisEnd"></span></div>
+      <div class="verdict" id="verdict"></div>
+      <p class="small muted" style="margin:.9rem 0 0">Estimates of Q‑day vary widely. Expert surveys (e.g. Global Risk Institute) give a meaningful probability within 10–15 years. <b>New in Dec 2026:</b> AI‑assisted cryptanalysis is a second clock. Weaknesses in classical crypto could arrive before any quantum computer does, so read <b>z</b> as "years until my current crypto is no longer trustworthy".</p>
+    </div>
   </div>
 </section>
 
 <!-- TIMELINE -->
 <section id="timeline" class="reveal">
-  <span class="eyebrow">03 · Where we are</span>
+  <span class="eyebrow">02 <span class="part">· Why ·</span> Deadlines</span>
   <h2>The road to <span class="grad">"post‑quantum"</span></h2>
-  <p class="lede">Hover or tap a milestone. The green line marks today.</p>
+  <p class="lede">Select a milestone, or use the arrow keys. The green line marks today.</p>
   <div class="card tl">
     <div class="tl-track" id="tlTrack"><div class="tl-line"></div></div>
-    <div class="legend"><span><i style="border-color:var(--a)"></i>Tech / standards</span><span><i style="border-color:var(--warn)"></i>Regulatory deadline</span><span><i style="border-color:var(--bad)"></i>Classical crypto disallowed</span></div>
     <div class="tl-detail" id="tlDetail"></div>
+    <ol class="tl-list" id="tlList"></ol>
+    <div class="legend"><span><i style="border-color:var(--a)"></i>Tech / standards</span><span><i style="border-color:var(--warn)"></i>Regulatory deadline</span><span><i style="border-color:var(--bad)"></i>Classical crypto disallowed</span></div>
   </div>
-  <div class="card deadlines">
+  <div class="card" style="margin-top:1rem;padding:.6rem">
+    <div class="table-wrap">
     <table>
-      <thead><tr><th>Authority</th><th>Start / Inventory</th><th>High‑priority done</th><th>Fully migrated</th></tr></thead>
+      <thead><tr><th>Authority</th><th>Start / inventory</th><th>High‑priority done</th><th>Fully migrated</th></tr></thead>
       <tbody>
-        <tr><td><b>NIST</b> (IR 8547 draft)</td><td>Now</td><td>2030: 112‑bit RSA/ECC deprecated</td><td>2035: RSA/ECC disallowed</td></tr>
-        <tr><td><b>NSA</b> CNSA 2.0</td><td>2025: prefer for SW/FW signing, browsers/cloud</td><td>2027: new NSS acquisitions compliant</td><td>2030–2033 per category · 2035 all NSS</td></tr>
-        <tr><td><b>EU</b> coordinated roadmap</td><td>End 2026: first steps + inventory</td><td>2030: high‑risk use cases</td><td>2035: as much as feasible</td></tr>
-        <tr><td><b>UK</b> NCSC</td><td>2028: discovery + plan</td><td>2031: priority migrations</td><td>2035: complete</td></tr>
+        <tr><td><b>NIST</b> IR 8547 <span class="tag std">final · Oct 2026</span></td><td><span class="yr">Now</span></td><td><span class="yr">2030</span> · all quantum‑vulnerable PKE deprecated, any key size</td><td><span class="yr">2035</span> · RSA / ECC disallowed</td></tr>
+        <tr><td><b>NSA</b> CNSA 2.0 <span class="tag draft">Dec 2026: "immediately accelerate"</span></td><td><span class="yr">Now</span> · inventory, CNSA 2.0 in every purchase, TLS 1.3</td><td><span class="yr">2027</span> · new NSS acquisitions compliant</td><td><span class="yr">2030–33</span> per category · <span class="yr">2035</span> all NSS</td></tr>
+        <tr><td><b>US federal</b> high‑value systems (EO 14412)</td><td><span class="yr">2026</span> · agency migration plans</td><td><span class="yr">31 Dec 2030</span> · PQ key establishment</td><td><span class="yr">31 Dec 2031</span> · PQ signatures</td></tr>
+        <tr><td><b>Chrome</b> (Web PKI)</td><td><span class="yr">Now</span> · audit cert chains</td><td><span class="yr">15 Mar 2027</span> · P‑256 CA keys distrusted</td><td>–</td></tr>
+        <tr><td><b>EU</b> coordinated roadmap</td><td><span class="yr">End 2026</span> · first steps + inventory</td><td><span class="yr">2030</span> · high‑risk use cases</td><td><span class="yr">2035</span> · as much as feasible</td></tr>
+        <tr><td><b>UK</b> NCSC</td><td><span class="yr">2028</span> · discovery + plan</td><td><span class="yr">2031</span> · priority migrations</td><td><span class="yr">2035</span> · complete</td></tr>
       </tbody>
     </table>
+    </div>
   </div>
 </section>
 
-<!-- RISK -->
-<section id="risk" class="reveal">
-  <span class="eyebrow">04 · Risk math</span>
-  <h2>Mosca's <span class="grad">inequality</span></h2>
-  <p class="lede">If <b>x</b> (how long your data must stay secret) + <b>y</b> (how long migration takes) is greater than <b>z</b> (years until a quantum computer can break today's crypto), you are already exposed.</p>
-  <div class="card mosca">
-    <div class="row"><label>x · Data shelf life</label><input type="range" id="mx" min="0" max="30" value="10"><b id="mxv"></b></div>
-    <div class="row"><label>y · Migration time</label><input type="range" id="my" min="0" max="15" value="5"><b id="myv"></b></div>
-    <div class="row"><label>z · Years to Q‑day (estimate)</label><input type="range" id="mz" min="1" max="30" value="10"><b id="mzv"></b></div>
-    <div class="bar"><div class="x" id="bx">x</div><div class="y" id="by">y</div><span class="z" id="bz" title="Q-day"></span></div>
-    <div class="verdict" id="verdict"></div>
-    <p style="color:var(--mute);font-size:.82rem">Q‑day estimates vary a lot. Expert surveys (e.g. Global Risk Institute) put a meaningful probability within 10–15 years. Regulators work backwards from 2035.</p>
+<div class="part-head"><b>II</b> What · the new primitives and their cost</div>
+
+<!-- ALGOS -->
+<section id="algos" class="reveal">
+  <span class="eyebrow">03 <span class="part">· What ·</span> Algorithms</span>
+  <h2>Algorithm <span class="grad">cheat sheet</span></h2>
+  <p class="lede">These NIST algorithms replace RSA, ECDH, and ECDSA. Each card shows what it replaces.</p>
+  <div class="grid g4">
+    <div class="card algo"><div><span class="tag std">FIPS 203</span><span class="tag">KEM</span></div><h3>ML‑KEM</h3><span class="aka">ex‑CRYSTALS‑Kyber · lattice</span><p>Key encapsulation for key exchange. Use ML‑KEM‑768 in hybrid mode with X25519 for TLS and SSH today.</p><div class="repl">replaces <s>ECDH</s> <s>RSA key transport</s></div></div>
+    <div class="card algo"><div><span class="tag std">FIPS 204</span><span class="tag">Signature</span></div><h3>ML‑DSA</h3><span class="aka">ex‑CRYSTALS‑Dilithium · lattice</span><p>General‑purpose signatures for certificates, code signing, and documents. Comes in levels 44, 65 and 87.</p><div class="repl">replaces <s>RSA</s> <s>ECDSA</s> <s>Ed25519</s></div></div>
+    <div class="card algo"><div><span class="tag std">FIPS 205</span><span class="tag">Signature</span></div><h3>SLH‑DSA</h3><span class="aka">ex‑SPHINCS+ · hash‑based</span><p>Conservative and stateless, relying only on hash security. Small keys but large, slow signatures. Good for root CAs and firmware.</p><div class="repl">for <b>roots, firmware, long‑lived trust</b></div></div>
+    <div class="card algo"><div><span class="tag draft">FIPS 206 draft</span><span class="tag">Signature</span></div><h3>FN‑DSA</h3><span class="aka">ex‑Falcon · NTRU lattice</span><p>Compact signatures, but it needs tricky floating‑point arithmetic. The standard is still being finalized.</p><div class="repl">for <b>size‑constrained signatures</b></div></div>
   </div>
+  <div class="grid g3" style="margin-top:1rem">
+    <div class="card algo"><div><span class="tag">Backup KEM</span></div><h3>HQC</h3><span class="aka">code‑based</span><p>Selected in March 2025 as a non‑lattice fallback to ML‑KEM. A draft standard is expected first, then a final one around 2027.</p></div>
+    <div class="card algo"><div><span class="tag std">SP 800‑208</span></div><h3>LMS / XMSS</h3><span class="aka">stateful hash‑based</span><p>CNSA 2.0 requires them for firmware and software signing now. Never reuse state.</p></div>
+    <div class="card algo"><div><span class="tag">Pattern</span></div><h3>Hybrid</h3><span class="aka">classical + PQ</span><p>For example X25519 + ML‑KEM‑768. The connection stays secure if <em>either</em> one holds. This is the default migration path.</p></div>
+  </div>
+  <div class="card sym"><svg class="ic"><use href="#i-shield"/></svg><p><b>Symmetric crypto is fine.</b> Grover's algorithm only halves effective key strength, so AES‑256 and SHA‑384 or better stay safe. Only public‑key crypto needs replacing.</p></div>
 </section>
 
 <!-- SIZES -->
 <section id="sizes" class="reveal">
-  <span class="eyebrow">05 · The cost</span>
+  <span class="eyebrow">04 <span class="part">· What ·</span> The cost</span>
   <h2>Bytes on the <span class="grad">wire</span></h2>
-  <p class="lede">PQ security costs bandwidth. Bigger keys and signatures affect TLS handshakes, certificate chains, and constrained devices.</p>
+  <p class="lede">PQ security costs bandwidth. Bigger keys and signatures affect TLS handshakes, certificate chains, and constrained devices. The multiplier compares each size with the smallest classical option.</p>
   <div class="card sizes">
-    <div class="seg" id="sizeSeg"><button data-k="kem" class="on">Key exchange (pk + ct)</button><button data-k="pk">Signature public key</button><button data-k="sig">Signature size</button></div>
+    <div class="size-top">
+      <div class="seg" id="sizeSeg" role="tablist"><button data-k="kem" class="on">Key exchange (pk + ct)</button><button data-k="pk">Signature public key</button><button data-k="sig">Signature size</button></div>
+      <label class="toggle"><input type="checkbox" id="logScale"> Log scale</label>
+    </div>
     <div id="sizeBars"></div>
-    <p style="color:var(--mute);font-size:.8rem;margin-top:1rem">Sizes in bytes as specified in FIPS 203/204/205 and the draft FN‑DSA spec. The RSA figures count only the modulus.</p>
+    <p class="foot-note">Sizes in bytes as specified in FIPS 203/204/205 and the draft FN‑DSA spec. The RSA figures count only the modulus.</p>
   </div>
 </section>
 
+<div class="part-head"><b>III</b> Who · the industry</div>
+
 <!-- VENDORS -->
 <section id="vendors" class="reveal">
-  <span class="eyebrow">06 · Industry</span>
+  <span class="eyebrow">05 <span class="part">· Who ·</span> Industry</span>
   <h2>Vendor <span class="grad">radar</span></h2>
-  <p class="lede">Who has shipped what. This moves fast, so treat it as a snapshot and check each vendor before you rely on it.</p>
+  <p class="lede">Who has shipped what. This changes quickly, so treat it as a snapshot and check with the vendor before relying on it.</p>
+  <div class="vbar">
+    <label class="search"><svg class="ic"><use href="#i-search"/></svg><input id="vsearch" type="search" placeholder="Search vendors, products, algorithms…" aria-label="Search vendors"></label>
+    <div class="seg" id="vstatus"><button data-s="" class="on">All</button><button data-s="shipping">Shipping</button><button data-s="partial">Partial</button><button data-s="planned">Planned</button></div>
+  </div>
   <div class="filters" id="vfilters"></div>
   <div class="grid g3" id="vgrid"></div>
 </section>
 
+<div class="part-head"><b>IV</b> How · harden, certify, track</div>
+
 <!-- HARDEN -->
 <section id="harden" class="reveal">
-  <span class="eyebrow">07 · Playbooks</span>
+  <span class="eyebrow">06 <span class="part">· How ·</span> Playbooks</span>
   <h2>Harden &amp; <span class="grad">verify</span></h2>
-  <p class="lede">Copy‑paste configs plus the command that proves it worked. Prefer hybrids, keep a classical fallback during the transition, and upgrade the crypto library first.</p>
-  <div class="tabs" id="hTabs"></div>
+  <p class="lede">Each playbook gives you the config and a command that proves it worked. Upgrade the crypto library first.</p>
+  <div class="card mode">
+    <span class="lbl">Rollout mode</span>
+    <div class="seg" id="modeSeg"><button data-m="transition">Transition</button><button data-m="strict">Strict PQ‑only</button></div>
+    <p id="modeHint"></p>
+  </div>
+  <div class="tabs" id="hTabs" role="tablist"></div>
   <div id="hPanes"></div>
 </section>
 
 <!-- PKI -->
 <section id="pki" class="reveal">
-  <span class="eyebrow">08 · Certificates</span>
+  <span class="eyebrow">07 <span class="part">· How ·</span> Certificates</span>
   <h2>Post‑quantum <span class="grad">PKI</span></h2>
-  <p class="lede">Key exchange is easy to fix: two config lines. Certificates are the long pole, because every relying party must understand the new signature algorithms. Build a PQ lab CA now and inventory your existing one.</p>
-  <div class="tabs" id="pTabs"></div>
+  <p class="lede">Key exchange takes two config lines to fix. Certificates take far longer, because every relying party must understand the new signature algorithms. Build a PQ lab CA now and inventory the CA you already run.</p>
+  <div class="tabs" id="pTabs" role="tablist"></div>
   <div id="pPanes"></div>
 </section>
 
 <!-- PLAN -->
 <section id="plan" class="reveal">
-  <span class="eyebrow">09 · Readiness</span>
+  <span class="eyebrow">08 <span class="part">· How ·</span> Readiness</span>
   <h2>Your migration <span class="grad">checklist</span></h2>
-  <p class="lede">Your progress is saved locally in this browser.</p>
-  <div class="card checklist">
-    <div style="display:flex;justify-content:space-between"><b id="pct">0%</b><span class="kv" id="pctLbl"></span></div>
-    <div class="progress"><div id="pbar" style="width:0"></div></div>
-    <div id="clist"></div>
+  <p class="lede">Progress is saved in this browser. Copy it as Markdown to paste into a ticket, wiki, or status report.</p>
+  <div class="plan">
+    <div class="card ring-card">
+      <div class="ring">
+        <svg width="170" height="170" viewBox="0 0 170 170"><circle class="bgc" cx="85" cy="85" r="72"/><circle class="fg" id="ringFg" cx="85" cy="85" r="72" stroke-dasharray="452.4" stroke-dashoffset="452.4"/></svg>
+        <div class="val"><b id="pct">0%</b><span id="pctLbl">Just getting started</span></div>
+      </div>
+      <div class="phase-mini" id="phaseMini"></div>
+      <div class="btns"><button class="btn sm" id="exportMd"><svg class="ic"><use href="#i-copy"/></svg>Copy as Markdown</button><button class="btn sm" id="resetCl">Reset</button></div>
+    </div>
+    <div class="checklist" id="clist"></div>
   </div>
 </section>
+</main>
 
 <footer>
-  <span><img src="logo.svg" alt="" style="width:18px;vertical-align:middle"> Q‑Ready Field Guide · demo build · data snapshot Dec 2026, verify before relying on it</span>
-  <span>Sources: NIST FIPS 203/204/205, IR 8547 · NSA CNSA 2.0 · EU PQC roadmap · UK NCSC · vendor docs</span>
+  <div>
+    <a class="brand" href="#top"><svg class="logo" aria-hidden="true" style="width:22px;height:22px"><use href="#logo"/></svg>Q‑Ready</a>
+    <p style="margin:.3rem 0">A post‑quantum cryptography field guide. Data snapshot: <b id="snapDate">December 2026</b>. Check vendor and product claims against current documentation before relying on them.</p>
+  </div>
+  <div>
+    <h4>Primary sources</h4>
+    <ul>
+      <li><a href="https://csrc.nist.gov/pubs/fips/203/final" target="_blank" rel="noopener">NIST FIPS 203 · ML‑KEM</a></li>
+      <li><a href="https://csrc.nist.gov/pubs/fips/204/final" target="_blank" rel="noopener">NIST FIPS 204 · ML‑DSA</a></li>
+      <li><a href="https://csrc.nist.gov/pubs/fips/205/final" target="_blank" rel="noopener">NIST FIPS 205 · SLH‑DSA</a></li>
+      <li><a href="https://csrc.nist.gov/pubs/ir/8547/final" target="_blank" rel="noopener">NIST IR 8547 · transition</a></li>
+      <li><a href="https://www.nsa.gov/Cybersecurity/Post-Quantum-Cybersecurity-Resources/" target="_blank" rel="noopener">NSA CNSA 2.0</a></li>
+      <li><a href="https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography" target="_blank" rel="noopener">EU coordinated roadmap</a></li>
+      <li><a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines" target="_blank" rel="noopener">UK NCSC timelines</a></li>
+      <li><a href="https://pq.cloudflareresearch.com" target="_blank" rel="noopener">Cloudflare PQ test</a></li>
+      <li><a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/" target="_blank" rel="noopener">Chrome · P‑256 CA distrust</a></li>
+      <li><a href="https://blog.cloudflare.com/project-quantum-leap/" target="_blank" rel="noopener">Cloudflare · Project Quantum Leap</a></li>
+      <li><a href="https://www.anthropic.com/news/joint-statement-cryptography" target="_blank" rel="noopener">Anthropic &amp; OpenAI joint statement</a></li>
+      <li><a href="https://www.ncsc.gov.uk/sites/default/files/2026-12/NCSC-advises-urgent-action-on-migration-to-post-quantum-cryptography.pdf" target="_blank" rel="noopener">NCSC · urgent action (Dec 2026)</a></li>
+    </ul>
+  </div>
 </footer>
+<div class="toast" id="toast"></div>
 
+<script id="qready-data">
+/* Content data, edited by hand and by the weekly update pipeline (scripts/update).
+   Keep valid JSON between the markers. Plain text only, no HTML. */
+window.QREADY_DATA = /*DATA-START*/{
+ "updated": "2026-12-06",
+ "news": {
+  "from": "2026-11-30",
+  "to": "2026-12-06",
+  "headline": "The week PQC got urgent",
+  "ribbon": "NSA urges immediate PQC migration · Chrome distrusts P‑256 CAs",
+  "lede": "In six days, AI‑assisted cryptanalysis pushed the NSA, Chrome, Cloudflare, and the frontier AI labs to bring their dates forward. Below is what was announced, and what it means for your plan.",
+  "items": [
+   {
+    "date": "2026-11-30",
+    "title": "Anthropic publishes four lattice papers",
+    "tag": "calm",
+    "tagLabel": "theoretical",
+    "body": "The papers describe a quantum algorithm, found with help from an unreleased Claude model, that is asymptotically faster on some module‑lattice problems behind ML‑KEM and ML‑DSA. At the real parameter sets it is far slower than known attacks. A 21‑member Cryptography Incident Review Group judged it nowhere near a break of the NIST standards.",
+    "sources": [
+     {
+      "label": "Tenable FAQ",
+      "url": "https://www.tenable.com/blog/anthropics-lattice-cryptography-papers-what-they-mean-for-post-quantum-security"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-01",
+    "title": "UK NCSC: advice unchanged",
+    "tag": "calm",
+    "tagLabel": "reassurance",
+    "body": "The NCSC said the research does not threaten deployed ML‑KEM and ML‑DSA, and that organisations should keep migrating on the existing 2028 / 2031 / 2035 timeline.",
+    "sources": [
+     {
+      "label": "NCSC statement",
+      "url": "https://www.ncsc.gov.uk/sites/default/files/2026-12/NCSC-statement-on-recent-post-quantum-cryptography-research.pdf"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-02",
+    "title": "NSA: \"immediately accelerate\" PQC migration for national security systems",
+    "tag": "act",
+    "tagLabel": "action",
+    "body": "The NSA cited undisclosed discoveries by frontier AI companies that affect some cryptography in use today. Its advisory Immediate Actions to Push Toward Post‑Quantum asks NSS owners to inventory, require CNSA 2.0 in every purchase, move to TLS 1.3, and reissue certificates on deprecated algorithms. A joint ONCD / NSA / CISA statement says the threat is not immediate or widespread. Nine companies, including Amazon, Apple, Google, Meta, Microsoft, and OpenAI, publicly backed the call to adopt NIST PQC. The NCSC urged high‑value systems to finish their priority actions by 1 Jan 2031.",
+    "sources": [
+     {
+      "label": "The Hacker News",
+      "url": "https://thehackernews.com/2026/12/nsa-urges-immediate-post-quantum.html"
+     },
+     {
+      "label": "Industry statement",
+      "url": "https://www.anthropic.com/news/joint-statement-post-quantum-cryptography"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-03",
+    "title": "Chrome will distrust ECDSA P‑256 CA keys on 15 March 2027",
+    "tag": "act",
+    "tagLabel": "deadline",
+    "body": "Sites whose chain includes a P‑256 CA key will get a full‑page warning. Google also urges operators to move their own server keys off P‑256 and to enable hybrid ML‑KEM.",
+    "sources": [
+     {
+      "label": "Google",
+      "url": "https://blog.google/security/keeping-https-connections-safe-in-chrome/"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-03",
+    "title": "Cloudflare moves its \"fully post‑quantum\" target from 2029 to 2027",
+    "tag": "info",
+    "tagLabel": "industry",
+    "body": "Milestones: PQ Merkle Tree Certificates in Q1, PQ JWT / TLS / SSH interfaces in Q2, and every product plus its critical vendors by the end of 2027. 73% of human traffic to Cloudflare already uses PQ key exchange.",
+    "sources": [
+     {
+      "label": "Cloudflare",
+      "url": "https://blog.cloudflare.com/project-quantum-leap/"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-04",
+    "title": "NIST \"remains confident\" in ML‑KEM / ML‑DSA",
+    "tag": "info",
+    "tagLabel": "standards",
+    "body": "NIST reviewed the lattice papers and stands by its standards. It is also preparing a more aggressive deprecation timeline for quantum‑vulnerable algorithms.",
+    "sources": [
+     {
+      "label": "CyberScoop",
+      "url": "https://cyberscoop.com/nist-post-quantum-encryption-standards-deprecation-timeline/"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-05",
+    "title": "Anthropic & OpenAI: weaknesses found in some classical crypto",
+    "tag": "act",
+    "tagLabel": "signal",
+    "body": "While testing unreleased models, both labs separately found weaknesses in some of the mathematics behind internet cryptography. These are the discoveries the government referred to. NIST PQC is unaffected, and neither lab is publishing details. Both are moving their own migrations up to the first half of 2027.",
+    "sources": [
+     {
+      "label": "Joint statement",
+      "url": "https://www.anthropic.com/news/joint-statement-cryptography"
+     }
+    ]
+   }
+  ],
+  "take": [
+   {
+    "lead": "Two stories got mixed up.",
+    "text": "The lattice papers are theoretical and are no reason to doubt ML‑KEM or ML‑DSA. The undisclosed weaknesses in classical crypto are what moved the NSA, Chrome, and Cloudflare."
+   },
+   {
+    "lead": "Treat 256‑bit ECC as the first thing to retire.",
+    "text": "Nobody has said which algorithms are affected. But Chrome singled out P‑256, and the NSA's inventory list names curves outside CNSA (P‑256, Ed25519). Some experts infer that X25519 and Ed25519 are weaker too. That is an inference, not a confirmed fact."
+   },
+   {
+    "lead": "Hybrid key exchange is still the right first move.",
+    "text": "X25519MLKEM768 stays secure as long as ML‑KEM holds, so step 1 hasn't changed. It has only become more urgent."
+   },
+   {
+    "lead": "PKI moved from \"later\" to \"now\".",
+    "text": "Chrome's deadline is a hard date. Audit your CA chains this month, and prefer RSA‑3072, P‑384, or ML‑DSA for anything new."
+   },
+   {
+    "lead": "Plan against 2027, not 2030 or 2035.",
+    "text": "The regulatory dates for most organisations haven't moved yet. But the industry leaders now target 2027, and NIST is signalling a faster schedule."
+   },
+   {
+    "lead": "Don't panic.",
+    "text": "No one has published a break of RSA‑2048 or ECC. Officials say the threat is not immediate or widespread, and the NCSC still advises a measured approach for most systems."
+   }
+  ],
+  "takeNote": "Points 2–5 are this guide's interpretation of public statements. They are not official guidance. The details of the classical‑crypto findings have not been published."
+ },
+ "timeline": [
+  {
+   "year": 1994,
+   "title": "Shor's algorithm",
+   "detail": "Peter Shor shows that a large quantum computer could factor integers and compute discrete logs efficiently. That breaks RSA, DH, and ECC.",
+   "kind": "tech"
+  },
+  {
+   "year": 2016,
+   "title": "NIST PQC competition",
+   "detail": "NIST calls for proposals: 82 submissions and three rounds of public cryptanalysis.",
+   "kind": "tech"
+  },
+  {
+   "year": 2022,
+   "title": "Winners + CNSA 2.0",
+   "detail": "NIST picks Kyber, Dilithium, Falcon and SPHINCS+. SIKE, a round‑4 candidate, is broken on a laptop. NSA publishes CNSA 2.0 with deadlines for national security systems.",
+   "kind": "tech"
+  },
+  {
+   "year": 2023,
+   "title": "Hybrids in the wild",
+   "detail": "Chrome 116 ships X25519Kyber768. Signal launches PQXDH. Cloudflare enables PQ to origins.",
+   "kind": "tech"
+  },
+  {
+   "year": 2024,
+   "title": "FIPS 203 / 204 / 205",
+   "detail": "August 13: ML‑KEM, ML‑DSA, and SLH‑DSA become final standards. Chrome 131 switches to ML‑KEM. The NIST IR 8547 draft proposes 2030 and 2035 deadlines.",
+   "kind": "tech"
+  },
+  {
+   "year": 2025,
+   "title": "Defaults flip",
+   "detail": "OpenSSL 3.5 LTS and OpenSSH 10.0 make hybrid ML‑KEM the default. RHEL 10 ships a PQC Tech Preview. Go 1.24 and Java 24 add ML‑KEM. NIST selects HQC. The EU and UK publish roadmaps. Windows CNG adds ML‑KEM and ML‑DSA.",
+   "kind": "tech"
+  },
+  {
+   "year": 2026,
+   "title": "IR 8547 final · the urgent week",
+   "detail": "October 27: NIST finalises IR 8547, keeping 2030 and 2035 and deprecating every quantum‑vulnerable public‑key algorithm after 2030, whatever the key size. In early December, AI‑assisted cryptanalysis disclosures lead the NSA to urge immediate migration, Chrome to set a P‑256 CA distrust date, and Cloudflare to pull its target forward to 2027. Under the EU roadmap, organisations should have started planning, inventory, and pilots by the end of 2026.",
+   "kind": "reg"
+  },
+  {
+   "year": 2027,
+   "title": "Chrome P‑256 cutoff · CNSA 2.0",
+   "detail": "March 15: Chrome stops trusting ECDSA P‑256 CA keys. From January, new national security system acquisitions must be CNSA 2.0 compliant. Cloudflare, Anthropic, and OpenAI target full PQ migration during 2027, the labs in the first half. HQC and FN‑DSA standards are expected around this time.",
+   "kind": "reg"
+  },
+  {
+   "year": 2028,
+   "title": "UK: discovery complete",
+   "detail": "The NCSC expects organisations to have finished discovery and have a migration plan.",
+   "kind": "reg"
+  },
+  {
+   "year": 2030,
+   "title": "RSA/ECC deprecated",
+   "detail": "NIST deprecates all quantum‑vulnerable public‑key algorithms (IR 8547). They can still be used, but only after a documented risk decision. The EU targets high‑risk systems being migrated. Most CNSA 2.0 categories are due.",
+   "kind": "reg"
+  },
+  {
+   "year": 2031,
+   "title": "UK: priority migrations",
+   "detail": "The NCSC target for completing the highest‑priority migrations.",
+   "kind": "reg"
+  },
+  {
+   "year": 2033,
+   "title": "CNSA 2.0 exclusive",
+   "detail": "Web browsers, servers, and cloud services in national security systems must use only CNSA 2.0 algorithms.",
+   "kind": "reg"
+  },
+  {
+   "year": 2035,
+   "title": "Classical PKE disallowed",
+   "detail": "NIST disallows RSA and ECC entirely. The NSA, EU, and UK all target completion. This is \"post‑quantum\" in the regulatory sense.",
+   "kind": "dead"
+  }
+ ],
+ "vendors": [
+  {
+   "name": "Cloudflare",
+   "category": "Cloud / CDN",
+   "group": "Cloud",
+   "status": "shipping",
+   "points": [
+    "Hybrid X25519MLKEM768 on by default at the edge, free on all plans",
+    "Dec 2026: \"fully post‑quantum\" target pulled from 2029 to 2027",
+    "PQ Merkle Tree Certificates Q1 2027; PQ TLS/SSH/JWT interfaces Q2 2027",
+    "PQ to origins (private CA), Tunnel, Zero Trust / IPsec"
+   ],
+   "note": "73% of human traffic to Cloudflare already uses PQ key exchange. Authentication is still classical, and that is what the 2027 push fixes. The live check at the top of this page uses their trace endpoint."
+  },
+  {
+   "name": "Google",
+   "category": "Browser / Cloud",
+   "group": "Cloud",
+   "status": "shipping",
+   "points": [
+    "Chrome: Kyber in v116, ML‑KEM since v131",
+    "Chrome distrusts ECDSA P‑256 CA keys from 15 Mar 2027 (full‑page warning)",
+    "Internal ALTS traffic is PQ",
+    "Cloud KMS: PQ signatures (preview → GA)"
+   ],
+   "note": "The P‑256 deadline is the first hard Web PKI date driven by this threat. Google also asks operators to move server keys off P‑256. For PQ certificates it is betting on Merkle Tree Certificates to keep handshakes small."
+  },
+  {
+   "name": "Microsoft",
+   "category": "OS / Cloud",
+   "group": "Platforms",
+   "status": "shipping",
+   "points": [
+    "SymCrypt: ML‑KEM, ML‑DSA, LMS/XMSS",
+    "Windows CNG ML‑KEM and ML‑DSA (Win 11 / Server 2025)",
+    "Quantum Safe Program: early adoption 2029, complete by 2033",
+    "In-box OpenSSH (9.5) has no PQ key exchange; Win32-OpenSSH 10.x previews on GitHub add ML-KEM"
+   ],
+   "note": "Microsoft's 2033 goal is two years ahead of most government deadlines. ADCS PQ issuance is the piece enterprises are waiting for."
+  },
+  {
+   "name": "Apple",
+   "category": "OS / Messaging",
+   "group": "Platforms",
+   "status": "shipping",
+   "points": [
+    "iMessage PQ3 (iOS 17.4): PQ key exchange and ratcheting",
+    "iOS / macOS 26: hybrid ML‑KEM in system TLS (URLSession, Network.framework)",
+    "CryptoKit ML‑KEM / ML‑DSA APIs"
+   ],
+   "note": "Apple calls PQ3 \"Level 3\" security, its own scale that puts PQ rekeying above Signal's original PQXDH."
+  },
+  {
+   "name": "AWS",
+   "category": "Cloud",
+   "group": "Cloud",
+   "status": "shipping",
+   "points": [
+    "Hybrid ML‑KEM TLS on KMS, ACM, and Secrets Manager endpoints",
+    "KMS ML‑DSA signing keys",
+    "s2n‑tls and AWS‑LC (FIPS‑validated ML‑KEM)"
+   ],
+   "note": "AWS‑LC was among the first FIPS 140‑3 validated modules to include ML‑KEM."
+  },
+  {
+   "name": "Signal",
+   "category": "Messaging",
+   "group": "Platforms",
+   "status": "shipping",
+   "points": [
+    "PQXDH initial handshake (2023)",
+    "SPQR: post‑quantum \"triple ratchet\" (2025)"
+   ],
+   "note": "With SPQR, PQ protection covers the whole conversation through the ratchet, not just the first handshake."
+  },
+  {
+   "name": "OpenSSH",
+   "category": "Open source",
+   "group": "Open source",
+   "status": "shipping",
+   "points": [
+    "sntrup761x25519 default since 9.0 (2022)",
+    "mlkem768x25519‑sha256 default in 10.0",
+    "10.1 warns when a non‑PQ kex is negotiated",
+    "10.6 (Oct 2026): hybrid ssh‑mldsa44‑ed25519 signatures enabled"
+   ],
+   "note": "OpenSSH went PQ by default before NIST finished its standards. It was the first mainstream tool to do so."
+  },
+  {
+   "name": "OpenSSL",
+   "category": "Open source",
+   "group": "Open source",
+   "status": "shipping",
+   "points": [
+    "3.5 LTS: ML‑KEM, ML‑DSA, SLH‑DSA built in",
+    "Default TLS keyshares include X25519MLKEM768",
+    "oqs‑provider for older 3.x versions"
+   ],
+   "note": "Because 3.5 is an LTS release, Linux distros that adopt it get PQ TLS for years without extra effort."
+  },
+  {
+   "name": "Red Hat",
+   "category": "OS / Open source",
+   "group": "Platforms",
+   "status": "shipping",
+   "points": [
+    "RHEL 10.0 (May 2025): PQC Tech Preview across OpenSSL, GnuTLS, NSS, and OpenSSH",
+    "RHEL 10.1+: hybrid ML‑KEM and ML‑DSA in the DEFAULT crypto‑policy",
+    "Crypto‑policies ready for PQ OpenPGP (ML‑DSA+Ed25519, SLH‑DSA) for RPM/Sequoia signing",
+    "Upstream work in OpenSSL, crypto‑policies, Fedora, and the dual‑certificate (ML‑DSA + classic) setup"
+   ],
+   "note": "Because of system‑wide crypto‑policies, one command switches PQ on for every TLS and SSH stack on the box. No other OS makes it this simple."
+  },
+  {
+   "name": "Java / Go",
+   "category": "Runtimes",
+   "group": "Open source",
+   "status": "shipping",
+   "points": [
+    "JDK 24: ML‑KEM (JEP 496), ML‑DSA (JEP 497)",
+    "Go 1.24: crypto/mlkem with X25519MLKEM768 on by default in crypto/tls"
+   ],
+   "note": "Any Go server rebuilt with 1.24 or later, including Caddy and many Kubernetes components, gets PQ TLS for free."
+  },
+  {
+   "name": "Let's Encrypt / Web PKI",
+   "category": "PKI",
+   "group": "PKI & HSM",
+   "status": "planned",
+   "points": [
+    "No PQ certificates in the public Web PKI yet",
+    "CA/B Forum has not yet approved ML‑DSA in TLS certs",
+    "Experiments with Merkle Tree Certificates"
+   ],
+   "note": "PQ authentication on the public web lags years behind PQ key exchange. Prioritise key exchange first."
+  },
+  {
+   "name": "Keyfactor / EJBCA",
+   "category": "PKI",
+   "group": "PKI & HSM",
+   "status": "shipping",
+   "points": [
+    "EJBCA: ML‑DSA and SLH‑DSA CAs",
+    "Hybrid / composite certificate experiments",
+    "Bouncy Castle (same company) PQ support"
+   ],
+   "note": "EJBCA Community Edition is the quickest free way to run a real PQ CA in a lab."
+  },
+  {
+   "name": "Cisco",
+   "category": "Network",
+   "group": "Network",
+   "status": "partial",
+   "points": [
+    "IOS XE 17.11+: IKEv2 post‑quantum pre‑shared keys (PPK, RFC 8784), manual or dynamic via SKIP/QKD",
+    "IOS XE 26.1 on 8000 Series Secure Routers: hybrid ML‑KEM for IKEv2 (RFC 9370), SSH, and MACsec",
+    "LMS (SP 800‑208) quantum‑safe secure boot; ML‑DSA authentication on the roadmap"
+   ],
+   "note": "Cisco shipped PQ VPNs with symmetric PPKs (QKD‑friendly) years before ML‑KEM landed in IOS XE. Classic ISR/ASR/Catalyst 8000 platforms only get PPK."
+  },
+  {
+   "name": "Thales / Entrust / Utimaco",
+   "category": "HSM",
+   "group": "PKI & HSM",
+   "status": "partial",
+   "points": [
+    "PQ firmware for Luna, nShield, and SecurityServer HSMs",
+    "ML‑KEM / ML‑DSA / LMS key generation inside the HSM",
+    "FIPS validations in progress"
+   ],
+   "note": "Check whether your HSM firmware supports PQ before designing a PQ root CA. Root keys should never leave the HSM."
+  },
+  {
+   "name": "IBM",
+   "category": "Research / HW",
+   "group": "Platforms",
+   "status": "shipping",
+   "points": [
+    "Co‑authored Kyber, Dilithium and Falcon",
+    "z16 / z17 \"quantum‑safe\" mainframes",
+    "Quantum Safe Explorer / Remediator tooling"
+   ],
+   "note": "IBM researchers co‑designed two of the three algorithms NIST finalised in 2024."
+  }
+ ]
+}/*DATA-END*/;
+</script>
 <script>
-/* ---------- theme ---------- */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const icon=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1800)};
+async function copyText(s){try{await navigator.clipboard.writeText(s);return true}catch(e){const ta=document.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}}
+
+const D=window.QREADY_DATA||{news:{items:[],take:[]},timeline:[],vendors:[]};
+const H=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https:\/\//i.test(u||'')?u:'#';
+/* ---------- news briefing (from QREADY_DATA) ---------- */
+(()=>{const N=D.news;if(!N||!N.items||!N.items.length){$('#news').remove();$$('a[href="#news"]').forEach(a=>a.remove());return}
+ const fmt=(d,o)=>new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',o);
+ $('#newsRange').innerHTML=`Briefing <span class="part">·</span> ${H(fmt(N.from,{day:'numeric',month:'short'}))} – ${H(fmt(N.to,{day:'numeric',month:'short',year:'numeric'}))}`;
+ const hw=H(N.headline).split(' '),last=hw.splice(-2).join(' ');$('#newsHead').innerHTML=`${hw.join(' ')} <span class="grad">${last}</span>`;
+ $('#newsLede').textContent=N.lede||'';$('#ribbonText').textContent=N.ribbon||N.headline;
+ const tags={act:'act',calm:'calm',info:'info'};
+ $('#newsItems').innerHTML=N.items.map(i=>`<div class="item-n"><time>${H(fmt(i.date,{day:'numeric',month:'short'}))}<small>${H(fmt(i.date,{weekday:'short'}))}</small></time><div><h3>${H(i.title)}<span class="sev ${tags[i.tag]||'info'}">${H(i.tagLabel||i.tag)}</span></h3><p>${H(i.body)}</p>${(i.sources||[]).map(x=>`<a class="src" href="${H(safeUrl(x.url))}" target="_blank" rel="noopener">${H(x.label)} ↗</a>`).join(' &nbsp;')}</div></div>`).join('');
+ $('#newsTake').innerHTML=(N.take||[]).map(t=>`<li><b>${H(t.lead)}</b> ${H(t.text)}</li>`).join('');
+ $('#newsNote').textContent=N.takeNote||'';
+ if(D.updated)$('#snapDate').textContent=fmt(D.updated,{day:'numeric',month:'long',year:'numeric'})})();
+
+/* ---------- theme + nav ---------- */
 const LIGHT=()=>document.documentElement.dataset.theme==='light';
-(()=>{const b=document.getElementById('themeBtn');const set=()=>b.textContent=LIGHT()?'🌙':'☀️';set();
-b.onclick=()=>{const t=LIGHT()?'dark':'light';document.documentElement.dataset.theme=t;localStorage.setItem('qready-theme',t);set()}})();
+$('#themeBtn').onclick=()=>{const t=LIGHT()?'dark':'light';document.documentElement.dataset.theme=t;store.set('qready-theme',t)};
+$('#menuBtn').onclick=()=>{const o=$('#links').classList.toggle('open');$('#menuBtn').setAttribute('aria-expanded',o)};
+$$('#links a').forEach(a=>a.addEventListener('click',()=>{$('#links').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded',false)}));
+(()=>{const ids=$$('#links a').map(a=>a.getAttribute('href').slice(1));const secs=ids.map(i=>document.getElementById(i));
+ function onScroll(){const h=document.documentElement;$('#readBar').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
+  let cur='';for(const s of secs){if(s&&s.getBoundingClientRect().top<140)cur=s.id}
+  $$('#links a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+cur))}
+ addEventListener('scroll',onScroll,{passive:true});onScroll()})();
 
-/* ---------- background lattice ---------- */
-(()=>{const c=document.getElementById('lattice'),x=c.getContext('2d');let w,h,pts=[];
-function rs(){w=c.width=innerWidth;h=c.height=innerHeight;pts=[];const s=70;for(let i=-1;i<w/s+2;i++)for(let j=-1;j<h/s+2;j++)pts.push({bx:i*s+j*18,by:j*s,p:Math.random()*6.28})}
-rs();addEventListener('resize',rs);
-function f(t){x.clearRect(0,0,w,h);for(const q of pts){q.x=q.bx+Math.sin(t/2200+q.p)*4;q.y=q.by+Math.cos(t/2600+q.p)*4}
-x.strokeStyle=LIGHT()?'rgba(124,92,255,.10)':'rgba(124,92,255,.07)';x.beginPath();for(const a of pts)for(const b of pts){const d=Math.hypot(a.x-b.x,a.y-b.y);if(d<80&&d>0){x.moveTo(a.x,a.y);x.lineTo(b.x,b.y)}}x.stroke();
-for(const q of pts){const g=(Math.sin(t/900+q.p*3)+1)/2;x.fillStyle=LIGHT()?`rgba(0,150,140,${.10+g*.25})`:`rgba(0,224,198,${.08+g*.25})`;x.beginPath();x.arc(q.x,q.y,1.6,0,7);x.fill()}requestAnimationFrame(f)}
-requestAnimationFrame(f)})();
+/* ---------- background lattice (neighbours precomputed) ---------- */
+(()=>{const c=$('#lattice'),x=c.getContext('2d');let w,h,pts=[],edges=[],dpr=Math.min(devicePixelRatio||1,2);
+function rs(){w=innerWidth;h=innerHeight;c.width=w*dpr;c.height=h*dpr;c.style.width=w+'px';c.style.height=h+'px';x.setTransform(dpr,0,0,dpr,0,0);
+ pts=[];edges=[];const s=72,cols=Math.ceil(w/s)+3,rows=Math.ceil(h/s)+2;
+ for(let j=-1;j<rows;j++)for(let i=-2;i<cols;i++)pts.push({bx:i*s+j*18,by:j*s,p:Math.random()*6.28});
+ for(let a=0;a<pts.length;a++)for(let b=a+1;b<pts.length;b++){const d=Math.hypot(pts[a].bx-pts[b].bx,pts[a].by-pts[b].by);if(d<80)edges.push(a,b)}
+ if(RM)draw(0)}
+function draw(t){x.clearRect(0,0,w,h);for(const q of pts){q.x=q.bx+Math.sin(t/2200+q.p)*4;q.y=q.by+Math.cos(t/2600+q.p)*4}
+ x.strokeStyle=LIGHT()?'rgba(106,70,255,.09)':'rgba(124,92,255,.07)';x.lineWidth=1;x.beginPath();
+ for(let k=0;k<edges.length;k+=2){const a=pts[edges[k]],b=pts[edges[k+1]];x.moveTo(a.x,a.y);x.lineTo(b.x,b.y)}x.stroke();
+ for(const q of pts){const g=(Math.sin(t/900+q.p*3)+1)/2;x.fillStyle=LIGHT()?`rgba(0,150,140,${.08+g*.22})`:`rgba(0,224,198,${.07+g*.25})`;x.beginPath();x.arc(q.x,q.y,1.5,0,7);x.fill()}}
+function loop(t){draw(t);requestAnimationFrame(loop)}
+rs();addEventListener('resize',rs);if(!RM)requestAnimationFrame(loop)})();
 
-/* ---------- reveal ---------- */
-const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('in')),{threshold:.08});
-document.querySelectorAll('.reveal').forEach(e=>io.observe(e));
-document.getElementById('yearsLeft').textContent=(2035-new Date().getFullYear());
+/* ---------- reveal + stats ---------- */
+if('IntersectionObserver' in window&&!RM){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.06});$$('.reveal').forEach(e=>io.observe(e))}else $$('.reveal').forEach(e=>e.classList.add('in'));
+(()=>{const n=Math.ceil((new Date(2027,2,15)-new Date())/864e5);$('#p256Days').textContent=n>0?n:'passed'})();
+(()=>{const d=new Date(),end=new Date(2036,0,1),yrs=(end-d)/31557600000;$('#yearsLeft').textContent=yrs.toFixed(1);$('#yearsLbl').textContent='years left until end of 2035'})();
 
 /* ---------- live check ---------- */
 async function runCheck(){
-  const orb=document.getElementById('orb'),t=document.getElementById('checkTitle'),kv=document.getElementById('checkKv'),hint=document.getElementById('checkHint');
-  orb.className='orb';orb.textContent='⏳';t.textContent='Checking…';kv.innerHTML='';hint.textContent='';
+  const L=$('#live'),orb=$('#orb'),t=$('#checkTitle'),hint=$('#checkHint'),kv=$('#checkKv');
+  L.dataset.s='load';orb.innerHTML=icon('lock');t.textContent='Checking your browser…';
   const eps=['https://pq.cloudflareresearch.com/cdn-cgi/trace','https://one.one.one.one/cdn-cgi/trace'];
   for(const u of eps){try{
-    const r=await fetch(u+'?_='+Date.now(),{cache:'no-store'});const txt=await r.text();
-    const o=Object.fromEntries(txt.trim().split('\n').map(l=>l.split('=')));
+    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),6000);
+    const r=await fetch(u+'?_='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(to);const txt=await r.text();
+    const o=Object.fromEntries(txt.trim().split('\n').map(l=>{const i=l.indexOf('=');return[l.slice(0,i),l.slice(i+1)]}));
     const pq=/MLKEM|Kyber/i.test(o.kex||'');
-    orb.className='orb '+(pq?'ok':'bad');orb.textContent=pq?'🛡️':'⚠️';
-    t.innerHTML=pq?'Yes. You are using <span class="grad">post‑quantum key exchange</span>.':'Not post‑quantum (yet)';
-    kv.innerHTML=`kex: <b>${o.kex||'?'}</b> · tls: <b>${o.tls||'?'}</b> · http: <b>${o.http||'?'}</b> · colo: <b>${o.colo||'?'}</b>`;
-    hint.textContent=pq?'Your browser and its TLS stack negotiated hybrid ML‑KEM. Traffic captured today stays safe from "harvest now, decrypt later".':'Update to a current Chrome, Edge, Firefox, or Safari (iOS/macOS 26+). Corporate TLS‑inspection proxies often downgrade this; check yours.';
+    L.dataset.s=pq?'ok':'bad';orb.innerHTML=icon(pq?'shield':'alert');
+    t.innerHTML=pq?'Yes. Your connection is <span class="grad">post‑quantum</span>.':'Not post‑quantum (yet)';
+    hint.textContent=pq?'Your browser negotiated hybrid ML‑KEM, so traffic captured today stays safe from "harvest now, decrypt later".':'Update to a current Chrome, Edge, Firefox, or Safari (iOS/macOS 26+). Corporate TLS‑inspection proxies often downgrade this, so check yours.';
+    kv.innerHTML=[['Key exchange',o.kex],['TLS',o.tls],['HTTP',o.http],['Edge',o.colo]].map(([k,v])=>`<div><span>${k}</span><b title="${v||''}">${v||'?'}</b></div>`).join('');
+    $('#liveTime').textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
     return}catch(e){}}
-  orb.className='orb bad';orb.textContent='❔';t.textContent='Could not reach the test endpoint';
-  hint.innerHTML='Blocked by a network or content filter? Try <a href="https://pq.cloudflareresearch.com" target="_blank">pq.cloudflareresearch.com</a> directly.';
+  L.dataset.s='bad';orb.innerHTML=icon('help');t.textContent='Could not reach the test endpoint';
+  hint.innerHTML='A network or content filter may be blocking it. Try <a href="https://pq.cloudflareresearch.com" target="_blank" rel="noopener">pq.cloudflareresearch.com</a> directly.';
 }
-runCheck();
-
-/* ---------- timeline ---------- */
-const TL=[
- {y:1994,t:'Shor\'s algorithm',d:'Peter Shor shows that a large quantum computer could factor integers and compute discrete logs efficiently. That breaks RSA, DH, and ECC.'},
- {y:2016,t:'NIST PQC competition',d:'NIST calls for proposals: 82 submissions and three rounds of public cryptanalysis.'},
- {y:2022,t:'Winners + CNSA 2.0',d:'NIST picks Kyber, Dilithium, Falcon and SPHINCS+. SIKE, a round‑4 candidate, is broken on a laptop. NSA publishes CNSA 2.0 with deadlines for national security systems.'},
- {y:2023,t:'Hybrids in the wild',d:'Chrome 116 ships X25519Kyber768. Signal launches PQXDH. Cloudflare enables PQ to origins.'},
- {y:2024,t:'FIPS 203 / 204 / 205',d:'August 13: ML‑KEM, ML‑DSA, and SLH‑DSA become final standards. Chrome 131 switches to ML‑KEM. Apple iMessage PQ3 ships. NIST IR 8547 draft sets 2030/2035.'},
- {y:2025,t:'Defaults flip',d:'OpenSSL 3.5 LTS and OpenSSH 10.0 make hybrid ML‑KEM the default. RHEL 10 ships a PQC Tech Preview. Go 1.24 and Java 24 add ML‑KEM. NIST selects HQC. The EU and UK publish roadmaps. Windows CNG adds ML‑KEM and ML‑DSA.'},
- {y:2026,t:'EU: start migrating',d:'Under the EU roadmap, member states and organisations should have begun transition planning, inventory, and pilots by the end of 2026.',k:'reg'},
- {y:2027,t:'CNSA 2.0 acquisitions',d:'From January 2027, new national security system acquisitions must be CNSA 2.0 compliant. Expect HQC and FN‑DSA standards around this time.',k:'reg'},
- {y:2028,t:'UK: discovery complete',d:'The NCSC expects organisations to have finished discovery and have a migration plan.',k:'reg'},
- {y:2030,t:'RSA/ECC deprecated',d:'NIST deprecates 112‑bit classical public‑key algorithms. The EU targets high‑risk systems migrated. Most CNSA 2.0 categories are due.',k:'reg'},
- {y:2031,t:'UK: priority migrations',d:'The NCSC target for completing the highest‑priority migrations.',k:'reg'},
- {y:2033,t:'CNSA 2.0 exclusive',d:'Web browsers, servers, and cloud services in national security systems must use only CNSA 2.0 algorithms.',k:'reg'},
- {y:2035,t:'Classical PKE disallowed',d:'NIST disallows RSA and ECC entirely. The NSA, EU, and UK all target completion. This is "post‑quantum" in the regulatory sense.',k:'dead'}
-];
-(()=>{const tr=document.getElementById('tlTrack'),min=1992,max=2036,now=new Date().getFullYear()+new Date().getMonth()/12;
-const brk=2021,brkPct=18;
-const pos=y=>(y<brk?(y-min)/(brk-min)*brkPct:brkPct+(y-brk)/(max-brk)*(100-brkPct))+'%';
-const det=document.getElementById('tlDetail');
-function show(i){const e=TL[i];det.innerHTML=`<span class="eyebrow">${e.y}</span><h3>${e.t}</h3><p style="color:var(--mute);margin:.3rem 0">${e.d}</p>`;tr.querySelectorAll('.tl-dot').forEach((d,j)=>d.classList.toggle('on',i==j))}
-TL.forEach((e,i)=>{const d=document.createElement('div');d.className='tl-dot '+(e.k||'');d.style.left=pos(e.y);d.onmouseenter=d.onclick=()=>show(i);tr.appendChild(d);
- const l=document.createElement('div');l.className='tl-year';l.style.left=pos(e.y);l.textContent=e.y;tr.appendChild(l)});
-const n=document.createElement('div');n.className='now';n.style.left=pos(now);tr.appendChild(n);
-show(TL.findIndex(e=>e.y>=new Date().getFullYear())||5)})();
+$('#rerun').onclick=runCheck;runCheck();
 
 /* ---------- mosca ---------- */
-function mosca(){const x=+mx.value,y=+my.value,z=+mz.value,tot=Math.max(x+y,z,1)*1.08;
-mxv.textContent=x+'y';myv.textContent=y+'y';mzv.textContent=z+'y';
-bx.style.width=(x/tot*100)+'%';by.style.width=(y/tot*100)+'%';bz.style.left=(z/tot*100)+'%';
-bx.textContent=x?'x = '+x:'';by.textContent=y?'y = '+y:'';
-const gap=x+y-z;verdict.innerHTML=gap>0?`<span style="color:var(--bad)">⚠ Exposed by ${gap} year${gap>1?'s':''}.</span> Data recorded today will still be sensitive after Q‑day. Prioritise PQ key exchange now.`:`<span style="color:var(--ok)">✓ ${-gap} year${gap<-1?'s':''} of headroom.</span> Start inventory now anyway, because migration estimates usually slip.`}
-['mx','my','mz'].forEach(i=>document.getElementById(i).oninput=mosca);mosca();
+(()=>{const P=[['Session cookies',1,5],['Payment data',7,5],['Customer PII',10,5],['Trade secrets / IP',15,6],['Health & genomic',25,6],['State secrets',30,8]];
+const mx=$('#mx'),my=$('#my'),mz=$('#mz');
+$('#presets').innerHTML=P.map(([n,x,y],i)=>`<button class="chip" data-i="${i}">${n}</button>`).join('');
+$('#presets').onclick=e=>{const b=e.target.closest('button');if(!b)return;const[,x,y]=P[b.dataset.i];mx.value=x;my.value=y;$$('#presets .chip').forEach(c=>c.classList.toggle('on',c==b));upd()};
+const yr=n=>n+(n==1?' yr':' yrs');
+function upd(){const x=+mx.value,y=+my.value,z=+mz.value,tot=Math.max(x+y,z)*1.1||1;
+ $('#mxv').textContent=yr(x);$('#myv').textContent=yr(y);$('#mzv').textContent=yr(z);
+ $('#bx').style.width=(x/tot*100)+'%';$('#by').style.width=(y/tot*100)+'%';$('#bz').style.left=(z/tot*100)+'%';
+ $('#bx').textContent=x/tot>.08?'x · '+x:'';$('#by').textContent=y/tot>.08?'y · '+y:'';
+ const gap=x+y-z,bd=$('#bd');bd.style.left=(z/tot*100)+'%';bd.style.width=gap>0?(gap/tot*100)+'%':'0';
+ $('#axisEnd').textContent='+'+Math.round(tot)+' yrs';
+ const yrNow=new Date().getFullYear();
+ $('#moscaBar').setAttribute('aria-label',`x ${x} plus y ${y} versus z ${z}`);
+ const v=$('#verdict');v.className='verdict '+(gap>0?'bad':'ok');
+ v.innerHTML=gap>0?`<b class="big">Exposed by ${yr(gap)}</b>Data encrypted today could still be sensitive in ${yrNow+z}, when it may become readable. Prioritise hybrid PQ key exchange for these systems now.`
+  :`<b class="big">${gap==0?'Zero headroom':yr(-gap)+' of headroom'}</b>${gap==0?'You finish migrating exactly at Q‑day, with no margin for slippage. Start now.':'Start the inventory anyway: migration estimates usually slip, and estimates of z keep shrinking.'}`}
+[mx,my,mz].forEach(i=>i.oninput=()=>{$$('#presets .chip').forEach(c=>c.classList.remove('on'));upd()});upd()})();
+
+/* ---------- timeline ---------- */
+const TL=D.timeline.map(e=>({y:e.year,t:e.title,d:e.detail,k:e.kind=='tech'?'':e.kind}));
+(()=>{const tr=$('#tlTrack'),min=1992,max=2036,d0=new Date(),now=d0.getFullYear()+d0.getMonth()/12;
+const brk=2021,brkPct=16;
+const pos=y=>(y<brk?(y-min)/(brk-min)*brkPct:brkPct+(y-brk)/(max-brk)*(100-brkPct))+'%';
+const det=$('#tlDetail');let cur=0;const dots=[];
+function show(i){cur=(i+TL.length)%TL.length;const e=TL[cur];
+ det.innerHTML=`<div><span class="eyebrow">${e.y}${e.y<now-1?' · past':e.y>now?' · in '+Math.ceil(e.y-now)+' yr'+(Math.ceil(e.y-now)>1?'s':''):' · this year'}</span><h3>${H(e.t)}</h3><p>${H(e.d)}</p></div><div class="tl-nav"><button class="icon-btn" aria-label="Previous milestone" data-d="-1">${icon('left')}</button><button class="icon-btn" aria-label="Next milestone" data-d="1">${icon('right')}</button></div>`;
+ dots.forEach((d,j)=>{d.classList.toggle('on',cur==j);d.setAttribute('aria-pressed',cur==j)})}
+det.onclick=e=>{const b=e.target.closest('[data-d]');if(b)show(cur+ +b.dataset.d)};
+TL.forEach((e,i)=>{const d=document.createElement('button');d.className='tl-dot '+(e.k||'')+(e.y<now-1?' past':'');d.style.left=pos(e.y);d.setAttribute('aria-label',e.y+': '+e.t);
+ d.onmouseenter=d.onclick=d.onfocus=()=>show(i);tr.appendChild(d);dots.push(d);
+ const l=document.createElement('div');l.className='tl-year';l.style.left=pos(e.y);l.textContent=e.y;tr.appendChild(l)});
+tr.addEventListener('keydown',e=>{if(e.key=='ArrowRight'||e.key=='ArrowLeft'){e.preventDefault();show(cur+(e.key=='ArrowRight'?1:-1));dots[cur].focus()}});
+const n=document.createElement('div');n.className='tl-now';n.style.left=pos(now);tr.appendChild(n);
+const nx=TL.findIndex(e=>e.y>now);show(nx<0?TL.length-1:Math.max(0,nx-1));
+let todayAdded=false;$('#tlList').innerHTML=TL.map(e=>{let s='';if(!todayAdded&&e.y>now){todayAdded=true;s='<li class="today">TODAY</li>'}return s+`<li class="${e.k||''}"><span>${e.y}</span><b>${H(e.t)}</b><p>${H(e.d)}</p></li>`}).join('')})();
 
 /* ---------- sizes ---------- */
 const SZ={
@@ -417,55 +1257,94 @@ const SZ={
  pk:[['Ed25519',32,0],['ECDSA P‑256',64,0],['RSA‑2048',256,0],['SLH‑DSA‑128s',32,1],['FN‑DSA‑512',897,1],['ML‑DSA‑44',1312,1],['ML‑DSA‑65',1952,1],['ML‑DSA‑87',2592,1]],
  sig:[['Ed25519',64,0],['ECDSA P‑256',64,0],['RSA‑2048',256,0],['FN‑DSA‑512',666,1],['ML‑DSA‑44',2420,1],['ML‑DSA‑65',3309,1],['ML‑DSA‑87',4627,1],['SLH‑DSA‑128s',7856,1],['SLH‑DSA‑128f',17088,1]]
 };
-function sizes(k){const d=SZ[k],m=Math.max(...d.map(r=>r[1]));
-sizeBars.innerHTML=d.map(([n,v,p])=>`<div class="item"><span>${n}</span><div class="track"><div class="fill ${p?'pq':'classic'}" style="width:0" data-w="${Math.max(v/m*100,.6)}"></div></div><span class="num">${v.toLocaleString()} B</span></div>`).join('');
-requestAnimationFrame(()=>sizeBars.querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w+'%'))}
-sizeSeg.onclick=e=>{if(e.target.dataset.k){sizeSeg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b==e.target));sizes(e.target.dataset.k)}};sizes('kem');
+(()=>{let k='kem';const box=$('#sizeBars'),lg=$('#logScale');
+function draw(){const d=SZ[k],m=Math.max(...d.map(r=>r[1])),base=Math.min(...d.filter(r=>!r[2]).map(r=>r[1])),L=lg.checked;
+ const sc=v=>L?Math.log10(v)/Math.log10(m)*100:v/m*100;let seen=false;
+ box.innerHTML=d.map(([n,v,p])=>{let sep='';if(p&&!seen){seen=true;sep='<div class="sep"></div>'}const mu=v/base;
+  return sep+`<div class="item"><span class="n">${n}</span><div class="track"><div class="fill ${p?'pq':'classic'}" style="width:0" data-w="${Math.max(sc(v),.8)}"></div></div><span class="num">${v.toLocaleString('en')} B</span><span class="mult ${mu>=20?'hi':''}">${mu<1.05?'—':'×'+(mu<10?mu.toFixed(1):Math.round(mu))}</span></div>`}).join('');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>box.querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w+'%')))}
+$('#sizeSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;k=b.dataset.k;$$('#sizeSeg button').forEach(x=>x.classList.toggle('on',x==b));draw()};
+lg.onchange=draw;draw()})();
 
 /* ---------- vendors ---------- */
-const V=[
- {n:'Cloudflare',c:'Cloud / CDN',s:'shipping',p:['Hybrid X25519MLKEM768 on by default at the edge, free on all plans','PQ to origins and in Zero Trust / WARP','Pushing Merkle Tree Certificates with Chrome'],t:'Most human traffic to Cloudflare is already PQ‑protected. Use their trace endpoint for the live check above.'},
- {n:'Google',c:'Browser / Cloud',s:'shipping',p:['Chrome: Kyber in v116, ML‑KEM since v131','Internal ALTS traffic is PQ','Cloud KMS: PQ signatures (preview → GA)'],t:'Google has said it is deliberately not rushing PQ certificates into the Web PKI. It is betting on Merkle Tree Certificates to keep handshakes small.'},
- {n:'Microsoft',c:'OS / Cloud',s:'shipping',p:['SymCrypt: ML‑KEM, ML‑DSA, LMS/XMSS','Windows CNG ML‑KEM and ML‑DSA (Win 11 / Server 2025)','Quantum Safe Program: early adoption 2029, complete by 2033'],t:'Microsoft\'s 2033 goal is two years ahead of most government deadlines. ADCS PQ issuance is the piece enterprises are waiting for.'},
- {n:'Apple',c:'OS / Messaging',s:'shipping',p:['iMessage PQ3 (iOS 17.4): PQ key exchange and ratcheting','iOS / macOS 26: hybrid ML‑KEM in system TLS (URLSession, Network.framework)','CryptoKit ML‑KEM / ML‑DSA APIs'],t:'Apple calls PQ3 "Level 3" security, its own scale that puts PQ rekeying above Signal\'s original PQXDH.'},
- {n:'AWS',c:'Cloud',s:'shipping',p:['Hybrid ML‑KEM TLS on KMS, ACM, and Secrets Manager endpoints','KMS ML‑DSA signing keys','s2n‑tls and AWS‑LC (FIPS‑validated ML‑KEM)'],t:'AWS‑LC was among the first FIPS 140‑3 validated modules to include ML‑KEM.'},
- {n:'Signal',c:'Messaging',s:'shipping',p:['PQXDH initial handshake (2023)','SPQR: post‑quantum "triple ratchet" (2025)'],t:'With SPQR, PQ protection covers the whole conversation through the ratchet, not just the first handshake.'},
- {n:'OpenSSH',c:'Open source',s:'shipping',p:['sntrup761x25519 default since 9.0 (2022)','mlkem768x25519‑sha256 default in 10.0','10.1 warns when a non‑PQ kex is negotiated'],t:'OpenSSH went PQ by default before NIST finished its standards. It was the first mainstream tool to do so.'},
- {n:'OpenSSL',c:'Open source',s:'shipping',p:['3.5 LTS: ML‑KEM, ML‑DSA, SLH‑DSA built in','Default TLS keyshares include X25519MLKEM768','oqs‑provider for older 3.x versions'],t:'Because 3.5 is an LTS release, Linux distros that adopt it get PQ TLS for years without extra effort.'},
- {n:'Red Hat',c:'OS / Open source',s:'shipping',p:['RHEL 10.0 (May 2025): PQC Tech Preview across OpenSSL, GnuTLS, NSS, and OpenSSH','RHEL 10.1+: hybrid ML‑KEM and ML‑DSA in the DEFAULT crypto‑policy','Crypto‑policies ready for PQ OpenPGP (ML‑DSA+Ed25519, SLH‑DSA) for RPM/Sequoia signing','Upstream work in OpenSSL, crypto‑policies, Fedora, and the dual‑certificate (ML‑DSA + classic) setup'],t:'Because of system‑wide crypto‑policies, one command switches PQ on for every TLS and SSH stack on the box. No other OS makes it this simple.'},
- {n:'Java / Go',c:'Runtimes',s:'shipping',p:['JDK 24: ML‑KEM (JEP 496), ML‑DSA (JEP 497)','Go 1.24: crypto/mlkem with X25519MLKEM768 on by default in crypto/tls'],t:'Any Go server rebuilt with 1.24 or later, including Caddy and many Kubernetes components, gets PQ TLS for free.'},
- {n:'Let\'s Encrypt / Web PKI',c:'PKI',s:'planned',p:['No PQ certificates in the public Web PKI yet','CA/B Forum has not yet approved ML‑DSA in TLS certs','Experiments with Merkle Tree Certificates'],t:'PQ authentication on the public web is years behind PQ key exchange. Prioritise key exchange first.'},
- {n:'Keyfactor / EJBCA',c:'PKI',s:'shipping',p:['EJBCA: ML‑DSA and SLH‑DSA CAs','Hybrid / composite certificate experiments','Bouncy Castle (same company) PQ support'],t:'EJBCA Community Edition is the quickest free way to run a real PQ CA in a lab.'},
- {n:'Cisco',c:'Network',s:'partial',p:['IOS XE 17.11+: IKEv2 post‑quantum pre‑shared keys (PPK, RFC 8784), manual or dynamic via SKIP/QKD','IOS XE 26.1 on 8000 Series Secure Routers: hybrid ML‑KEM for IKEv2 (RFC 9370), SSH, and MACsec','LMS (SP 800‑208) quantum‑safe secure boot; ML‑DSA authentication on the roadmap'],t:'Cisco shipped PQ VPNs with symmetric PPKs (QKD‑friendly) years before ML‑KEM landed in IOS XE. Note that classic ISR/ASR/Catalyst 8000 platforms only get PPK.'},
- {n:'Thales / Entrust / Utimaco',c:'HSM',s:'partial',p:['PQ firmware for Luna, nShield, and SecurityServer HSMs','ML‑KEM / ML‑DSA / LMS key generation inside the HSM','FIPS validations in progress'],t:'Check whether your HSM firmware supports PQ before designing a PQ root CA. Root keys should never leave the HSM.'},
- {n:'IBM',c:'Research / HW',s:'shipping',p:['Co‑authored Kyber, Dilithium and Falcon','z16 / z17 "quantum‑safe" mainframes','Quantum Safe Explorer / Remediator tooling'],t:'IBM researchers co‑designed two of the three algorithms NIST finalised in 2024.'}
-];
-(()=>{const cats=['All',...new Set(V.map(v=>v.c))];let cur='All';
-function draw(){vgrid.innerHTML=V.filter(v=>cur=='All'||v.c==cur).map(v=>`<div class="card vendor"><header><h3>${v.n}</h3><span class="status ${v.s}">${v.s}</span></header><small class="kv">${v.c}</small><ul>${v.p.map(x=>`<li>${x}</li>`).join('')}</ul><div class="tidbit">💡 ${v.t}</div></div>`).join('')}
-vfilters.innerHTML=cats.map(c=>`<button class="chip ${c==cur?'on':''}">${c}</button>`).join('');
-vfilters.onclick=e=>{if(e.target.tagName=='BUTTON'){cur=e.target.textContent;vfilters.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b==e.target));draw()}};draw()})();
+const V=D.vendors.map(v=>({n:v.name,c:v.category,g:v.group,s:v.status,p:v.points,t:v.note}));
+(()=>{const groups=['All',...new Set(V.map(v=>v.g))];let g='All',st='',q='';
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>s.toLowerCase().replace(/[\u2010-\u2015]/g,'-');
+const hi=s=>{s=esc(s);if(!q)return s;const re=new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/-/g,'[-\u2010-\u2015]')+')','gi');return s.replace(re,'<mark>$1</mark>')};
+function draw(){const f=V.filter(v=>(g=='All'||v.g==g)&&(!st||v.s==st)&&(!q||norm([v.n,v.c,...v.p,v.t].join(' ')).includes(norm(q))));
+ $('#vgrid').innerHTML=f.length?f.map(v=>`<article class="card vendor"><header><h3>${hi(v.n)}</h3><span class="status ${v.s}">${v.s}</span></header><span class="cat">${esc(v.c)}</span><ul>${v.p.map(x=>`<li>${hi(x)}</li>`).join('')}</ul><div class="tidbit">${icon('bulb')}<span>${hi(v.t)}</span></div></article>`).join(''):`<div class="empty">No vendors match. <a href="#vendors" id="vclear">Clear filters</a></div>`;
+ const vc=$('#vclear');if(vc)vc.onclick=e=>{e.preventDefault();g='All';st='';q='';$('#vsearch').value='';sync();draw()};
+ $('#vcount')&&($('#vcount').textContent=`${f.length} of ${V.length}`)}
+function sync(){$$('#vfilters .chip').forEach(b=>b.classList.toggle('on',b.dataset.g==g));$$('#vstatus button').forEach(b=>b.classList.toggle('on',b.dataset.s==st))}
+$('#vfilters').innerHTML=groups.map(x=>`<button class="chip" data-g="${x}">${x}<span class="c">${x=='All'?V.length:V.filter(v=>v.g==x).length}</span></button>`).join('')+'<span class="vcount" id="vcount"></span>';
+$('#vfilters').onclick=e=>{const b=e.target.closest('.chip');if(b){g=b.dataset.g;sync();draw()}};
+$('#vstatus').onclick=e=>{const b=e.target.closest('button');if(b){st=b.dataset.s;sync();draw()}};
+$('#vsearch').oninput=e=>{q=e.target.value.trim();draw()};
+sync();draw()})();
 
 /* ---------- code helpers ---------- */
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-const hl=s=>esc(s).split('\n').map(l=>/^\s*(#|\/\/|REM )/.test(l)?`<span class="cm">${l}</span>`:l).join('\n');
-const code=(lbl,s)=>`<div class="code"><div class="lbl">${lbl}</div><button class="copy">copy</button><pre>${hl(s.trim())}</pre></div>`;
-document.addEventListener('click',e=>{if(e.target.classList.contains('copy')){navigator.clipboard.writeText(e.target.nextElementSibling.innerText);e.target.textContent='copied ✓';e.target.classList.add('done');setTimeout(()=>{e.target.textContent='copy';e.target.classList.remove('done')},1500)}});
-function tabs(tabEl,paneEl,items){tabEl.innerHTML=items.map((it,i)=>`<button class="${i?'':'on'}">${it.n}</button>`).join('');
-paneEl.innerHTML=items.map((it,i)=>`<div class="pane card ${i?'':'on'}">${it.h}</div>`).join('');
-tabEl.onclick=e=>{const i=[...tabEl.children].indexOf(e.target);if(i<0)return;[...tabEl.children].forEach((b,j)=>b.classList.toggle('on',i==j));[...paneEl.children].forEach((p,j)=>p.classList.toggle('on',i==j))}}
+const PQRE=/\b(X25519MLKEM768|SecP256r1MLKEM768|SecP384r1MLKEM1024|x25519mlkem768|mlkem768x25519-sha256|mlkem1024nistp384-sha384|sntrup761x25519-sha512(?:@openssh\.com)?|ML-DSA-\d+|mldsa\d+|MLKEM768-X25519|P256-MLKEM768|P384-MLKEM1024|ke1_mlkem768|mlkem1024)\b/g;
+const hl=s=>esc(s).split('\n').map(l=>/^\s*(#|\/\/|REM |!)/.test(l)?`<span class="cm">${l}</span>`:l.replace(/(\s)(#|!)(\s.*)$/,'$1<span class="cm">$2$3</span>').replace(PQRE,'<span class="pq">$1</span>')).join('\n');
+const copyBtn=`<button class="copy" aria-label="Copy to clipboard">${icon('copy')}<span>copy</span></button>`;
+const code=(lbl,s)=>`<div class="code"><div class="lbl">${lbl}</div>${copyBtn}<pre>${hl(s.trim())}</pre></div>`;
+/* mode-aware block: transition vs strict */
+const code2=(lbl,t,s)=>`<div class="code"><div class="lbl">${lbl}<span class="mtag m-t">transition</span><span class="mtag m-s">strict</span></div>${copyBtn}<pre class="m-t">${hl(t.trim())}</pre><pre class="m-s">${hl(s.trim())}</pre></div>`;
+document.addEventListener('click',async e=>{const b=e.target.closest('.copy');if(!b)return;const pre=[...b.parentElement.querySelectorAll('pre')].find(p=>p.offsetParent!==null);if(!pre)return;
+ const ok=await copyText(pre.innerText);b.classList.add('done');b.querySelector('span').textContent=ok?'copied':'press ⌘/Ctrl+C';setTimeout(()=>{b.classList.remove('done');b.querySelector('span').textContent='copy'},1600)});
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const TABS={};
+function tabs(sec,tabEl,paneEl,items){
+ tabEl.innerHTML=items.map((it,i)=>`<button role="tab" id="t-${sec}-${slug(it.n)}" aria-selected="${!i}">${it.n}</button>`).join('');
+ paneEl.innerHTML=items.map((it,i)=>`<div class="pane card ${i?'':'on'}" role="tabpanel"><a class="pane-link" href="#${sec}/${slug(it.n)}" title="Copy link to this playbook">${icon('link')}link</a>${it.h}</div>`).join('');
+ const sel=(i,push)=>{[...tabEl.children].forEach((b,j)=>{b.classList.toggle('on',i==j);b.setAttribute('aria-selected',i==j)});[...paneEl.children].forEach((p,j)=>p.classList.toggle('on',i==j));if(push)history.replaceState(null,'','#'+sec+'/'+slug(items[i].n))};
+ tabEl.onclick=e=>{const b=e.target.closest('button');if(!b)return;sel([...tabEl.children].indexOf(b),true)};
+ tabEl.onkeydown=e=>{if(!/Arrow(Left|Right)/.test(e.key))return;const c=[...tabEl.children],i=c.findIndex(b=>b.classList.contains('on')),n=(i+(e.key=='ArrowRight'?1:-1)+c.length)%c.length;sel(n,true);c[n].focus()};
+ paneEl.addEventListener('click',async e=>{const a=e.target.closest('.pane-link');if(!a)return;e.preventDefault();history.replaceState(null,'',a.getAttribute('href'));await copyText(location.href);toast('Link copied')});
+ TABS[sec]={sel,items};sel(0)}
+function openHash(){const m=location.hash.match(/^#(harden|pki)\/(.+)$/);if(!m||!TABS[m[1]])return;const i=TABS[m[1]].items.findIndex(it=>slug(it.n)==m[2]);if(i>=0){TABS[m[1]].sel(i);document.getElementById(m[1]).scrollIntoView()}}
 const req=(...a)=>`<div class="req">${a.map(x=>`<span class="tag std">${x}</span>`).join('')}</div>`;
+const expect=s=>`<div class="expect">${icon('check')}<div>${s}</div></div>`;
+const callout=s=>`<div class="callout">${icon('alert')}<div>${s}</div></div>`;
+
+/* ---------- rollout mode ---------- */
+(()=>{const H={transition:'<b>Hybrid PQ first, classical fallback after.</b> Safe to deploy today: PQ‑capable clients get ML‑KEM, and older clients still connect.',strict:'<b>PQ‑only key exchange.</b> Old browsers, curl/OpenSSL &lt; 3.5, monitoring probes, and some middleboxes will fail to connect. Use it for internal services you fully control.'};
+function set(m){document.documentElement.dataset.mode=m;store.set('qready-mode',m);$$('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m==m));$('#modeHint').innerHTML=H[m]}
+$('#modeSeg').onclick=e=>{const b=e.target.closest('button');if(b)set(b.dataset.m)};set(document.documentElement.dataset.mode)})();
 
 /* ---------- hardening ---------- */
-tabs(hTabs,hPanes,[
-{n:'SSH',h:`${req('OpenSSH ≥ 9.9 (ML‑KEM)','≥ 9.0 (sntrup)','10.0+ default')}
-<p>OpenSSH already uses PQ key exchange by default. Hardening means <b>removing the classical‑only fallbacks</b> once all your clients support PQ.</p>
-<h4>Configure</h4>${code('/etc/ssh/sshd_config.d/10-pqc.conf',`
-# Hybrid PQ key exchange only (add curve25519-sha256 as a fallback while legacy clients remain)
+tabs('harden',$('#hTabs'),$('#hPanes'),[
+{n:'SSH',h:`${req('OpenSSH ≥ 9.9 (ML‑KEM)','≥ 9.0 (sntrup)','10.0+ default kex','10.6+ PQ signatures')}
+<p>OpenSSH already uses PQ key exchange by default. Hardening means <b>removing the classical‑only fallbacks</b> once all your clients support PQ, and, since 10.6, <b>moving host and user keys to hybrid ML‑DSA</b>.</p>
+<h4>Configure</h4>${code2('/etc/ssh/sshd_config.d/10-pqc.conf',`
+# Hybrid PQ first; classical curve25519 kept as a fallback for legacy clients
+KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org
+# 10.6+: offer the hybrid PQ host key first, classical keys for older clients
+HostKey /etc/ssh/ssh_host_mldsa44_ed25519_key
+HostKey /etc/ssh/ssh_host_ed25519_key
+HostKey /etc/ssh/ssh_host_rsa_key
+HostKeyAlgorithms ssh-mldsa44-ed25519,ssh-ed25519,rsa-sha2-512
+Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com
+MACs hmac-sha2-512-etm@openssh.com`,`
+# Hybrid PQ key exchange only: clients without ML-KEM/sntrup cannot connect
 KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com
-HostKeyAlgorithms ssh-ed25519,rsa-sha2-512
+# PQ host + user keys only (OpenSSH 10.6+ on both ends)
+HostKey /etc/ssh/ssh_host_mldsa44_ed25519_key
+HostKeyAlgorithms ssh-mldsa44-ed25519
+PubkeyAcceptedAlgorithms ssh-mldsa44-ed25519
 Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com
 MACs hmac-sha2-512-etm@openssh.com`)}
-${code('~/.ssh/config (client)',`
+<h4>Generate hybrid PQ keys (10.6+)</h4>${code('shell',`
+# Host key (some distros, e.g. Debian 10.6p1, now generate this by default)
+sudo ssh-keygen -t mldsa44-ed25519 -f /etc/ssh/ssh_host_mldsa44_ed25519_key -N ''
+# User key, then add the .pub to authorized_keys on your servers
+ssh-keygen -t mldsa44-ed25519
+# Keys made with the experimental 10.4/10.5 "@openssh.com" variant must be regenerated
+ssh -Q key | grep -i mldsa`)}
+${code2('~/.ssh/config (client)',`
+Host *
+    KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,curve25519-sha256`,`
 Host *
     KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512`)}
 <h4>Verify</h4>${code('shell',`
@@ -476,10 +1355,10 @@ ssh -v user@host exit 2>&1 | grep 'kex: algorithm'
 # Audit a remote server
 nmap -p22 --script ssh2-enum-algos host
 ssh-audit host       # https://github.com/jtesta/ssh-audit`)}
-<div class="expect">✓ Expect: <code>kex: algorithm: mlkem768x25519-sha256</code></div>
-<div class="callout">Host keys and user keys are still Ed25519 or RSA. No PQ signatures are standardised for SSH yet. That's acceptable for now: harvest‑now‑decrypt‑later attacks target the key exchange, not authentication.</div>`},
+${expect('Expect: <code>kex: algorithm: mlkem768x25519-sha256</code>')}
+${callout('<b>Updated Dec 2026:</b> PQ key exchange protects against harvest‑now‑decrypt‑later. After this month\'s disclosures, authentication can no longer wait either. Ed25519 is on the NSA\'s list of algorithms to inventory, so plan to move host and user keys to <code>ssh-mldsa44-ed25519</code> as soon as both ends run OpenSSH 10.6+. Its hybrid design keeps Ed25519 security as a floor.')}`},
 {n:'Git',h:`${req('SSH transport → OpenSSH','HTTPS transport → libcurl + OpenSSL 3.5','Go/Git LFS → Go 1.24+')}
-<p>Git has no crypto of its own on the wire. It inherits PQ from the <b>transport</b>. Check both paths.</p>
+<p>Git has no crypto of its own on the wire. It inherits PQ from the <b>transport</b>, so check both paths.</p>
 <h4>Force PQ over SSH</h4>${code('shell',`
 git config --global core.sshCommand "ssh -o KexAlgorithms=mlkem768x25519-sha256,sntrup761x25519-sha512"
 # Verify against your forge
@@ -488,45 +1367,59 @@ ssh -vT git@github.com 2>&1 | grep 'kex: algorithm'`)}
 git --version --build-options | grep -i ssl
 curl -V | head -1                     # needs OpenSSL/3.5+ or equivalent
 GIT_CURL_VERBOSE=1 git ls-remote https://github.com/git/git 2>&1 | grep -iE 'SSL connection|group'`)}
-<div class="callout">Commit and tag signatures (GPG, SSH, S/MIME) are still classical. Sigstore and OpenPGP (RFC 9580 + PQC drafts) are adding ML‑DSA. Plan to re‑sign release artefacts later.</div>`},
+${callout('Commit and tag signatures (GPG, SSH, S/MIME) are still classical. Sigstore and OpenPGP (RFC 9580 + PQC drafts) are adding ML‑DSA, so plan to re‑sign release artefacts later.')}`},
 {n:'NGINX',h:`${req('nginx ≥ 1.25 built against OpenSSL 3.5+','or BoringSSL / AWS‑LC')}
-<h4>Configure</h4>${code('nginx.conf (http / server block)',`
+<h4>Configure</h4>${code2('nginx.conf (http / server block)',`
 ssl_protocols TLSv1.3 TLSv1.2;
 # Hybrid PQ first, classical fallbacks after
 ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1;
+ssl_prefer_server_ciphers off;`,`
+ssl_protocols TLSv1.3;
+# PQ hybrids only: non-PQ clients get a handshake failure
+ssl_ecdh_curve X25519MLKEM768:SecP256r1MLKEM768;
 ssl_prefer_server_ciphers off;`)}
 <h4>Verify</h4>${code('shell',`
 nginx -V 2>&1 | grep -o 'OpenSSL [0-9.]*'
 openssl s_client -connect example.com:443 -groups X25519MLKEM768 </dev/null 2>&1 | grep -iE 'group|Protocol'`)}
-<div class="expect">✓ Expect: <code>Negotiated TLS1.3 group: X25519MLKEM768</code></div>`},
+${expect('Expect: <code>Negotiated TLS1.3 group: X25519MLKEM768</code>')}`},
 {n:'Apache',h:`${req('httpd 2.4 + mod_ssl linked to OpenSSL 3.5+')}
-<h4>Configure</h4>${code('ssl.conf / VirtualHost',`
+<h4>Configure</h4>${code2('ssl.conf / VirtualHost',`
 SSLProtocol -all +TLSv1.3 +TLSv1.2
 SSLOpenSSLConfCmd Groups X25519MLKEM768:X25519:secp256r1
+SSLHonorCipherOrder off`,`
+SSLProtocol -all +TLSv1.3
+SSLOpenSSLConfCmd Groups X25519MLKEM768:SecP256r1MLKEM768
 SSLHonorCipherOrder off`)}
 <h4>Verify</h4>${code('shell',`
 httpd -V | grep -i ssl   # or: apachectl -V
 openssl s_client -connect example.com:443 -groups X25519MLKEM768 </dev/null 2>&1 | grep -i group
 # Browser: DevTools → Security (Chrome/Edge) shows "X25519MLKEM768"`)}
-<div class="callout">RHEL/Alma/Rocky: system‑wide crypto policies can override these settings. See the RHEL tab.</div>`},
-{n:'Caddy / HAProxy',h:`<h4>Caddy</h4>${req('Caddy built with Go 1.24+')}<p>Nothing to configure: PQ hybrid is on by default. Pin curves explicitly if you need to:</p>${code('Caddyfile',`
+${callout('RHEL/Alma/Rocky: system‑wide crypto policies can override these settings. See the RHEL tab.')}`},
+{n:'Caddy / HAProxy',h:`<h4>Caddy</h4>${req('Caddy built with Go 1.24+')}<p>Nothing to configure, because PQ hybrid is on by default. Pin curves explicitly if you need to:</p>${code2('Caddyfile',`
 example.com {
     tls {
         curves x25519mlkem768 x25519
     }
+}`,`
+example.com {
+    tls {
+        curves x25519mlkem768
+    }
 }`)}
-<h4>HAProxy</h4>${req('HAProxy ≥ 2.8 + OpenSSL 3.5 / AWS‑LC')}${code('haproxy.cfg (global)',`
+<h4>HAProxy</h4>${req('HAProxy ≥ 2.8 + OpenSSL 3.5 / AWS‑LC')}${code2('haproxy.cfg (global)',`
 ssl-default-bind-curves X25519MLKEM768:X25519:P-256
-ssl-default-server-curves X25519MLKEM768:X25519:P-256`)}`},
+ssl-default-server-curves X25519MLKEM768:X25519:P-256`,`
+ssl-default-bind-curves X25519MLKEM768:SecP256r1MLKEM768
+ssl-default-server-curves X25519MLKEM768:SecP256r1MLKEM768`)}`},
 {n:'VPN / IPsec',h:`<h4>strongSwan 6.x (IKEv2 + RFC 9370 additional key exchanges)</h4>${code('swanctl.conf',`
 connections.site {
     proposals = aes256gcm16-prfsha384-x25519-ke1_mlkem768
     children.net.esp_proposals = aes256gcm16-x25519-ke1_mlkem768
 }`)}
 ${code('verify',`swanctl --list-sas | grep -i mlkem`)}
-<h4>WireGuard</h4><p>WireGuard has no PQ handshake. Use <a href="https://rosenpass.eu" target="_blank">Rosenpass</a> to inject a PQ pre‑shared key, or enable your vendor's PQ mode (e.g. Mullvad, NordVPN).</p>`},
+<h4>WireGuard</h4><p>WireGuard has no PQ handshake. Use <a href="https://rosenpass.eu" target="_blank" rel="noopener">Rosenpass</a> to inject a PQ pre‑shared key, or turn on your vendor's PQ mode (e.g. Mullvad, NordVPN).</p>`},
 {n:'Cisco IOS XE',h:`${req('PPK: IOS XE 17.11.1a+','ML‑KEM / PQ SSH: IOS XE 26.1 · 8000 Series Secure Routers')}
-<p>Two paths. <b>PPK</b> mixes a symmetric post‑quantum pre‑shared key into IKEv2 and works on most current routers. <b>ML‑KEM</b> is a true hybrid key exchange, but only on the new 8000 Series Secure Routers.</p>
+<p>There are two paths. <b>PPK</b> mixes a symmetric post‑quantum pre‑shared key into IKEv2 and works on most current routers. <b>ML‑KEM</b> is a true hybrid key exchange, but only on the new 8000 Series Secure Routers.</p>
 <h4>IKEv2 + manual PPK (RFC 8784)</h4>${code('IOS XE config',`
 crypto ikev2 keyring ppk-keyring
  peer 1
@@ -569,9 +1462,9 @@ show crypto ikev2 sa            ! ML-KEM: "AKE group: AKE1: MLKEM1024"
 show ip ssh                     ! KEX Algorithms list
 show version | include Version`)}
 ${code('From a Linux client',`ssh -v admin@router exit 2>&1 | grep 'kex: algorithm'`)}
-<div class="callout">The PPK syntax comes from the Cisco IOS XE 17 configuration guide. The ML‑KEM IKEv2 (<code>ake</code>), PQ SSH, and MACsec commands come from Cisco Live 2026 (BRKENT‑2915) and the 26.1 Secure Router docs. Confirm them against the release notes for your platform and train. Classic ISR, ASR 1000, and Catalyst 8000 platforms only support PPK. ML‑DSA certificates in <code>crypto pki</code> aren't documented yet.</div>`},
+${callout('The PPK syntax comes from the Cisco IOS XE 17 configuration guide. The ML‑KEM IKEv2 (<code>ake</code>), PQ SSH, and MACsec commands come from Cisco Live 2026 (BRKENT‑2915) and the 26.1 Secure Router docs. Confirm them against the release notes for your platform and train. Classic ISR, ASR 1000, and Catalyst 8000 platforms only support PPK. ML‑DSA certificates in <code>crypto pki</code> are not documented yet.')}`},
 {n:'RHEL',h:`${req('RHEL 10.0: Tech Preview','RHEL 10.1+: PQ in DEFAULT policy','also Alma / Rocky / CentOS Stream 10 / Fedora')}
-<p>On RHEL, <b>system‑wide crypto‑policies</b> configure OpenSSL, GnuTLS, NSS, OpenSSH, libssh, Kerberos, and others all at once. That makes it the cleanest PQ switch in the industry: one command, not a config per daemon.</p>
+<p>On RHEL, <b>system‑wide crypto‑policies</b> configure OpenSSL, GnuTLS, NSS, OpenSSH, libssh, Kerberos, and more in one go. That makes it the cleanest PQ switch in the industry: one command instead of a config file per daemon.</p>
 <h4>1 · Where am I?</h4>${code('shell',`
 cat /etc/redhat-release
 update-crypto-policies --show
@@ -582,7 +1475,7 @@ sudo dnf install crypto-policies-pq-preview crypto-policies-scripts
 sudo update-crypto-policies --set DEFAULT:TEST-PQ
 sudo reboot        # or restart every TLS/SSH service so they reload the policy`)}
 <h4>2b · RHEL 10.1+: already on in DEFAULT</h4>
-<p>On 10.1 and later, the DEFAULT policy already puts hybrid ML‑KEM (<code>MLKEM768-X25519</code>, <code>P256-MLKEM768</code>, <code>P384-MLKEM1024</code>) at the top of the group list and allows pure ML‑DSA signatures. Don't apply <code>TEST-PQ</code> here. It's labelled "not for production use".</p>
+<p>On 10.1 and later, the DEFAULT policy already puts hybrid ML‑KEM (<code>MLKEM768-X25519</code>, <code>P256-MLKEM768</code>, <code>P384-MLKEM1024</code>) at the top of the group list and allows pure ML‑DSA signatures. Don't apply <code>TEST-PQ</code> here, because it's labelled "not for production use".</p>
 <h4>3 · Optional: PQ‑only lab policy</h4>${code('/etc/crypto-policies/policies/modules/PQ-STRICT.pmod',`
 # Lab only: drops all classical-only key exchange groups (breaks non-PQ clients)
 group = MLKEM768-X25519 P256-MLKEM768 P384-MLKEM1024`)}
@@ -603,15 +1496,47 @@ ssh -Q kex | grep -i mlkem
 openssl s_client -connect localhost:443 -groups X25519MLKEM768 </dev/null 2>&1 \\
   | grep -E 'Negotiated TLS1.3 group|Peer signature type'
 ssh -v localhost exit 2>&1 | grep 'kex: algorithm'`)}
-<div class="expect">✓ Expect: <code>Negotiated TLS1.3 group: X25519MLKEM768</code> · <code>kex: algorithm: mlkem768x25519-sha256</code></div>
-<div class="callout"><b>FIPS mode:</b> the FIPS policy reorders toward NIST‑curve hybrids (<code>P256-MLKEM768</code>). OpenSSH may not offer <code>mlkem768x25519</code> without the newer FIPS provider. Check FIPS 140‑3 validation status before claiming PQ compliance. Per‑daemon settings (e.g. <code>ssl_ecdh_curve</code>) override the policy, so remove stale hard‑coded curve lists.</div>`},
+${expect('Expect: <code>Negotiated TLS1.3 group: X25519MLKEM768</code> · <code>kex: algorithm: mlkem768x25519-sha256</code>')}
+${callout('<b>FIPS mode:</b> the FIPS policy reorders toward NIST‑curve hybrids (<code>P256-MLKEM768</code>). OpenSSH may not offer <code>mlkem768x25519</code> without the newer FIPS provider. Check FIPS 140‑3 validation status before claiming PQ compliance. Per‑daemon settings (e.g. <code>ssl_ecdh_curve</code>) override the policy, so remove stale hard‑coded curve lists.')}`},
+{n:'Windows sshd',h:`${req('In-box (Win 11 / Server 2025): OpenSSH 9.5 · no PQ','Win32-OpenSSH 10.x preview: ML-KEM')}
+<p>Windows ships its own OpenSSH fork, and it lags upstream. The <b>in-box sshd</b> (the "OpenSSH Server" capability, preinstalled but disabled on Server 2025) is <code>OpenSSH_for_Windows_9.5</code>. It was built without the PQ key exchanges, so <b>no sshd_config setting can enable them</b>. OpenSSH 10.1+ clients connecting to it print the "not using a post-quantum key exchange" warning.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Build</th><th>Version</th><th>PQ key exchange</th><th>PQ host keys (ML-DSA)</th></tr></thead>
+<tbody>
+<tr><td>In-box capability</td><td>9.5p1 / 9.5p2</td><td>None (no sntrup, no ML-KEM)</td><td>No</td></tr>
+<tr><td>Win32-OpenSSH 10.0.0.0p2 (GitHub / winget, preview)</td><td>10.0p2</td><td><code>mlkem768x25519-sha256</code>, <code>sntrup761x25519-sha512</code></td><td>No</td></tr>
+<tr><td>Win32-OpenSSH 10.4.0.0p1 (GitHub, preview)</td><td>10.4p1</td><td>Yes</td><td>Not announced. Upstream 10.4 only had an experimental variant whose keys 10.6 no longer accepts</td></tr>
+</tbody></table></div>
+<h4>1 · What am I running?</h4>${code('PowerShell (on the Windows host)',`
+(Get-Item "$env:WINDIR\\System32\\OpenSSH\\sshd.exe" -ErrorAction SilentlyContinue).VersionInfo.ProductVersion
+(Get-Item "$env:ProgramFiles\\OpenSSH\\sshd.exe" -ErrorAction SilentlyContinue).VersionInfo.ProductVersion
+(Get-CimInstance Win32_Service -Filter "Name='sshd'").PathName   # which sshd.exe the service runs
+ssh -Q kex | Select-String 'mlkem|sntrup'                         # empty = this build has no PQ kex`)}
+<h4>2 · Verify from a Linux client</h4>${code('shell',`
+ssh -v admin@winhost exit 2>&1 | grep 'kex: algorithm'
+nmap -p22 --script ssh2-enum-algos winhost | grep -E 'mlkem|sntrup'`)}
+${expect('After upgrading, expect: <code>kex: algorithm: mlkem768x25519-sha256</code>')}
+<h4>3 · Upgrade sshd to Win32-OpenSSH 10.x</h4>${code('PowerShell (elevated)',`
+# Remove the in-box server so the two builds don't fight over the 'sshd' service name
+Stop-Service sshd -ErrorAction SilentlyContinue
+Remove-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0
+
+# Install Microsoft's GitHub build (MSI, x64/ARM64). For change control, pin it:
+#   winget show Microsoft.OpenSSH.Preview --versions   then add --version <x>
+winget install --id Microsoft.OpenSSH.Preview --exact
+Set-Service sshd -StartupType Automatic; Start-Service sshd
+
+# Config stays in %ProgramData%\\ssh\\sshd_config: add the same line as on Linux
+#   KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,curve25519-sha256
+Restart-Service sshd`)}
+${callout('<b>Trade-offs:</b> every Win32-OpenSSH release on GitHub is labelled <i>preview</i>, which mostly means "outside Microsoft\'s standard support". It is not serviced by Windows Update, so you own patching: pin the version, check the MSI hash, and track releases. If you can\'t install it, keep the in-box sshd off the internet and reach it through a bastion or VPN that does PQ key exchange. Avoid unofficial community forks that backport OpenSSH 10.6 (with ML-DSA) on production hosts. For host keys, stay on Ed25519 until an official Windows build ships <code>ssh-mldsa44-ed25519</code>.')}`},
 {n:'Windows / Fleet',h:`<h4>Windows (Server 2025 / Windows 11)</h4>${code('PowerShell',`
 # Is ML-KEM / ML-DSA available in CNG?
 [System.Security.Cryptography.MLKem]::IsSupported     # .NET 10+
 [System.Security.Cryptography.MLDsa]::IsSupported
 # TLS groups offered by Schannel
 Get-TlsEccCurve`)}
-<h4>Fleet scan (any host:port)</h4>${code('shell',`
+<h4>Fleet scan (any host:port)</h4><p>Put one host per line in <code>hosts.txt</code>. Run this from a machine with OpenSSL 3.5+.</p>${code('shell',`
 for h in $(cat hosts.txt); do
   printf "%-40s " "$h"
   openssl s_client -connect "$h:443" -groups X25519MLKEM768 </dev/null 2>&1 \\
@@ -620,7 +1545,24 @@ done`)}`}
 ]);
 
 /* ---------- PKI ---------- */
-tabs(pTabs,pPanes,[
+tabs('pki',$('#pTabs'),$('#pPanes'),[
+{n:'Chrome P‑256 check',h:`${req('Deadline: 15 March 2027','Any OpenSSL 1.1.1+')}
+<p>From <b>15 March 2027</b>, Chrome shows a full‑page warning on any site whose certificate chain includes an <b>ECDSA P‑256 CA key</b>, intermediates included. Your own server key is not covered by the cutoff, but Google recommends moving it off P‑256 too. This script dumps the chain a server sends and flags P‑256 CA keys.</p>
+<h4>Check one host</h4>${code('shell',`
+host=example.com; port=443
+echo | openssl s_client -connect "$host:$port" -servername "$host" -showcerts 2>/dev/null \\
+  | awk '/BEGIN CERT/{n++;f=1} f{print > ("chain-" n ".pem")} /END CERT/{f=0}'
+for c in chain-*.pem; do
+  t=$(openssl x509 -in "$c" -noout -text)
+  k=$(echo "$t" | grep -oE 'NIST CURVE: P-[0-9]+' || echo "$t" | grep -oE 'Public-Key: \\([0-9]+ bit\\)')
+  flag=""; [ "$c" != chain-1.pem ] && echo "$k" | grep -q 'P-256' && flag="  <-- P-256 CA key"
+  printf "%-12s %-40s %s%s\\n" "$c" "$(openssl x509 -in "$c" -noout -subject -nameopt oneline | cut -c1-40)" "$k" "$flag"
+done
+# chain-1 is your server; chain-2+ are CAs. Also check the root that signed the last one:
+openssl x509 -in "$(ls chain-*.pem | tail -1)" -noout -issuer`)}
+${expect('Example output: <code>chain-2.pem  subject=CN = Example Intermediate  NIST CURVE: P-256  &lt;-- P-256 CA key</code>. Any flagged line means you need a replacement chain.')}
+<h4>Fix</h4><ol><li>Ask your CA or hosting provider for a chain whose CA keys are <b>RSA or P‑384</b>. Google suggests a CNSA 1.0‑compliant CA. Many ACME CAs let you choose the chain or key type.</li><li>While you're re‑issuing, move the server key off P‑256 as well (RSA‑3072 or P‑384), and enable hybrid ML‑KEM (see Harden).</li><li>Re‑run the check on every public hostname, including CDN‑ and SaaS‑managed ones, and add it to your monitoring.</li></ol>
+${callout('Private PKIs are not covered by Chrome\'s cutoff, but they face the same signal. For new internal hierarchies, prefer ML‑DSA, or RSA‑3072 / P‑384 where PQ isn\'t supported yet, instead of P‑256.')}`},
 {n:'OpenSSL lab CA',h:`${req('OpenSSL 3.5+')}<p>A two‑tier ML‑DSA hierarchy in about ten commands. Use it for interop testing; most TLS clients cannot validate ML‑DSA chains yet.</p>
 <h4>Root CA (ML‑DSA‑87)</h4>${code('shell',`
 openssl genpkey -algorithm ML-DSA-87 -out root.key
@@ -642,9 +1584,9 @@ openssl x509 -in srv.crt -noout -text | grep -A1 'Signature Algorithm'
 # Full PQ TLS test: PQ key exchange + PQ certificate
 openssl s_server -cert srv.crt -key srv.key -chain -CAfile sub.crt -accept 8443 -www &
 openssl s_client -connect localhost:8443 -CAfile root.crt -groups X25519MLKEM768`)}
-<div class="expect">✓ Expect: <code>Signature Algorithm: ML-DSA-65</code> and <code>Verify return code: 0 (ok)</code></div>`},
+${expect('Expect: <code>Signature Algorithm: ML-DSA-65</code> and <code>Verify return code: 0 (ok)</code>')}`},
 {n:'ADCS (Windows)',h:`${req('Windows Server 2025','CNG ML‑DSA (Nov 2025+)')}
-<div class="callout">At the time of this snapshot, Microsoft has shipped ML‑KEM and ML‑DSA in Windows CNG. Check the current ADCS documentation for PQ certificate template and CA key support before planning production work. Meanwhile, the most valuable ADCS work is <b>inventory and crypto agility</b>.</div>
+${callout('As of this snapshot, Microsoft has shipped ML‑KEM and ML‑DSA in Windows CNG. Check the current ADCS documentation for PQ certificate template and CA key support before planning production work. Until then, the most valuable ADCS work is <b>inventory and crypto agility</b>.')}
 <h4>1 · Inventory what your CA has issued</h4>${code('PowerShell (on the CA)',`
 # Key algorithm + length of every issued cert
 certutil -view -restrict "Disposition=20" -out "RequestID,CommonName,PublicKeyAlgorithm,PublicKeyLength,NotAfter" csv > issued.csv
@@ -666,33 +1608,47 @@ Get-ChildItem Cert:\\LocalMachine\\My,Cert:\\CurrentUser\\My |
 <h4>Spin up</h4>${code('shell',`
 docker run -it --rm -p 80:8080 -p 443:8443 -h ejbca --name ejbca keyfactor/ejbca-ce
 # Open https://localhost/ejbca/adminweb/ and follow the first-run wizard`)}
-<h4>Create a PQ CA</h4><ol style="color:var(--mute)"><li>Crypto Tokens → New → generate key pair <code>ML-DSA-65</code> (signKey) and a classical key for test.</li><li>Certification Authorities → Add → Signing algorithm <code>ML-DSA-65</code>.</li><li>Certificate Profiles → allow ML‑DSA key algorithms → bind to an End Entity Profile.</li><li>Enrol using the OpenSSL CSR from the OpenSSL tab (<code>srv.csr</code>).</li></ol>
+<h4>Create a PQ CA</h4><ol><li>Crypto Tokens → New → generate key pair <code>ML-DSA-65</code> (signKey) and a classical key for test.</li><li>Certification Authorities → Add → Signing algorithm <code>ML-DSA-65</code>.</li><li>Certificate Profiles → allow ML‑DSA key algorithms → bind to an End Entity Profile.</li><li>Enrol using the OpenSSL CSR from the OpenSSL tab (<code>srv.csr</code>).</li></ol>
 ${code('verify',`openssl x509 -in ejbca-issued.pem -noout -text | grep -i 'ML-DSA'`)}`},
 {n:'Other CAs',h:`<div class="grid g2">
-<div><h4>HashiCorp Vault PKI</h4><p>Watch the roadmap for ML‑DSA. Meanwhile use short‑lived certificates. Automation is your agility.</p></div>
-<div><h4>smallstep step‑ca</h4><p>Go‑based, so you get PQ TLS transport automatically. PQ certificate signing depends on Go's ML‑DSA support.</p></div>
+<div><h4>HashiCorp Vault PKI</h4><p>Watch the roadmap for ML‑DSA. Meanwhile, use short‑lived certificates: automation is your agility.</p></div>
+<div><h4>smallstep step‑ca</h4><p>It's written in Go, so you get PQ TLS transport automatically. PQ certificate signing depends on Go's ML‑DSA support.</p></div>
 <div><h4>Cloud KMS‑backed CAs</h4><p>AWS KMS and Google Cloud KMS expose ML‑DSA keys. You can build a custom issuing CA on top of them.</p></div>
 <div><h4>Composite / hybrid certs</h4><p>IETF LAMPS composite ML‑DSA (e.g. ML‑DSA‑65 + ECDSA‑P256) bridges old and new verifiers. Track the draft and avoid deploying it in production prematurely.</p></div></div>`}
 ]);
+openHash();addEventListener('hashchange',openHash);
 
 /* ---------- checklist ---------- */
 const CL=[
  ['Appoint an owner & budget','PQC migration is a multi‑year programme, not a ticket.'],
  ['Build a crypto inventory (CBOM)','Certificates, keys, protocols, libraries, HSMs. Use the CycloneDX CBOM format.'],
- ['Classify data by shelf life','Feed it into Mosca: long‑lived secrets go first.'],
+ ['Classify data by shelf life','Feed it into the <a href="#risk">risk calculator</a>: long‑lived secrets go first.'],
  ['Upgrade crypto libraries','OpenSSL 3.5, OpenSSH 10, Go 1.24, JDK 24, .NET 10, Windows 2025.'],
- ['Enable hybrid PQ key exchange','Edge TLS, SSH, VPN. Biggest win for the least effort.'],
+ ['Enable hybrid PQ key exchange','Edge TLS, SSH, VPN. Biggest win for the least effort. <a href="#harden">Playbooks →</a>'],
  ['Check middleboxes','TLS inspection, WAFs, and load balancers that choke on large ClientHellos.'],
- ['Ask vendors for PQ roadmaps','Add PQC clauses to procurement and renewal contracts.'],
+ ['Ask vendors for PQ roadmaps','Add PQC clauses to procurement and renewal contracts. <a href="#vendors">Radar →</a>'],
  ['Make PKI agile','CNG/KSP templates, automation (ACME/EST), short validity.'],
- ['Stand up a PQ lab CA','ML‑DSA hierarchy; test relying‑party compatibility.'],
+ ['Stand up a PQ lab CA','ML‑DSA hierarchy; test relying‑party compatibility. <a href="#pki">PKI →</a>'],
  ['Plan PQ signatures','Code signing (LMS/ML‑DSA), firmware, documents, then TLS certs.'],
- ['Monitor & re‑verify','Continuous scanning so nothing regresses to classical‑only.']
+ ['Monitor & re‑verify','Continuous scanning so nothing regresses to classical‑only.'],
+ ['Replace P‑256 CA chains','Chrome distrusts ECDSA P‑256 CA keys from 15 Mar 2027. <a href="#pki/chrome-p-256-check">Check script →</a>'],
+ ['Move SSH keys to hybrid ML‑DSA','OpenSSH 10.6+: <code>ssh-mldsa44-ed25519</code> host and user keys. <a href="#harden/ssh">SSH playbook →</a>']
 ];
-(()=>{const st=JSON.parse(localStorage.getItem('qready')||'[]');
-clist.innerHTML=CL.map(([t,s],i)=>`<label><input type="checkbox" data-i="${i}" ${st[i]?'checked':''}><span><b>${t}</b><small>${s}</small></span></label>`).join('');
-function upd(){const b=[...clist.querySelectorAll('input')].map(x=>x.checked);localStorage.setItem('qready',JSON.stringify(b));const p=Math.round(b.filter(Boolean).length/b.length*100);pct.textContent=p+'%';pbar.style.width=p+'%';pctLbl.textContent=p==100?'Quantum‑ready 🛡️':p>50?'Well on your way':'Just getting started'}
-clist.onchange=upd;upd()})();
+const PH=[['Discover','Phase 1',[0,1,2]],['Protect','Phase 2',[3,4,11,5]],['Transition','Phase 3',[6,7,12,8,9,10]]];
+(()=>{let st;try{st=JSON.parse(store.get('qready','[]'))}catch(e){st=[]}
+const box=$('#clist');
+box.innerHTML=PH.map(([n,p,ix])=>`<div class="card phase"><div class="phase-h"><h3><span>${p.toUpperCase()}</span>${n}</h3><span class="cnt" data-ph="${n}"></span></div>${ix.map(i=>`<label><input type="checkbox" data-i="${i}" ${st[i]?'checked':''}><span><b>${CL[i][0]}</b><small>${CL[i][1]}</small></span></label>`).join('')}</div>`).join('');
+const C=452.4;
+function upd(save){const b=CL.map((_,i)=>box.querySelector(`[data-i="${i}"]`).checked);if(save)store.set('qready',JSON.stringify(b));
+ const p=Math.round(b.filter(Boolean).length/b.length*100);$('#pct').textContent=p+'%';$('#ringFg').style.strokeDashoffset=C*(1-p/100);
+ $('#pctLbl').textContent=p==100?'Quantum‑ready':p>=60?'Well on your way':p>0?'Making progress':'Just getting started';
+ $('#phaseMini').innerHTML=PH.map(([n,,ix])=>{const d=ix.filter(i=>b[i]).length;box.querySelector(`[data-ph="${n}"]`).textContent=`${d}/${ix.length}`;return`<div><span>${n}</span><b>${d}/${ix.length}</b></div>`}).join('')}
+box.onchange=()=>upd(true);
+$('#resetCl').onclick=()=>{if(!box.querySelector('input:checked'))return;box.querySelectorAll('input').forEach(i=>i.checked=false);upd(true);toast('Checklist reset')};
+$('#exportMd').onclick=async()=>{const strip=s=>s.replace(/<[^>]+>/g,'').replace(/\s*→\s*$/,'').trim();
+ const md=`# PQC migration checklist (${$('#pct').textContent})\n_Exported ${new Date().toISOString().slice(0,10)} from Q-Ready_\n\n`+PH.map(([n,p,ix])=>`## ${p}: ${n}\n`+ix.map(i=>`- [${box.querySelector(`[data-i="${i}"]`).checked?'x':' '}] **${CL[i][0]}**: ${strip(CL[i][1])}`).join('\n')).join('\n\n');
+ toast(await copyText(md)?'Copied as Markdown':'Copy failed')};
+upd(false)})();
 </script>
 </body>
 </html>
