@@ -1,8 +1,58 @@
-# Q-Ready
+<p align="center"><img src="logo.svg" width="88" alt=""></p>
+<h1 align="center">PQC Playbook</h1>
+<p align="center">A practical post-quantum cryptography field guide: what to do first, the deadlines, who ships what,<br>and copy-paste hardening with a command to verify every step.<br><b><a href="https://pqc.graa.dev">pqc.graa.dev</a></b></p>
 
-A post-quantum cryptography field guide: vendor status, timeline, hardening playbooks (SSH, Git, NGINX, Apache, Cisco IOS XE, RHEL, ...) and PQ PKI (OpenSSL, ADCS, EJBCA).
+<p align="center"><img src="docs/hero-dark.webp" alt="PQC Playbook home: live post-quantum check and deadlines" width="100%"></p>
 
-Single static page, no build step. Run locally: `python -m http.server` and open http://localhost:8000/.
+## What's inside
 
-> Content includes claims flagged 'verify before relying on it'.
+- **This week**: a dated PQC news briefing with sources, refreshed by a weekly pipeline.
+- **Start here**: hybrid key exchange → inventory & agility → PQ signatures & PKI.
+- **Live check**: does *your* browser negotiate hybrid ML-KEM?
+- **Risk & deadlines**: Mosca calculator, timeline, and NIST / NSA / EU / UK / Chrome dates.
+- **Playbooks**: SSH, Windows sshd, Git, NGINX, Apache, Caddy, HAProxy, IPsec, Cisco IOS XE, RHEL, plus PKI (Chrome P-256 check, ML-DSA lab CA, ADCS, EJBCA). Each one has a Transition/Strict toggle and a verify command.
+- **Vendor radar** and an exportable **migration checklist**.
 
+<p align="center"><img src="docs/playbooks-light.webp" alt="Hardening playbooks in light mode" width="72%">&nbsp;&nbsp;<img src="docs/mobile.webp" alt="Mobile view" width="22%"></p>
+
+The whole site is one self-contained `index.html`. Open it from disk, or serve it anywhere.
+
+## Run it
+
+```sh
+# Static
+python -m http.server            # http://localhost:8000
+
+# Container (non-root Caddy; does hybrid ML-KEM when it terminates TLS itself)
+docker run -d -p 8080:8080 ghcr.io/erikgraa/pqc-playbook:latest
+docker run -d -p 80:80 -p 443:443 -e SITE_ADDRESS=pqc.example.com \
+  -v pqc-data:/data ghcr.io/erikgraa/pqc-playbook:latest     # automatic HTTPS
+```
+
+Merging to `main` deploys to GitHub Pages (`pages.yml`) and publishes a multi-arch image to GHCR (`container.yml`).
+
+## Weekly updates
+
+Every Monday, `weekly-update.yml` fetches PQC news from the feeds in [`scripts/update/sources.json`](scripts/update/sources.json). If a provider is configured, it drafts edits. It then opens a **pull request for review**; nothing merges automatically.
+
+| Provider | Configure (Actions secrets / variables) |
+|---|---|
+| Anthropic API | `ANTHROPIC_API_KEY` (opt. `ANTHROPIC_MODEL`) |
+| Microsoft Foundry | `FOUNDRY_ENDPOINT`, `FOUNDRY_API_KEY`, `FOUNDRY_MODEL` |
+| GitHub Copilot | `COPILOT_GITHUB_TOKEN` (fine-grained PAT, *Copilot Requests*) |
+| none | digest-only PR |
+
+Drafted edits must cite a URL fetched in that run. Text is stripped of markup and validated, and anything that fails is listed in the PR instead of applied. To backfill after adding a key, run the workflow manually with `days: 28`.
+
+## Setup checklist
+
+1. **Settings → Actions → General**: allow GitHub Actions to create pull requests.
+2. **Settings → Pages**: source *GitHub Actions*, custom domain `pqc.graa.dev`, Enforce HTTPS. Pages on a private repo needs a paid plan.
+3. **DNS**: `CNAME pqc → erikgraa.github.io`.
+4. Optional: add an enrichment secret from the table above.
+
+## Editing content
+
+News, timeline and vendors live in one JSON block in `index.html` between `/*DATA-START*/` and `/*DATA-END*/`, as plain text only. Playbooks and the checklist are in the page script.
+
+> Content is a snapshot. Verify vendor and product claims against the primary sources linked in the footer.
