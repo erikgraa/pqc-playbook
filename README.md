@@ -20,6 +20,7 @@
 - **Risk & deadlines**: Mosca calculator, timeline, and NIST / NSA / EU / UK / Chrome dates.
 - **Playbooks**: SSH, Windows sshd, Git, NGINX, Apache, Caddy, HAProxy, IPsec, Cisco IOS XE, RHEL, plus PKI (Chrome P-256 check, ML-DSA lab CA, ADCS, EJBCA). Each one has a Transition/Strict toggle and a verify command.
 - **Vendor radar** and an exportable **migration checklist**.
+- **English and Norwegian (Bokmål)**: switch with EN / NO, or link `?lang=nb`. See [i18n/README.md](i18n/README.md) for the glossary and terminology sources (NSM and others).
 
 <p align="center"><img src="docs/playbooks-light.webp" alt="Hardening playbooks in light mode" width="72%">&nbsp;&nbsp;<img src="docs/mobile.webp" alt="Mobile view" width="22%"></p>
 
@@ -41,7 +42,7 @@ docker run -d -p 80:80 -p 443:443 -e SITE_ADDRESS=pqc.example.com \
 |---|---|
 | `stable` | Latest full release |
 | `latest` | Newest release, including release candidates |
-| `0.7.1`, `0.7` | A pinned version |
+| `0.8.0`, `0.8` | A pinned version |
 | `edge` | Every push to `main` (and a weekly rebuild for base-image fixes) |
 
 Merging to `main` deploys to GitHub Pages (`pages.yml`). The footer shows the version and a green **Up to date** pill while the weekly pipeline keeps succeeding.

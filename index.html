@@ -7,6 +7,9 @@
 <meta name="description" content="A practical field guide to post-quantum cryptography: what to do first, deadlines, vendor status, copy-paste hardening for SSH/TLS/VPN, and PQ PKI.">
 <meta property="og:title" content="PQC Playbook · Post-Quantum Cryptography Field Guide">
 <meta property="og:url" content="https://pqc.graa.dev/">
+<link rel="alternate" hreflang="en" href="https://pqc.graa.dev/?lang=en">
+<link rel="alternate" hreflang="nb" href="https://pqc.graa.dev/?lang=nb">
+<link rel="alternate" hreflang="x-default" href="https://pqc.graa.dev/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://pqc.graa.dev/og.png">
 <meta property="og:image:width" content="1200">
@@ -25,7 +28,13 @@
 <script>
 (()=>{let t;try{t=localStorage.getItem('qready-theme')}catch(e){}
 document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
-let m;try{m=localStorage.getItem('qready-mode')}catch(e){}document.documentElement.dataset.mode=m||'transition'})();
+let m;try{m=localStorage.getItem('qready-mode')}catch(e){}document.documentElement.dataset.mode=m||'transition'
+let l;const q=new URLSearchParams(location.search).get('lang');
+if(q){l=/^(nb|no|nn)/i.test(q)?'nb':'en';try{localStorage.setItem('qready-lang',l)}catch(e){}}
+else{try{l=localStorage.getItem('qready-lang')}catch(e){}if(!l)l=(navigator.languages||[navigator.language]).some(x=>/^(nb|no|nn)\b/i.test(x||''))?'nb':'en'}
+const r=document.documentElement;r.dataset.lang=l;
+if(l==='nb'){r.lang='nb';r.classList.add('i18n-wait');window.__I18N=fetch('i18n/nb.json').then(x=>{if(!x.ok)throw 0;return x.json()});setTimeout(()=>r.classList.remove('i18n-wait'),2500)}
+window.LOCALE=l==='nb'?'nb-NO':'en-GB'})();
 </script>
 <style>
 :root{
@@ -76,6 +85,10 @@ nav{position:sticky;top:0;z-index:10;background:var(--nav);backdrop-filter:blur(
 .icon-btn{background:var(--card);border:1px solid var(--line);color:var(--text);width:36px;height:36px;border-radius:10px;cursor:pointer;display:grid;place-items:center;font-size:1rem;flex:none}
 .icon-btn:hover{border-color:var(--line2)}
 #menuBtn{display:none}
+.i18n-wait main,.i18n-wait footer,.i18n-wait #links{visibility:hidden}
+.nb-only{display:none}[data-lang=nb] .nb-only{display:block}.nb-only h4{margin-top:1.2rem}.nb-note{font-size:.76rem;color:var(--faint);max-width:34ch}
+.i18n-note{font-size:.8rem;color:var(--mute);margin:.4rem 0 0}
+.lang-btn{font:700 .72rem/1 'JetBrains Mono',monospace;letter-spacing:.04em}
 .theme-btn .moon{display:none}[data-theme=light] .theme-btn .moon{display:block}[data-theme=light] .theme-btn .sun{display:none}
 
 /* layout */
@@ -93,7 +106,7 @@ h2{font-size:clamp(1.8rem,3.4vw,2.4rem);margin:.3rem 0 .5rem}
 .card{background:linear-gradient(180deg,rgba(255,255,255,.025),transparent 60%),var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.5rem;box-shadow:var(--shadow)}
 .grid{display:grid;gap:1rem}
 .g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
-.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.75rem 1.2rem;border-radius:12px;font-weight:600;text-decoration:none;border:1px solid var(--line2);color:var(--text);background:var(--card);cursor:pointer;font:inherit;font-weight:600;transition:transform .15s,border-color .15s,box-shadow .15s}
+.btn{display:inline-flex;white-space:nowrap;align-items:center;gap:.5rem;padding:.75rem 1.2rem;border-radius:12px;font-weight:600;text-decoration:none;border:1px solid var(--line2);color:var(--text);background:var(--card);cursor:pointer;font:inherit;font-weight:600;transition:transform .15s,border-color .15s,box-shadow .15s}
 .btn:hover{transform:translateY(-1px);border-color:var(--b)}
 .btn.primary{background:var(--grad);border:0;color:var(--on-grad);box-shadow:0 10px 30px -10px rgba(124,92,255,.6)}
 .btn.sm{padding:.4rem .8rem;font-size:.82rem;border-radius:9px}
@@ -419,7 +432,7 @@ nav.compact .links{display:none;position:absolute;top:100%;left:0;right:0;flex-d
 nav.compact .links.open{display:flex}
 nav.compact .links .grp{display:block;margin:.7rem 0 .2rem .5rem}
 nav.compact .links a{padding:.55rem .6rem;font-size:.95rem}
-nav.compact .theme-btn{margin-left:auto}
+nav.compact .lang-btn{margin-left:auto}
 @media (max-width:420px){.brand small{display:none}}
 @media (max-width:1080px){
   .links .grp{display:none}
@@ -431,7 +444,7 @@ nav.compact .theme-btn{margin-left:auto}
   .links.open{display:flex}
   .links .grp{display:block;margin:.7rem 0 .2rem .5rem}
   .links a{padding:.55rem .6rem;font-size:.95rem}
-  .theme-btn{margin-left:auto}
+  .lang-btn{margin-left:auto}
   .hero,.mosca,.plan,.brief{grid-template-columns:1fr}
   .take{position:static}
   .hero{gap:2rem;padding-top:3rem}
@@ -506,6 +519,7 @@ nav.compact .theme-btn{margin-left:auto}
       <span class="grp">Who</span><a href="#vendors">Vendors</a>
       <span class="grp">How</span><a href="#harden">Harden</a><a href="#pki">PKI</a><a href="#plan">Checklist</a>
     </div>
+    <button class="icon-btn lang-btn" id="langBtn" data-noi18n lang="nb" aria-label="Bytt til norsk (bokmål)" title="Norsk">NO</button>
     <button class="icon-btn theme-btn" id="themeBtn" aria-label="Toggle light/dark mode" title="Toggle light/dark"><svg class="ic sun"><use href="#i-sun"/></svg><svg class="ic moon"><use href="#i-moon"/></svg></button>
     <button class="icon-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="links"><svg class="ic"><use href="#i-menu"/></svg></button>
   </div>
@@ -765,7 +779,7 @@ nav.compact .theme-btn{margin-left:auto}
 <footer>
   <div>
     <a class="brand" href="#top" aria-label="PQC Playbook, home"><span class="wm"><svg class="kb" aria-hidden="true"><use href="#ket-bar"/></svg>PQC<svg class="ka" aria-hidden="true"><use href="#ket-ang"/></svg>Playbook</span></a>
-    <p class="footer-meta"><a class="ver-box" id="verBox" href="https://github.com/erikgraa/pqc-playbook/blob/main/CHANGELOG.md" title="Changelog">v0.7.0</a> <a class="site-status" id="siteStatus" hidden></a> · <a class="gh" href="https://github.com/erikgraa/pqc-playbook" rel="noopener"><svg class="ic" aria-hidden="true" viewBox="0 0 16 16" style="fill:currentColor;stroke:none"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub</a> · <a href="https://github.com/erikgraa/pqc-playbook/issues/new" rel="noopener">Report an issue</a></p>
+    <p class="footer-meta"><a class="ver-box" id="verBox" href="https://github.com/erikgraa/pqc-playbook/blob/main/CHANGELOG.md" title="Changelog">v0.8.0</a> <a class="site-status" id="siteStatus" hidden></a> · <a class="gh" href="https://github.com/erikgraa/pqc-playbook" rel="noopener"><svg class="ic" aria-hidden="true" viewBox="0 0 16 16" style="fill:currentColor;stroke:none"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub</a> · <a href="https://github.com/erikgraa/pqc-playbook/issues/new" rel="noopener">Report an issue</a></p>
     <p style="margin:.3rem 0">A post‑quantum cryptography field guide. Data snapshot: <b id="snapDate">December 2026</b>. Check vendor and product claims against current documentation before relying on them.</p>
     <p style="margin:.6rem 0 0;font-size:.78rem;color:var(--faint)"><b style="color:var(--mute)">Do your own due diligence.</b> This guide is informational only. It is not legal, compliance or security advice, and it is not endorsed by any vendor or agency. Test every config in a lab before production, and confirm deadlines and product support against primary sources. Weekly briefings may be drafted with AI assistance and are reviewed by a human before publishing.</p>
   </div>
@@ -779,17 +793,29 @@ nav.compact .theme-btn{margin-left:auto}
       <li><a href="https://www.nsa.gov/Cybersecurity/Post-Quantum-Cybersecurity-Resources/" target="_blank" rel="noopener">NSA CNSA 2.0</a></li>
       <li><a href="https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography" target="_blank" rel="noopener">EU coordinated roadmap</a></li>
       <li><a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines" target="_blank" rel="noopener">UK NCSC timelines</a></li>
+      <li><a href="https://nsm.no/fagomrader/digital-sikkerhet/kryptosikkerhet/kvantemigrasjon/" target="_blank" rel="noopener" hreflang="nb">NSM (Norway) · Kvantemigrasjon</a></li>
       <li><a href="https://pq.cloudflareresearch.com" target="_blank" rel="noopener">Cloudflare PQ test</a></li>
       <li><a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/" target="_blank" rel="noopener">Chrome · P‑256 CA distrust</a></li>
       <li><a href="https://blog.cloudflare.com/project-quantum-leap/" target="_blank" rel="noopener">Cloudflare · Project Quantum Leap</a></li>
       <li><a href="https://www.anthropic.com/news/joint-statement-cryptography" target="_blank" rel="noopener">Anthropic &amp; OpenAI joint statement</a></li>
       <li><a href="https://www.ncsc.gov.uk/sites/default/files/2026-12/NCSC-advises-urgent-action-on-migration-to-post-quantum-cryptography.pdf" target="_blank" rel="noopener">NCSC · urgent action (Dec 2026)</a></li>
     </ul>
+    <div class="nb-only" data-noi18n>
+      <h4>Kilder for norsk terminologi</h4>
+      <ul>
+        <li><a href="https://nsm.no/fagomrader/digital-sikkerhet/kryptosikkerhet/kvantemigrasjon/" target="_blank" rel="noopener">NSM · Kvantemigrasjon</a></li>
+        <li><a href="https://nsm.no/getfile.php/1313362-1697097505/NSM/Filer/Dokumenter/Rapporter/Veileder%20i%20kvanteflytting%20fra%20NSM.pdf" target="_blank" rel="noopener">NSM · Veileder i kvantemigrasjon (PDF)</a></li>
+        <li><a href="https://www.finansnorge.no/siteassets/dokumenter/veikart-og-strategier/veikart-kvantesikker-finansnaring-1.0.pdf" target="_blank" rel="noopener">Finans Norge · Veikart for en kvantesikker finansnæring (PDF)</a></li>
+        <li><a href="https://uio.no/studier/emner/matnat/ifi/IN2120/h18/docs/security-terms.pdf" target="_blank" rel="noopener">UiO IN2120 · engelsk–norske sikkerhetstermer (PDF)</a></li>
+        <li><a href="https://data.ub.uio.no/skosmos/humord/nb/" target="_blank" rel="noopener">UiO Humord · emneord for kryptografi</a></li>
+      </ul>
+      <p class="nb-note">Oversatt fra engelsk med KI‑assistanse og gjennomgått for konsistent fagspråk. Kode og kommandoer er på engelsk. Ved avvik gjelder den engelske versjonen. <a href="https://github.com/erikgraa/pqc-playbook/issues/new" target="_blank" rel="noopener">Meld fra om feil i oversettelsen</a>.</p>
+    </div>
   </div>
 </footer>
 <div class="toast" id="toast"></div>
 
-<script id="qready-status">window.SITE_VERSION=/*VER-START*/"0.7.1"/*VER-END*/;window.SITE_STATUS=/*STATUS-START*/{}/*STATUS-END*/;</script>
+<script id="qready-status">window.SITE_VERSION=/*VER-START*/"0.8.0"/*VER-END*/;window.SITE_STATUS=/*STATUS-START*/{}/*STATUS-END*/;</script>
 <script id="qready-data">
 /* Content data, edited by hand and by the weekly update pipeline (scripts/update).
    Keep valid JSON between the markers. Plain text only, no HTML. */
@@ -1208,7 +1234,7 @@ const safeUrl=u=>/^https:\/\//i.test(u||'')?u:'#';
 /* ---------- news briefing + archive (from QREADY_DATA) ---------- */
 (()=>{const latest=D.news;if(!latest||!latest.items||!latest.items.length){$('#news').remove();$$('a[href="#news"]').forEach(a=>a.remove());return}
  const all=[latest,...(D.newsArchive||[]).filter(n=>n&&n.items&&n.items.length)];
- const fmt=(d,o)=>new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',o);
+ const fmt=(d,o)=>new Date(d+'T12:00:00Z').toLocaleDateString(window.LOCALE,o);
  const range=N=>`${fmt(N.from,{day:'numeric',month:'short'})} – ${fmt(N.to,{day:'numeric',month:'short',year:'numeric'})}`;
  const tags={act:'act',calm:'calm',info:'info'};
  const stale=(Date.now()-new Date(latest.to+'T23:59:59Z'))/864e5>10;
@@ -1236,14 +1262,15 @@ const safeUrl=u=>/^https:\/\//i.test(u||'')?u:'#';
 /* ---------- footer: version + freshness (stamped at deploy by scripts/release/stamp.py) ---------- */
 (()=>{const V=window.SITE_VERSION,S=window.SITE_STATUS||{},RUNS='https://github.com/erikgraa/pqc-playbook/actions/workflows/weekly-update.yml';
  if(V)$('#verBox').textContent='v'+V;
- const ok=v=>typeof v==='string'&&!isNaN(Date.parse(v)),fmt=v=>new Date(v).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
- const ago=ms=>{const h=Math.floor(ms/36e5);return h<1?'less than an hour ago':h<48?`${h} hour${h===1?'':'s'} ago`:`${Math.floor(h/24)} days ago`};
- const el=$('#siteStatus'),content=ok(S.dataUpdated)?` Content last changed ${fmt(S.dataUpdated)}.`:'';
+ const ok=v=>typeof v==='string'&&!isNaN(Date.parse(v)),fmt=v=>new Date(v).toLocaleDateString(window.LOCALE,{day:'numeric',month:'short',year:'numeric'});
+ const NB=window.LOCALE==='nb-NO';
+ const ago=ms=>{const h=Math.floor(ms/36e5);return NB?(h<1?'for under en time siden':h<48?`for ${h} time${h===1?'':'r'} siden`:`for ${Math.floor(h/24)} dager siden`):(h<1?'less than an hour ago':h<48?`${h} hour${h===1?'':'s'} ago`:`${Math.floor(h/24)} days ago`)};
+ const el=$('#siteStatus'),content=ok(S.dataUpdated)?(NB?` Innholdet ble sist endret ${fmt(S.dataUpdated)}.`:` Content last changed ${fmt(S.dataUpdated)}.`):'';
  if(ok(S.checked)){const age=Math.max(0,Date.now()-Date.parse(S.checked)),fresh=age<8*864e5;
   el.className='site-status '+(fresh?'ok':'stale');el.href=RUNS;el.rel='noopener';
-  el.innerHTML=`<span class="dot" aria-hidden="true"></span>${fresh?'Up to date':'Not checked lately'}`;
-  el.title=`The weekly update pipeline last checked PQC news ${ago(age)} (${fmt(S.checked)}).${content}`;el.hidden=false}
- else if(ok(S.built)){el.className='site-status';el.removeAttribute('href');el.textContent='Built '+fmt(S.built);el.title="This copy isn't tracked by the weekly update pipeline."+content;el.hidden=false}})();
+  el.innerHTML=`<span class="dot" aria-hidden="true"></span>${fresh?(NB?'Oppdatert':'Up to date'):(NB?'Ikke sjekket nylig':'Not checked lately')}`;
+  el.title=NB?`Den ukentlige oppdateringsjobben sjekket sist PQC‑nyheter ${ago(age)} (${fmt(S.checked)}).${content}`:`The weekly update pipeline last checked PQC news ${ago(age)} (${fmt(S.checked)}).${content}`;el.hidden=false}
+ else if(ok(S.built)){el.className='site-status';el.removeAttribute('href');el.textContent=(NB?'Bygget ':'Built ')+fmt(S.built);el.title=(NB?'Denne kopien følges ikke av den ukentlige oppdateringsjobben.':"This copy isn't tracked by the weekly update pipeline.")+content;el.hidden=false}})();
 
 /* ---------- theme + nav ---------- */
 const LIGHT=()=>document.documentElement.dataset.theme==='light';
@@ -2010,6 +2037,41 @@ upd(false)})();
 /* ---------- nav: when the links don't fit, drop group labels, then the subtitle, then collapse into the menu ---------- */
 (()=>{const nav=$('nav'),inn=$('.nav-in');const steps=['nogrp','nosub','compact'],fit=()=>{nav.classList.remove(...steps);for(const c of steps){if(inn.scrollWidth<=inn.clientWidth+1)break;nav.classList.add(c)}};
  window.fitNav=fit;addEventListener('resize',fit);document.fonts&&document.fonts.ready.then(fit);fit()})();
+</script>
+<script id="qready-i18n">
+/* i18n: translate rendered text from a dictionary keyed by the English HTML (i18n/<lang>.json).
+   Missing strings stay in English. Code blocks are never translated. */
+(()=>{const R=document.documentElement,L=R.dataset.lang,btn=$('#langBtn');
+ if(L==='nb'){btn.textContent='EN';btn.lang='en';btn.title='English';btn.setAttribute('aria-label','Switch to English')}
+ btn.onclick=()=>{const n=L==='nb'?'en':'nb';store.set('qready-lang',n);const u=new URL(location);u.searchParams.delete('lang');if(n==='nb')u.searchParams.set('lang','nb');location.replace(u)};
+ if(L!=='nb'||!window.__I18N)return;
+ const INL=new Set(['B','I','EM','STRONG','CODE','KBD','SMALL','SUP','SUB','ABBR','Q','MARK','S','U','BR','WBR','TIME']);
+ const SKIP='pre,script,style,textarea,select,[data-noi18n],.wm,svg';
+ const ATTR=['aria-label','title','placeholder','alt'];
+ const norm=s=>s.replace(/\s+/g,' ').trim();
+ let T={},RE=[],mo,done=new WeakMap(),cov=new WeakSet();const miss=window.__I18N_MISS=new Set();
+ const tr=k=>{if(!k)return null;if(Object.prototype.hasOwnProperty.call(T,k))return T[k];for(const[r,v]of RE)if(r.test(k))return k.replace(r,v);return null};
+ const unitOf=n=>{let e=n.parentElement;while(e&&INL.has(e.tagName)&&e.parentElement&&e.parentElement!==document.body)e=e.parentElement;return e};
+ const busy=e=>e.querySelector('[id],button,input,select,textarea,svg,canvas,pre,img');
+ const depth=e=>{let d=0;while(e=e.parentElement)d++;return d};
+ function textNodes(u){const w=document.createTreeWalker(u,NodeFilter.SHOW_TEXT),o=[];let n;while(n=w.nextNode())if(n.nodeValue.trim()&&!n.parentElement.closest(SKIP)&&unitOf(n)===u)o.push(n);return o}
+ function apply(root){if(!root||root.nodeType!==1||root.closest(SKIP))return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),units=new Set();let n;
+  while(n=w.nextNode()){if(!n.nodeValue.trim()||n.parentElement.closest(SKIP))continue;const u=unitOf(n);if(u)units.add(u)}
+  [...units].sort((x,y)=>depth(x)-depth(y)).forEach(u=>{if(!u.isConnected||done.get(u)===u.innerHTML)return;
+   let c=u.parentElement,inC=false;while(c){if(done.get(c)===c.innerHTML)return;if(cov.has(c)){inC=true}c=c.parentElement}
+   const B=busy(u);if(!B){const k=norm(u.innerHTML),v=tr(k);if(v!=null){u.innerHTML=v;done.set(u,u.innerHTML);return}if(!inC&&/[A-Za-z]{2}/.test(k.replace(/<[^>]*>/g,'')))miss.add(k);cov.add(u)}
+   for(const t of textNodes(u)){if(done.get(t)===t.nodeValue)continue;const k=norm(t.nodeValue),v=tr(k);
+    if(v!=null){const m=t.nodeValue.match(/^(\s*)[\s\S]*?(\s*)$/);t.nodeValue=m[1]+v+m[2];done.set(t,t.nodeValue)}else if(B&&!inC&&/[A-Za-z]{2}/.test(k))miss.add(k)}
+  });
+  (root.matches('['+ATTR.join('],[')+']')?[root]:[]).concat([...root.querySelectorAll('['+ATTR.join('],[')+']')]).forEach(e=>ATTR.forEach(at=>{const v0=e.getAttribute(at);if(!v0||e.closest('[data-noi18n]'))return;const v=tr(norm(v0));if(v!=null)e.setAttribute(at,v);else if(done.get(e)!==at+v0)miss.add(norm(v0));done.set(e,at+e.getAttribute(at))}))}
+ const run=roots=>{mo&&mo.disconnect();roots.forEach(apply);mo&&mo.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTR})};
+ window.__I18N.then(d=>{T=d.strings||{};RE=(d.patterns||[]).map(([p,v])=>[new RegExp(p),v]);
+  document.title=tr(document.title)||document.title;
+  mo=new MutationObserver(ms=>{const s=new Set();ms.forEach(m=>{const t=m.target.nodeType===1?m.target:m.target.parentElement;if(t)s.add(t)});run([...s])});
+  run([document.body]);window.fitNav&&fitNav();
+  const nb=$('#news');if(nb&&T.__newsNote&&[...nb.querySelectorAll('#newsItems h3,#newsItems p,#newsLede')].some(e=>e.textContent.trim()&&tr(norm(e.innerHTML))==null&&done.get(e)!==e.innerHTML)){const p=document.createElement('p');p.className='i18n-note';p.dataset.noi18n='';p.textContent=T.__newsNote;nb.querySelector('.brief-top').after(p)}
+ }).catch(()=>{R.lang='en';R.dataset.lang='en';btn.textContent='NO';toast('Norsk oversettelse er ikke tilgjengelig her')}).finally(()=>R.classList.remove('i18n-wait'))})();
 </script>
 </body>
 </html>
