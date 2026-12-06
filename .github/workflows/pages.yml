@@ -6,7 +6,7 @@ name: Deploy site (GitHub Pages)
 on:
   push:
     branches: [main]
-    paths: [index.html, logo.svg, CNAME, .github/workflows/pages.yml]
+    paths: [index.html, logo.svg, og.png, CNAME, .github/workflows/pages.yml]
   workflow_dispatch:
 
 permissions:
@@ -29,7 +29,7 @@ jobs:
       - name: Assemble site
         run: |
           mkdir -p _site
-          cp index.html logo.svg CNAME _site/
+          cp index.html logo.svg og.png CNAME _site/
           grep -q 'DATA-START' _site/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
