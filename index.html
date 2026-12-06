@@ -70,7 +70,7 @@ nav{position:sticky;top:0;z-index:10;background:var(--nav);backdrop-filter:blur(
 .brand small{font-family:var(--mono);font-size:.62rem;font-weight:400;color:var(--faint);letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);border-radius:6px;padding:.05rem .35rem}
 .links{display:flex;gap:.15rem;margin-left:auto;align-items:center}
 .links .grp{font-family:var(--mono);font-size:.62rem;color:var(--faint);text-transform:uppercase;letter-spacing:.12em;margin:0 .2rem 0 .7rem}
-.links a{color:var(--mute);text-decoration:none;font-size:.86rem;font-weight:500;padding:.35rem .55rem;border-radius:8px;transition:color .15s,background .15s}
+.links a{color:var(--mute);text-decoration:none;font-size:.86rem;font-weight:500;padding:.35rem .55rem;border-radius:8px;transition:color .15s,background .15s;white-space:nowrap}
 .links a:hover{color:var(--text);background:var(--card)}
 .links a.active{color:var(--text);background:var(--card2);box-shadow:inset 0 -2px 0 var(--b)}
 .icon-btn{background:var(--card);border:1px solid var(--line);color:var(--text);width:36px;height:36px;border-radius:10px;cursor:pointer;display:grid;place-items:center;font-size:1rem;flex:none}
@@ -168,6 +168,7 @@ h2{font-size:clamp(1.8rem,3.4vw,2.4rem);margin:.3rem 0 .5rem}
 .countdown a{font-weight:600;text-decoration:none}
 
 .brief-top{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+[hidden]{display:none!important}
 .brief-nav{display:flex;align-items:center;gap:.6rem;font-size:.84rem;color:var(--mute)}
 .brief-nav select{font:inherit;font-size:.84rem;color:var(--text);background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:.45rem .7rem;max-width:100%;min-height:36px}
 .archived{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin:1rem 0 .4rem;padding:.7rem 1rem;border-radius:12px;border:1px dashed var(--line2);color:var(--mute);font-size:.88rem}
@@ -412,6 +413,14 @@ main:focus{outline:none}
 .reveal{opacity:0;transform:translateY(20px);transition:opacity .7s,transform .7s}
 .reveal.in{opacity:1;transform:none}
 
+nav.nogrp .links .grp{display:none}nav.nosub .brand small{display:none}
+nav.compact #menuBtn{display:grid}
+nav.compact .links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;background:var(--bg);border-bottom:1px solid var(--line);padding:.6rem 1rem 1rem;gap:.1rem}
+nav.compact .links.open{display:flex}
+nav.compact .links .grp{display:block;margin:.7rem 0 .2rem .5rem}
+nav.compact .links a{padding:.55rem .6rem;font-size:.95rem}
+nav.compact .theme-btn{margin-left:auto}
+@media (max-width:420px){.brand small{display:none}}
 @media (max-width:1080px){
   .links .grp{display:none}
   .links a{padding:.35rem .4rem;font-size:.82rem}
@@ -780,7 +789,7 @@ main:focus{outline:none}
 </footer>
 <div class="toast" id="toast"></div>
 
-<script id="qready-status">window.SITE_VERSION=/*VER-START*/"0.7.0"/*VER-END*/;window.SITE_STATUS=/*STATUS-START*/{}/*STATUS-END*/;</script>
+<script id="qready-status">window.SITE_VERSION=/*VER-START*/"0.7.1"/*VER-END*/;window.SITE_STATUS=/*STATUS-START*/{}/*STATUS-END*/;</script>
 <script id="qready-data">
 /* Content data, edited by hand and by the weekly update pipeline (scripts/update).
    Keep valid JSON between the markers. Plain text only, no HTML. */
@@ -1996,6 +2005,11 @@ $('#exportMd').onclick=async()=>{const strip=s=>s.replace(/<[^>]+>/g,'').replace
  const md=`# PQC migration checklist (${$('#pct').textContent})\n_Exported ${new Date().toISOString().slice(0,10)} from PQC Playbook (pqc.graa.dev)_\n\n`+PH.map(([n,p,ix])=>`## ${p}: ${n}\n`+ix.map(i=>`- [${box.querySelector(`[data-i="${i}"]`).checked?'x':' '}] **${CL[i][0]}**: ${strip(CL[i][1])}`).join('\n')).join('\n\n');
  toast(await copyText(md)?'Copied as Markdown':'Copy failed')};
 upd(false)})();
+</script>
+<script>
+/* ---------- nav: when the links don't fit, drop group labels, then the subtitle, then collapse into the menu ---------- */
+(()=>{const nav=$('nav'),inn=$('.nav-in');const steps=['nogrp','nosub','compact'],fit=()=>{nav.classList.remove(...steps);for(const c of steps){if(inn.scrollWidth<=inn.clientWidth+1)break;nav.classList.add(c)}};
+ window.fitNav=fit;addEventListener('resize',fit);document.fonts&&document.fonts.ready.then(fit);fit()})();
 </script>
 </body>
 </html>
