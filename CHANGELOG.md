@@ -6,6 +6,12 @@ Weekly content updates (briefings, vendor and timeline edits) don't bump the ver
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-06
+
+### Added
+
+- The project is now available under the [MIT License](LICENSE).
+
 ## [0.7.1] - 2026-12-06
 
 ### Fixed
