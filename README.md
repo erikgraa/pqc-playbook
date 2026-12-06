@@ -57,7 +57,7 @@ Every Monday, `weekly-update.yml` fetches PQC news from the feeds in [`scripts/u
 | GitHub Copilot | `COPILOT_GITHUB_TOKEN` (fine-grained PAT, *Copilot Requests*) |
 | none | digest-only PR |
 
-Drafted edits must cite a URL fetched in that run. Text is stripped of markup and validated, and anything that fails is listed in the PR instead of applied. To backfill after adding a key, run the workflow manually with `days: 28`.
+Drafted edits must cite a URL fetched in that run. The enrichment prompt asks providers to keep policy, deadline, and product claims scoped to the source, even in headlines, and to use categorical wording only when a primary source explicitly supports it. Text is stripped of markup and validated, and anything that fails is listed in the PR instead of applied. To backfill after adding a key, run the workflow manually with `days: 28`.
 
 If enrichment fails, the workflow still opens a digest PR when there are candidates. The Actions run shows a warning, and the report records the provider and failure category without including raw provider output.
 
