@@ -6,6 +6,13 @@ Weekly content updates (briefings, vendor and timeline edits) don't bump the ver
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-06
+
+### Fixed
+
+- 🗂️ The "Earlier briefings" selector no longer shows up empty when there are no earlier briefings.
+- 🧭 The nav no longer overflows at mid widths. It drops the group labels and subtitle first, then collapses into the menu.
+
 ## [0.7.0] - 2026-12-06
 
 ### Added
@@ -81,5 +88,6 @@ Weekly content updates (briefings, vendor and timeline edits) don't bump the ver
 
 - 🌱 First version: PQC field guide with timeline, algorithm cheat sheet, vendor radar, hardening playbooks, PQ PKI and migration checklist.
 
-[Unreleased]: https://github.com/erikgraa/pqc-playbook/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/erikgraa/pqc-playbook/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/erikgraa/pqc-playbook/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/erikgraa/pqc-playbook/releases/tag/v0.7.0

@@ -41,7 +41,7 @@ docker run -d -p 80:80 -p 443:443 -e SITE_ADDRESS=pqc.example.com \
 |---|---|
 | `stable` | Latest full release |
 | `latest` | Newest release, including release candidates |
-| `0.7.0`, `0.7` | A pinned version |
+| `0.7.1`, `0.7` | A pinned version |
 | `edge` | Every push to `main` (and a weekly rebuild for base-image fixes) |
 
 Merging to `main` deploys to GitHub Pages (`pages.yml`). The footer shows the version and a green **Up to date** pill while the weekly pipeline keeps succeeding.
