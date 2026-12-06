@@ -1,0 +1,85 @@
+# Changelog
+
+All notable changes to **PQC Playbook** are documented here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
+Weekly content updates (briefings, vendor and timeline edits) don't bump the version. The footer shows when the content last changed.
+
+## [Unreleased]
+
+## [0.7.0] - 2026-12-06
+
+### Added
+
+- 🗂️ **Earlier briefings**: an "Earlier briefings" selector next to the weekly briefing, an "Archived briefing" label with **Back to latest**, and a link for every week (`#news/2026-11-30`). The page keeps 12 weeks; the pipeline saves older weeks to `briefings/`.
+- 🏷️ **Versioning**: a `VERSION` file, the version in a box in the footer linking to this changelog, and container tags `stable`, `latest`, `x.y.z`, `x.y` and `edge`. Pushing a `vX.Y.Z` tag publishes the image and a GitHub release whose notes are taken from this changelog.
+- 🟢 **Freshness at a glance**: the footer shows **Up to date** in green when the weekly update pipeline last succeeded within 8 days, and **Not checked lately** in amber otherwise. Hover to see when it was checked and when the content last changed. Copies the pipeline doesn't track (local, container) show their build date. The site redeploys after each successful weekly run.
+- 🐙 GitHub and "Report an issue" links in the footer; status badges in the README.
+
+## [0.6.0] - 2026-12-06
+
+### Added
+
+- 🤖 **Ansible** playbooks: SSH and NGINX (both follow the Transition/Strict toggle), RHEL crypto-policies, Windows sshd (Win32-OpenSSH 10.x, pinned and hash-checked) and a fleet TLS audit.
+- ☁️ **Cloud (Terraform)** tab: AWS ALB/NLB post-quantum security policies, an Organizations guardrail that blocks non-PQ listeners, and Azure Front Door's default hybrid policy.
+- 🪟 **Windows sshd** playbook: the built-in OpenSSH 9.5 has no PQ key exchange; how to check and upgrade.
+
+### Changed
+
+- 🎨 New brand: **|PQC⟩ Playbook**, the name written as a quantum ket, with a |P⟩ tile as logo and favicon. Updated link preview, README screenshots and video.
+- 🔐 WireGuard: v2 with post-quantum support is in exploratory stages; Rosenpass remains the option meanwhile.
+
+### Fixed
+
+- ♿ All text meets WCAG 2.2 AA contrast in dark and light themes; heading levels no longer skip; skip-to-content link; 44 px touch targets on touch screens.
+- ⚡ Web fonts no longer block rendering; the background lattice caches its lines, animates at 20 fps and pauses off-screen; the page is idle below the hero.
+
+## [0.5.0] - 2026-12-06
+
+### Added
+
+- 🖼️ Link-preview image (Open Graph and Twitter card).
+- ⚖️ "Do your own due diligence" notice in the footer, including that briefings may be drafted with AI assistance and are reviewed by a human.
+
+### Changed
+
+- 🗄️ HashiCorp Vault 2.2: ML-DSA in the PKI secrets engine and Transit.
+- 🕰️ A briefing older than 10 days drops the NEW banner and is labelled "Latest briefing".
+
+### Fixed
+
+- 🔎 The live check no longer truncates the negotiated key exchange.
+
+## [0.4.0] - 2026-12-06
+
+### Changed
+
+- ✏️ Renamed from Q-Ready to **PQC Playbook** (`erikgraa/pqc-playbook`, `pqc.graa.dev`).
+
+### Added
+
+- 🚀 GitHub Pages deployment to pqc.graa.dev on every merge to `main`.
+- 📸 README screenshots.
+
+## [0.3.0] - 2026-12-06
+
+### Added
+
+- 📰 **Weekly update pipeline**: fetches PQC news from vendor, government and standards feeds and drafts updates with the Anthropic API, Microsoft Foundry or the GitHub Copilot CLI. Proposals are validated (sources must be fetched URLs, plain text only) and opened as a pull request for review.
+- 🐳 **Container**: non-root Caddy image with security headers and a health check; hybrid ML-KEM when it terminates TLS itself; multi-arch builds to GHCR.
+
+## [0.2.0] - 2026-12-06
+
+### Added
+
+- 🧭 Restructured guide: Start here, then Why, What, Who and How; live check in the hero; Mosca presets; size multipliers; vendor search and filters; Transition/Strict toggle; deep links to every playbook; phased checklist with Markdown export.
+- 🗞️ Briefing on the week of 30 November 2026: NSA advisory, Chrome P-256 CA distrust, Cloudflare's 2027 target, NIST's statement and the AI-lab disclosures.
+- 📌 Chrome P-256 chain check, OpenSSH 10.6 ML-DSA host keys, NIST IR 8547 final, US EO 14412 dates.
+
+## [0.1.0] - 2026-12-03
+
+### Added
+
+- 🌱 First version: PQC field guide with timeline, algorithm cheat sheet, vendor radar, hardening playbooks, PQ PKI and migration checklist.
+
+[Unreleased]: https://github.com/erikgraa/pqc-playbook/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/erikgraa/pqc-playbook/releases/tag/v0.7.0

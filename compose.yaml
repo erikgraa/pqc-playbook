@@ -7,7 +7,7 @@
 #        SITE_ADDRESS=pqc.example.com docker compose --profile tls up -d pqc-playbook-tls
 services:
   pqc-playbook:
-    image: ghcr.io/erikgraa/pqc-playbook:latest
+    image: ghcr.io/erikgraa/pqc-playbook:stable
     build: .
     restart: unless-stopped
     ports:
@@ -23,7 +23,7 @@ services:
       - no-new-privileges:true
 
   pqc-playbook-tls:
-    image: ghcr.io/erikgraa/pqc-playbook:latest
+    image: ghcr.io/erikgraa/pqc-playbook:stable
     build: .
     restart: unless-stopped
     environment:
