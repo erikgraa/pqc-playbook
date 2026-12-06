@@ -260,6 +260,11 @@ def apply(prop, cand, data, today):
             items.sort(key=lambda x: x["date"])
             old = data["news"]
             data.setdefault("newsArchive", []).insert(0, old)
+            # The page keeps the latest 12 weeks inline; older briefings are kept as JSON in briefings/
+            for gone in data["newsArchive"][12:]:
+                out = ROOT / "briefings" / f"{gone.get('from', 'unknown')}.json"
+                out.parent.mkdir(exist_ok=True)
+                out.write_text(json.dumps(gone, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
             data["newsArchive"] = data["newsArchive"][:12]
             data["news"] = {"from": items[0]["date"], "to": max(hi, items[-1]["date"]),
                             "headline": plain(b["headline"], 70), "ribbon": plain(b["ribbon"], 90),

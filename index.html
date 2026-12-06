@@ -167,6 +167,12 @@ h2{font-size:clamp(1.8rem,3.4vw,2.4rem);margin:.3rem 0 .5rem}
 .countdown span{font-size:.84rem;color:var(--text)}
 .countdown a{font-weight:600;text-decoration:none}
 
+.brief-top{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.brief-nav{display:flex;align-items:center;gap:.6rem;font-size:.84rem;color:var(--mute)}
+.brief-nav select{font:inherit;font-size:.84rem;color:var(--text);background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:.45rem .7rem;max-width:100%;min-height:36px}
+.archived{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin:1rem 0 .4rem;padding:.7rem 1rem;border-radius:12px;border:1px dashed var(--line2);color:var(--mute);font-size:.88rem}
+@media (pointer:coarse){.brief-nav select{min-height:44px}}
+
 /* start here */
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;counter-reset:s}
 .step{position:relative;display:flex;flex-direction:column;gap:.6rem}
@@ -525,7 +531,9 @@ main:focus{outline:none}
 
 <!-- NEWS (rendered from QREADY_DATA) -->
 <section id="news" class="reveal">
-  <span class="eyebrow" id="newsRange">Briefing</span>
+  <div class="brief-top"><span class="eyebrow" id="newsRange">Briefing</span>
+    <div class="brief-nav" id="briefNav" hidden><label for="briefSel">Earlier briefings</label><select id="briefSel"></select></div></div>
+  <div class="archived" id="archNote" hidden><span>You're reading an earlier briefing. Some details may have changed since.</span><button class="btn sm" id="briefLatest" type="button">Back to latest</button></div>
   <h2 id="newsHead"></h2>
   <p class="lede" id="newsLede"></p>
   <div class="brief">
@@ -1174,20 +1182,32 @@ async function copyText(s){try{await navigator.clipboard.writeText(s);return tru
 const D=window.QREADY_DATA||{news:{items:[],take:[]},timeline:[],vendors:[]};
 const H=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=u=>/^https:\/\//i.test(u||'')?u:'#';
-/* ---------- news briefing (from QREADY_DATA) ---------- */
-(()=>{const N=D.news;if(!N||!N.items||!N.items.length){$('#news').remove();$$('a[href="#news"]').forEach(a=>a.remove());return}
+/* ---------- news briefing + archive (from QREADY_DATA) ---------- */
+(()=>{const latest=D.news;if(!latest||!latest.items||!latest.items.length){$('#news').remove();$$('a[href="#news"]').forEach(a=>a.remove());return}
+ const all=[latest,...(D.newsArchive||[]).filter(n=>n&&n.items&&n.items.length)];
  const fmt=(d,o)=>new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',o);
- $('#newsRange').innerHTML=`Briefing <span class="part">·</span> ${H(fmt(N.from,{day:'numeric',month:'short'}))} – ${H(fmt(N.to,{day:'numeric',month:'short',year:'numeric'}))}`;
- const hw=H(N.headline).split(' '),last=hw.splice(-2).join(' ');$('#newsHead').innerHTML=`${hw.join(' ')} <span class="grad">${last}</span>`;
- $('#newsLede').textContent=N.lede||'';$('#ribbonText').textContent=N.ribbon||N.headline;
- const ageDays=(Date.now()-new Date(N.to+'T23:59:59Z'))/864e5;
- if(ageDays>10){const r=$('.ribbon');if(r){r.nextElementSibling&&r.nextElementSibling.tagName=='BR'&&r.nextElementSibling.remove();r.remove()}
-  $('#newsRange').innerHTML=`Latest briefing <span class="part">·</span> ${H(fmt(N.from,{day:'numeric',month:'short'}))} – ${H(fmt(N.to,{day:'numeric',month:'short',year:'numeric'}))}`;
-  $$('#links a[href="#news"]').forEach(a=>a.textContent='Briefing')}
+ const range=N=>`${fmt(N.from,{day:'numeric',month:'short'})} – ${fmt(N.to,{day:'numeric',month:'short',year:'numeric'})}`;
  const tags={act:'act',calm:'calm',info:'info'};
- $('#newsItems').innerHTML=N.items.map(i=>`<div class="item-n"><time>${H(fmt(i.date,{day:'numeric',month:'short'}))}<small>${H(fmt(i.date,{weekday:'short'}))}</small></time><div><h3>${H(i.title)}<span class="sev ${tags[i.tag]||'info'}">${H(i.tagLabel||i.tag)}</span></h3><p>${H(i.body)}</p>${(i.sources||[]).map(x=>`<a class="src" href="${H(safeUrl(x.url))}" target="_blank" rel="noopener">${H(x.label)} ↗</a>`).join(' &nbsp;')}</div></div>`).join('');
- $('#newsTake').innerHTML=(N.take||[]).map(t=>`<li><b>${H(t.lead)}</b> ${H(t.text)}</li>`).join('');
- $('#newsNote').textContent=N.takeNote||'';
+ const stale=(Date.now()-new Date(latest.to+'T23:59:59Z'))/864e5>10;
+ // the ribbon always advertises the latest briefing, and retires itself when stale
+ $('#ribbonText').textContent=latest.ribbon||latest.headline;
+ if(stale){const r=$('.ribbon');if(r){r.nextElementSibling&&r.nextElementSibling.tagName=='BR'&&r.nextElementSibling.remove();r.remove()}$$('#links a[href="#news"]').forEach(a=>a.textContent='Briefing')}
+ function render(i){const N=all[i],isLatest=i===0;
+  $('#newsRange').innerHTML=`${isLatest?(stale?'Latest briefing':'Briefing'):'Archived briefing'} <span class="part">·</span> ${H(range(N))}`;
+  const hw=H(N.headline).split(' '),lastW=hw.splice(-2).join(' ');$('#newsHead').innerHTML=`${hw.join(' ')} <span class="grad">${lastW}</span>`;
+  $('#newsLede').textContent=N.lede||'';
+  $('#newsItems').innerHTML=N.items.map(it=>`<div class="item-n"><time>${H(fmt(it.date,{day:'numeric',month:'short'}))}<small>${H(fmt(it.date,{weekday:'short'}))}</small></time><div><h3>${H(it.title)}<span class="sev ${tags[it.tag]||'info'}">${H(it.tagLabel||it.tag)}</span></h3><p>${H(it.body)}</p>${(it.sources||[]).map(x=>`<a class="src" href="${H(safeUrl(x.url))}" target="_blank" rel="noopener">${H(x.label)} ↗</a>`).join(' &nbsp;')}</div></div>`).join('');
+  $('#newsTake').innerHTML=(N.take||[]).map(t=>`<li><b>${H(t.lead)}</b> ${H(t.text)}</li>`).join('');
+  $('#newsNote').textContent=N.takeNote||'';
+  $('#archNote').hidden=isLatest; $('#briefSel').value=String(i)}
+ const sel=$('#briefSel');
+ if(all.length>1){$('#briefNav').hidden=false;
+  sel.innerHTML=all.map((N,i)=>`<option value="${i}">${i?'':'Latest · '}${H(range(N))} · ${H(N.headline)}</option>`).join('')}
+ const go=(i,push)=>{render(i);if(push)history.replaceState(null,'',i?'#news/'+all[i].from:'#news')};
+ sel.onchange=()=>go(+sel.value,true);
+ $('#briefLatest').onclick=()=>{go(0,true);$('#newsHead').scrollIntoView({block:'nearest'})};
+ function fromHash(){const m=location.hash.match(/^#news\/(\d{4}-\d{2}-\d{2})$/);if(!m)return false;const i=all.findIndex(n=>n.from===m[1]);if(i<0)return false;go(i);document.getElementById('news').scrollIntoView();return true}
+ render(0);fromHash();addEventListener('hashchange',fromHash);
  if(D.updated)$('#snapDate').textContent=fmt(D.updated,{day:'numeric',month:'long',year:'numeric'})})();
 
 /* ---------- theme + nav ---------- */

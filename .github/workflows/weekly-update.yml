@@ -89,6 +89,7 @@ jobs:
           add-paths: |
             index.html
             updates/*.md
+            briefings/*.json
           commit-message: "Weekly PQC update"
           title: "Weekly PQC update (${{ steps.enrich.outputs.changed == 'true' && 'drafted edits' || 'digest' }})"
           body-path: build/report.md

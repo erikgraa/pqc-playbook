@@ -6,7 +6,7 @@
 
 ## What's inside
 
-- **This week**: a dated PQC news briefing with sources, refreshed by a weekly pipeline.
+- **This week**: a dated PQC news briefing with sources, refreshed by a weekly pipeline. Earlier weeks are one click away, and each week has its own link (e.g. `#news/2026-11-30`).
 - **Start here**: hybrid key exchange → inventory & agility → PQ signatures & PKI.
 - **Live check**: does *your* browser negotiate hybrid ML-KEM?
 - **Risk & deadlines**: Mosca calculator, timeline, and NIST / NSA / EU / UK / Chrome dates.
@@ -53,6 +53,6 @@ Drafted edits must cite a URL fetched in that run. Text is stripped of markup an
 
 ## Editing content
 
-News, timeline and vendors live in one JSON block in `index.html` between `/*DATA-START*/` and `/*DATA-END*/`, as plain text only. Playbooks and the checklist are in the page script.
+News (current briefing plus `newsArchive`, the last 12 weeks; older weeks are saved to `briefings/`), timeline and vendors live in one JSON block in `index.html` between `/*DATA-START*/` and `/*DATA-END*/`, as plain text only. Playbooks and the checklist are in the page script.
 
 > Content is a snapshot. Verify vendor and product claims against the primary sources linked in the footer.
