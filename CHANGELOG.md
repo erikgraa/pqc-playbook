@@ -6,6 +6,19 @@ Weekly content updates (briefings, vendor and timeline edits) don't bump the ver
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-06
+
+### Added
+
+- 🇳🇴 **Norwegian (Bokmål)**: an **EN / NO** switch in the nav. The page opens in Norwegian for browsers set to Norwegian, and `?lang=nb` gives a shareable link. Dates use the Norwegian format, code stays in English, and anything not yet translated falls back to English. Terminology follows NSM's usage (*kvantemigrasjon*, *kartlegging*, *kryptosmidighet*); the sources are listed in the footer and in `i18n/README.md`.
+- 🏛️ NSM (Norway) · Kvantemigrasjon added to the primary sources.
+- 🧰 `scripts/i18n/find_missing.py` lists text that still needs a translation.
+
+### Fixed
+
+- 🗂️ The "Earlier briefings" selector no longer shows up empty when there are no earlier briefings.
+- 🧭 The nav no longer overflows at mid widths. It drops the group labels and subtitle first, then collapses into the menu.
+
 ## [0.7.0] - 2026-12-06
 
 ### Added
@@ -81,5 +94,6 @@ Weekly content updates (briefings, vendor and timeline edits) don't bump the ver
 
 - 🌱 First version: PQC field guide with timeline, algorithm cheat sheet, vendor radar, hardening playbooks, PQ PKI and migration checklist.
 
-[Unreleased]: https://github.com/erikgraa/pqc-playbook/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/erikgraa/pqc-playbook/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/erikgraa/pqc-playbook/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/erikgraa/pqc-playbook/releases/tag/v0.7.0

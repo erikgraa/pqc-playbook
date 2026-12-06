@@ -10,7 +10,7 @@ on:
     tags: ["v*.*.*"]
     paths-ignore: ["**.md", "docs/**", "updates/**", "briefings/**"]
   pull_request:
-    paths: [index.html, logo.svg, og.png, Caddyfile, Dockerfile, VERSION, scripts/release/**]
+    paths: [index.html, logo.svg, og.png, "i18n/**", Caddyfile, Dockerfile, VERSION, scripts/release/**]
   schedule:
     - cron: "17 4 * * 1"
   workflow_dispatch:
@@ -100,6 +100,7 @@ jobs:
         run: |
           curl -fsS http://localhost:8080/ | grep -q 'PQC Playbook'
           curl -fsS http://localhost:8080/ | grep -q 'DATA-START'
+          curl -fsS http://localhost:8080/i18n/nb.json | python3 -c 'import json,sys;assert json.load(sys.stdin)["strings"]'
           curl -fsS http://localhost:8080/ | grep -q "VER-START\*/\"$(cat VERSION)\""
           curl -fsSI http://localhost:8080/ | grep -qi '^content-security-policy:'
           test "$(docker inspect --format '{{.Config.User}}' pqc-playbook:test)" = "pqc"

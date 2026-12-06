@@ -27,7 +27,7 @@
 
 	@static path *.svg
 	header @static Cache-Control "public, max-age=604800"
-	@content path / /index.html
+	@content path / /index.html /i18n/*
 	header @content Cache-Control "public, max-age=300, must-revalidate"
 
 	log {

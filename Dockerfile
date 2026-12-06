@@ -15,6 +15,7 @@ RUN addgroup -S pqc && adduser -S -G pqc -H pqc \
 
 COPY Caddyfile /etc/caddy/Caddyfile
 COPY --chown=pqc:pqc index.html logo.svg og.png /srv/
+COPY --chown=pqc:pqc i18n/ /srv/i18n/
 
 USER pqc
 
