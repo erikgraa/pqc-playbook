@@ -7,6 +7,13 @@
 <meta name="description" content="A practical field guide to post-quantum cryptography: what to do first, deadlines, vendor status, copy-paste hardening for SSH/TLS/VPN, and PQ PKI.">
 <meta property="og:title" content="PQC Playbook · Post-Quantum Cryptography Field Guide">
 <meta property="og:url" content="https://pqc.graa.dev/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://pqc.graa.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PQC Playbook: the practical post-quantum migration field guide">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://pqc.graa.dev/og.png">
 <meta property="og:description" content="What to do first, the deadlines, who ships what, and copy-paste hardening for SSH, TLS, VPN and PKI.">
 <meta name="theme-color" content="#070914">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="PQC Field Guide logo"%3E%3Cdefs%3E%3ClinearGradient id="g" x1="0" y1="0" x2="1" y2="1"%3E%3Cstop offset="0" stop-color="%237c5cff"/%3E%3Cstop offset="1" stop-color="%2300e0c6"/%3E%3C/linearGradient%3E%3CradialGradient id="glow" cx="0.5" cy="0.5" r="0.5"%3E%3Cstop offset="0" stop-color="%23fff"/%3E%3Cstop offset="0.35" stop-color="%2300e0c6"/%3E%3Cstop offset="1" stop-color="%2300e0c6" stop-opacity="0"/%3E%3C/radialGradient%3E%3CclipPath id="shield"%3E%3Cpath d="M64 8 L108 24 V60 C108 88 90 108 64 120 C38 108 20 88 20 60 V24 Z"/%3E%3C/clipPath%3E%3C/defs%3E%3Cpath d="M64 8 L108 24 V60 C108 88 90 108 64 120 C38 108 20 88 20 60 V24 Z" fill="%230d1024" stroke="url%28%23g%29" stroke-width="5" stroke-linejoin="round"/%3E%3Cg clip-path="url%28%23shield%29" stroke="url%28%23g%29" stroke-width="1.4" opacity="0.55"%3E%3Cpath d="M10 30 L118 46 M10 50 L118 66 M10 70 L118 86 M10 90 L118 106"/%3E%3Cpath d="M34 0 L22 128 M54 0 L42 128 M74 0 L62 128 M94 0 L82 128 M114 0 L102 128"/%3E%3C/g%3E%3Cg fill="url%28%23g%29"%3E%3Ccircle cx="31.6" cy="37.2" r="2.6"/%3E%3Ccircle cx="51.4" cy="40.1" r="2.6"/%3E%3Ccircle cx="71.1" cy="43" r="2.6"/%3E%3Ccircle cx="90.9" cy="45.9" r="2.6"/%3E%3Ccircle cx="29.7" cy="57.4" r="2.6"/%3E%3Ccircle cx="49.5" cy="60.3" r="2.6"/%3E%3Ccircle cx="89" cy="66.1" r="2.6"/%3E%3Ccircle cx="27.8" cy="77.6" r="2.6"/%3E%3Ccircle cx="47.6" cy="80.5" r="2.6"/%3E%3Ccircle cx="67.3" cy="83.4" r="2.6"/%3E%3Ccircle cx="87.1" cy="86.3" r="2.6"/%3E%3Ccircle cx="45.7" cy="100.7" r="2.6"/%3E%3Ccircle cx="65.4" cy="103.6" r="2.6"/%3E%3C/g%3E%3Ccircle cx="69.2" cy="63.2" r="16" fill="url%28%23glow%29"/%3E%3Ccircle cx="69.2" cy="63.2" r="4.2" fill="%23fff"/%3E%3Cellipse cx="69.2" cy="63.2" rx="13" ry="5" fill="none" stroke="%23fff" stroke-width="1.2" opacity="0.8" transform="rotate%28-30 69.2 63.2%29"/%3E%3C/svg%3E" type="image/svg+xml">
@@ -109,8 +116,10 @@ h2{font-size:clamp(1.8rem,3.4vw,2.4rem);margin:.3rem 0 .5rem}
 @keyframes spin{to{transform:rotate(360deg)}}
 .live h3{margin:0 0 .3rem;font-size:1.2rem}
 .live .hint{color:var(--mute);font-size:.88rem;margin:0}
-.kvgrid{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
+.kvgrid{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
 .kvgrid div{padding:.8rem 1.2rem;border-right:1px solid var(--line);min-width:0}
+.kvgrid div:first-child{grid-column:1/-1;border-right:0;border-bottom:1px solid var(--line)}
+.kvgrid div:first-child b{font-size:1rem;color:var(--b)}
 .kvgrid div:last-child{border-right:0}
 .kvgrid span{display:block;font-family:var(--mono);font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
 .kvgrid b{font-family:var(--mono);font-size:.82rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
@@ -402,8 +411,6 @@ footer a{color:var(--mute)}footer a:hover{color:var(--b)}
   .g2,.g3,.g4,.steps{grid-template-columns:1fr}
   .tl-track,.tl-detail,.tl .legend{display:none}
   .tl-list{display:block}
-  .kvgrid{grid-template-columns:1fr 1fr}
-  .kvgrid div:nth-child(2){border-right:0}.kvgrid div:nth-child(-n+2){border-bottom:1px solid var(--line)}
   .live-body{grid-template-columns:1fr;text-align:center;justify-items:center}
   .sizes .item{grid-template-columns:110px 1fr 64px;gap:.6rem}
   .sizes .mult{display:none}
@@ -721,6 +728,7 @@ footer a{color:var(--mute)}footer a:hover{color:var(--b)}
   <div>
     <a class="brand" href="#top" aria-label="PQC Playbook, home"><span class="wm">PQC Playb<svg class="oo" role="img" aria-label="oo"><use href="#rings"/></svg>k</span></a>
     <p style="margin:.3rem 0">A post‑quantum cryptography field guide. Data snapshot: <b id="snapDate">December 2026</b>. Check vendor and product claims against current documentation before relying on them.</p>
+    <p style="margin:.6rem 0 0;font-size:.78rem;color:var(--faint)"><b style="color:var(--mute)">Do your own due diligence.</b> This guide is informational only. It is not legal, compliance or security advice, and it is not endorsed by any vendor or agency. Test every config in a lab before production, and confirm deadlines and product support against primary sources. Weekly briefings may be drafted with AI assistance and are reviewed by a human before publishing.</p>
   </div>
   <div>
     <h4>Primary sources</h4>
@@ -1162,6 +1170,10 @@ const safeUrl=u=>/^https:\/\//i.test(u||'')?u:'#';
  $('#newsRange').innerHTML=`Briefing <span class="part">·</span> ${H(fmt(N.from,{day:'numeric',month:'short'}))} – ${H(fmt(N.to,{day:'numeric',month:'short',year:'numeric'}))}`;
  const hw=H(N.headline).split(' '),last=hw.splice(-2).join(' ');$('#newsHead').innerHTML=`${hw.join(' ')} <span class="grad">${last}</span>`;
  $('#newsLede').textContent=N.lede||'';$('#ribbonText').textContent=N.ribbon||N.headline;
+ const ageDays=(Date.now()-new Date(N.to+'T23:59:59Z'))/864e5;
+ if(ageDays>10){const r=$('.ribbon');if(r){r.nextElementSibling&&r.nextElementSibling.tagName=='BR'&&r.nextElementSibling.remove();r.remove()}
+  $('#newsRange').innerHTML=`Latest briefing <span class="part">·</span> ${H(fmt(N.from,{day:'numeric',month:'short'}))} – ${H(fmt(N.to,{day:'numeric',month:'short',year:'numeric'}))}`;
+  $$('#links a[href="#news"]').forEach(a=>a.textContent='Briefing')}
  const tags={act:'act',calm:'calm',info:'info'};
  $('#newsItems').innerHTML=N.items.map(i=>`<div class="item-n"><time>${H(fmt(i.date,{day:'numeric',month:'short'}))}<small>${H(fmt(i.date,{weekday:'short'}))}</small></time><div><h3>${H(i.title)}<span class="sev ${tags[i.tag]||'info'}">${H(i.tagLabel||i.tag)}</span></h3><p>${H(i.body)}</p>${(i.sources||[]).map(x=>`<a class="src" href="${H(safeUrl(x.url))}" target="_blank" rel="noopener">${H(x.label)} ↗</a>`).join(' &nbsp;')}</div></div>`).join('');
  $('#newsTake').innerHTML=(N.take||[]).map(t=>`<li><b>${H(t.lead)}</b> ${H(t.text)}</li>`).join('');
@@ -1616,7 +1628,7 @@ docker run -it --rm -p 80:8080 -p 443:8443 -h ejbca --name ejbca keyfactor/ejbca
 <h4>Create a PQ CA</h4><ol><li>Crypto Tokens → New → generate key pair <code>ML-DSA-65</code> (signKey) and a classical key for test.</li><li>Certification Authorities → Add → Signing algorithm <code>ML-DSA-65</code>.</li><li>Certificate Profiles → allow ML‑DSA key algorithms → bind to an End Entity Profile.</li><li>Enrol using the OpenSSL CSR from the OpenSSL tab (<code>srv.csr</code>).</li></ol>
 ${code('verify',`openssl x509 -in ejbca-issued.pem -noout -text | grep -i 'ML-DSA'`)}`},
 {n:'Other CAs',h:`<div class="grid g2">
-<div><h4>HashiCorp Vault PKI</h4><p>Watch the roadmap for ML‑DSA. Meanwhile, use short‑lived certificates: automation is your agility.</p></div>
+<div><h4>HashiCorp Vault PKI</h4><p>Vault 2.2 (Oct 2026) adds ML‑DSA to X.509 certificates in the PKI secrets engine, and lets Transit keys rotate to an ML‑DSA key version. Check which parameter sets and editions are supported for your deployment. No ML‑KEM or hybrid modes have been announced.</p></div>
 <div><h4>smallstep step‑ca</h4><p>It's written in Go, so you get PQ TLS transport automatically. PQ certificate signing depends on Go's ML‑DSA support.</p></div>
 <div><h4>Cloud KMS‑backed CAs</h4><p>AWS KMS and Google Cloud KMS expose ML‑DSA keys. You can build a custom issuing CA on top of them.</p></div>
 <div><h4>Composite / hybrid certs</h4><p>IETF LAMPS composite ML‑DSA (e.g. ML‑DSA‑65 + ECDSA‑P256) bridges old and new verifiers. Track the draft and avoid deploying it in production prematurely.</p></div></div>`}
