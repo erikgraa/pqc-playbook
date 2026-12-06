@@ -1,0 +1,39 @@
+name: Deploy site (GitHub Pages)
+
+# Publishes the site to https://pqc.graa.dev on every change to main, including
+# merged weekly-update PRs. One-time setup: Settings → Pages → Source: "GitHub Actions",
+# custom domain pqc.graa.dev, Enforce HTTPS; DNS: CNAME pqc → erikgraa.github.io.
+on:
+  push:
+    branches: [main]
+    paths: [index.html, logo.svg, CNAME, .github/workflows/pages.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble site
+        run: |
+          mkdir -p _site
+          cp index.html logo.svg CNAME _site/
+          grep -q 'DATA-START' _site/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4

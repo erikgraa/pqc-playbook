@@ -12,7 +12,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import qdata  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-UA = "q-ready-weekly-update/1.0 (+https://github.com/erikgraa/q-ready)"
+UA = "pqc-playbook-weekly-update/1.0 (+https://pqc.graa.dev)"
 ATOM = "{http://www.w3.org/2005/Atom}"
 
 

@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Q-Ready · Post-Quantum Cryptography Field Guide</title>
+<title>PQC Playbook · Post-Quantum Cryptography Field Guide</title>
 <meta name="description" content="A practical field guide to post-quantum cryptography: what to do first, deadlines, vendor status, copy-paste hardening for SSH/TLS/VPN, and PQ PKI.">
-<meta property="og:title" content="Q-Ready · Post-Quantum Cryptography Field Guide">
+<meta property="og:title" content="PQC Playbook · Post-Quantum Cryptography Field Guide">
+<meta property="og:url" content="https://pqc.graa.dev/">
 <meta property="og:description" content="What to do first, the deadlines, who ships what, and copy-paste hardening for SSH, TLS, VPN and PKI.">
 <meta name="theme-color" content="#070914">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="PQC Field Guide logo"%3E%3Cdefs%3E%3ClinearGradient id="g" x1="0" y1="0" x2="1" y2="1"%3E%3Cstop offset="0" stop-color="%237c5cff"/%3E%3Cstop offset="1" stop-color="%2300e0c6"/%3E%3C/linearGradient%3E%3CradialGradient id="glow" cx="0.5" cy="0.5" r="0.5"%3E%3Cstop offset="0" stop-color="%23fff"/%3E%3Cstop offset="0.35" stop-color="%2300e0c6"/%3E%3Cstop offset="1" stop-color="%2300e0c6" stop-opacity="0"/%3E%3C/radialGradient%3E%3CclipPath id="shield"%3E%3Cpath d="M64 8 L108 24 V60 C108 88 90 108 64 120 C38 108 20 88 20 60 V24 Z"/%3E%3C/clipPath%3E%3C/defs%3E%3Cpath d="M64 8 L108 24 V60 C108 88 90 108 64 120 C38 108 20 88 20 60 V24 Z" fill="%230d1024" stroke="url%28%23g%29" stroke-width="5" stroke-linejoin="round"/%3E%3Cg clip-path="url%28%23shield%29" stroke="url%28%23g%29" stroke-width="1.4" opacity="0.55"%3E%3Cpath d="M10 30 L118 46 M10 50 L118 66 M10 70 L118 86 M10 90 L118 106"/%3E%3Cpath d="M34 0 L22 128 M54 0 L42 128 M74 0 L62 128 M94 0 L82 128 M114 0 L102 128"/%3E%3C/g%3E%3Cg fill="url%28%23g%29"%3E%3Ccircle cx="31.6" cy="37.2" r="2.6"/%3E%3Ccircle cx="51.4" cy="40.1" r="2.6"/%3E%3Ccircle cx="71.1" cy="43" r="2.6"/%3E%3Ccircle cx="90.9" cy="45.9" r="2.6"/%3E%3Ccircle cx="29.7" cy="57.4" r="2.6"/%3E%3Ccircle cx="49.5" cy="60.3" r="2.6"/%3E%3Ccircle cx="89" cy="66.1" r="2.6"/%3E%3Ccircle cx="27.8" cy="77.6" r="2.6"/%3E%3Ccircle cx="47.6" cy="80.5" r="2.6"/%3E%3Ccircle cx="67.3" cy="83.4" r="2.6"/%3E%3Ccircle cx="87.1" cy="86.3" r="2.6"/%3E%3Ccircle cx="45.7" cy="100.7" r="2.6"/%3E%3Ccircle cx="65.4" cy="103.6" r="2.6"/%3E%3C/g%3E%3Ccircle cx="69.2" cy="63.2" r="16" fill="url%28%23glow%29"/%3E%3Ccircle cx="69.2" cy="63.2" r="4.2" fill="%23fff"/%3E%3Cellipse cx="69.2" cy="63.2" rx="13" ry="5" fill="none" stroke="%23fff" stroke-width="1.2" opacity="0.8" transform="rotate%28-30 69.2 63.2%29"/%3E%3C/svg%3E" type="image/svg+xml">
@@ -53,6 +54,8 @@ nav{position:sticky;top:0;z-index:10;background:var(--nav);backdrop-filter:blur(
 .nav-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:1rem;padding:.7rem 1.5rem}
 .brand{display:flex;align-items:center;gap:.6rem;font-weight:800;text-decoration:none;color:var(--text);letter-spacing:-.02em;font-size:1.05rem}
 .brand .logo{width:30px;height:30px;flex:none}
+.wm{white-space:nowrap;letter-spacing:-.03em}
+.wm .oo{width:1.02em;height:.72em;vertical-align:-.03em;margin:0 .03em;overflow:visible}
 .brand small{font-family:var(--mono);font-size:.62rem;font-weight:400;color:var(--faint);letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);border-radius:6px;padding:.05rem .35rem}
 .links{display:flex;gap:.15rem;margin-left:auto;align-items:center}
 .links .grp{font-family:var(--mono);font-size:.62rem;color:var(--faint);text-transform:uppercase;letter-spacing:.12em;margin:0 .2rem 0 .7rem}
@@ -425,7 +428,9 @@ footer a{color:var(--mute)}footer a:hover{color:var(--b)}
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#00e0c6"/></linearGradient></defs>
-  <symbol id="logo" viewBox="0 0 128 128"><defs><linearGradient id="lg-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#00e0c6"/></linearGradient><radialGradient id="lg-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff"/><stop offset="0.35" stop-color="#00e0c6"/><stop offset="1" stop-color="#00e0c6" stop-opacity="0"/></radialGradient><clipPath id="lg-shield"><path d="M64 8 L108 24 V60 C108 88 90 108 64 120 C38 108 20 88 20 60 V24 Z"/></clipPath></defs><path d="M64 8 L108 24 V60 C108 88 90 108 64 120 C38 108 20 88 20 60 V24 Z" fill="#0d1024" stroke="url(#lg-g)" stroke-width="5" stroke-linejoin="round"/><g clip-path="url(#lg-shield)" stroke="url(#lg-g)" stroke-width="1.4" opacity="0.55"><path d="M10 30 L118 46 M10 50 L118 66 M10 70 L118 86 M10 90 L118 106"/><path d="M34 0 L22 128 M54 0 L42 128 M74 0 L62 128 M94 0 L82 128 M114 0 L102 128"/></g><g fill="url(#lg-g)"><circle cx="31.6" cy="37.2" r="2.6"/><circle cx="51.4" cy="40.1" r="2.6"/><circle cx="71.1" cy="43" r="2.6"/><circle cx="90.9" cy="45.9" r="2.6"/><circle cx="29.7" cy="57.4" r="2.6"/><circle cx="49.5" cy="60.3" r="2.6"/><circle cx="89" cy="66.1" r="2.6"/><circle cx="27.8" cy="77.6" r="2.6"/><circle cx="47.6" cy="80.5" r="2.6"/><circle cx="67.3" cy="83.4" r="2.6"/><circle cx="87.1" cy="86.3" r="2.6"/><circle cx="45.7" cy="100.7" r="2.6"/><circle cx="65.4" cy="103.6" r="2.6"/></g><circle cx="69.2" cy="63.2" r="16" fill="url(#lg-glow)"/><circle cx="69.2" cy="63.2" r="4.2" fill="#fff"/><ellipse cx="69.2" cy="63.2" rx="13" ry="5" fill="none" stroke="#fff" stroke-width="1.2" opacity="0.8" transform="rotate(-30 69.2 63.2)"/></symbol>
+  <mask id="lg-weave" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128"><rect width="128" height="128" fill="#fff"/><path d="M74.44 95.51 A32 32 0 0 1 55.49 84.57" fill="none" stroke="#000" stroke-width="20"/></mask>
+  <symbol id="logo" viewBox="0 0 128 128"><circle cx="80" cy="64" r="32" fill="none" stroke-width="11" style="stroke:var(--b)"/><circle cx="48" cy="64" r="32" fill="none" stroke-width="11" style="stroke:var(--a)" mask="url(#lg-weave)"/></symbol>
+  <symbol id="rings" viewBox="10 26 108 76"><circle cx="80" cy="64" r="32" fill="none" stroke-width="12" style="stroke:var(--b)"/><circle cx="48" cy="64" r="32" fill="none" stroke-width="12" style="stroke:var(--a)" mask="url(#lg-weave)"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9.5-8 11-4.5-1.5-8-6-8-11V5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
   <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01"/></symbol>
@@ -450,7 +455,7 @@ footer a{color:var(--mute)}footer a:hover{color:var(--b)}
 
 <nav>
   <div class="nav-in">
-    <a class="brand" href="#top"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>Q‑Ready <small>field guide</small></a>
+    <a class="brand" href="#top" aria-label="PQC Playbook, home"><span class="wm">PQC Playb<svg class="oo" role="img" aria-label="oo"><use href="#rings"/></svg>k</span><small>field guide</small></a>
     <div class="links" id="links">
       <a href="#news">This week</a><a href="#start">Start here</a>
       <span class="grp">Why</span><a href="#risk">Risk</a><a href="#timeline">Deadlines</a>
@@ -714,7 +719,7 @@ footer a{color:var(--mute)}footer a:hover{color:var(--b)}
 
 <footer>
   <div>
-    <a class="brand" href="#top"><svg class="logo" aria-hidden="true" style="width:22px;height:22px"><use href="#logo"/></svg>Q‑Ready</a>
+    <a class="brand" href="#top" aria-label="PQC Playbook, home"><span class="wm">PQC Playb<svg class="oo" role="img" aria-label="oo"><use href="#rings"/></svg>k</span></a>
     <p style="margin:.3rem 0">A post‑quantum cryptography field guide. Data snapshot: <b id="snapDate">December 2026</b>. Check vendor and product claims against current documentation before relying on them.</p>
   </div>
   <div>
@@ -1567,11 +1572,11 @@ ${callout('Private PKIs are not covered by Chrome\'s cutoff, but they face the s
 <h4>Root CA (ML‑DSA‑87)</h4>${code('shell',`
 openssl genpkey -algorithm ML-DSA-87 -out root.key
 openssl req -x509 -new -key root.key -days 7300 -out root.crt \\
-  -subj "/CN=Q-Ready Lab Root (ML-DSA-87)" \\
+  -subj "/CN=PQC Playbook Lab Root (ML-DSA-87)" \\
   -addext "basicConstraints=critical,CA:TRUE" -addext "keyUsage=critical,keyCertSign,cRLSign"`)}
 <h4>Issuing CA + leaf (ML‑DSA‑65)</h4>${code('shell',`
 openssl genpkey -algorithm ML-DSA-65 -out sub.key
-openssl req -new -key sub.key -subj "/CN=Q-Ready Lab Issuing CA" -out sub.csr
+openssl req -new -key sub.key -subj "/CN=PQC Playbook Lab Issuing CA" -out sub.csr
 openssl x509 -req -in sub.csr -CA root.crt -CAkey root.key -days 3650 -out sub.crt \\
   -extfile <(printf "basicConstraints=critical,CA:TRUE,pathlen:0\\nkeyUsage=critical,keyCertSign,cRLSign")
 
@@ -1646,7 +1651,7 @@ function upd(save){const b=CL.map((_,i)=>box.querySelector(`[data-i="${i}"]`).ch
 box.onchange=()=>upd(true);
 $('#resetCl').onclick=()=>{if(!box.querySelector('input:checked'))return;box.querySelectorAll('input').forEach(i=>i.checked=false);upd(true);toast('Checklist reset')};
 $('#exportMd').onclick=async()=>{const strip=s=>s.replace(/<[^>]+>/g,'').replace(/\s*→\s*$/,'').trim();
- const md=`# PQC migration checklist (${$('#pct').textContent})\n_Exported ${new Date().toISOString().slice(0,10)} from Q-Ready_\n\n`+PH.map(([n,p,ix])=>`## ${p}: ${n}\n`+ix.map(i=>`- [${box.querySelector(`[data-i="${i}"]`).checked?'x':' '}] **${CL[i][0]}**: ${strip(CL[i][1])}`).join('\n')).join('\n\n');
+ const md=`# PQC migration checklist (${$('#pct').textContent})\n_Exported ${new Date().toISOString().slice(0,10)} from PQC Playbook (pqc.graa.dev)_\n\n`+PH.map(([n,p,ix])=>`## ${p}: ${n}\n`+ix.map(i=>`- [${box.querySelector(`[data-i="${i}"]`).checked?'x':' '}] **${CL[i][0]}**: ${strip(CL[i][1])}`).join('\n')).join('\n\n');
  toast(await copyText(md)?'Copied as Markdown':'Copy failed')};
 upd(false)})();
 </script>

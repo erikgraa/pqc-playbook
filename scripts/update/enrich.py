@@ -29,7 +29,7 @@ KINDS = {"tech", "reg", "dead"}
 
 TOOL = {
     "name": "propose_updates",
-    "description": "Propose updates to the Q-Ready PQC field guide based ONLY on the candidate items provided.",
+    "description": "Propose updates to the PQC Playbook field guide based ONLY on the candidate items provided.",
     "input_schema": {
         "type": "object",
         "required": ["summary", "briefing", "vendor_updates", "timeline_updates", "playbook_suggestions"],
@@ -74,7 +74,7 @@ TOOL = {
     },
 }
 
-SYSTEM = """You maintain Q-Ready, a practical post-quantum cryptography (PQC) field guide for security engineers.
+SYSTEM = """You maintain PQC Playbook (pqc.graa.dev), a practical post-quantum cryptography (PQC) field guide for security engineers.
 Each week you receive candidate news items fetched from RSS/Atom feeds and propose updates.
 
 Rules:

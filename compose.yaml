@@ -1,13 +1,13 @@
-# Two ways to run Q-Ready yourself:
+# Two ways to run PQC Playbook yourself:
 #
 #   1) Behind an existing reverse proxy (default):
 #        docker compose up -d          -> http://localhost:8080
 #
 #   2) Standalone with automatic HTTPS (needs ports 80/443 and DNS pointing here):
-#        SITE_ADDRESS=pqc.example.com docker compose --profile tls up -d
+#        SITE_ADDRESS=pqc.example.com docker compose --profile tls up -d pqc-playbook-tls
 services:
-  q-ready:
-    image: ghcr.io/erikgraa/q-ready:latest
+  pqc-playbook:
+    image: ghcr.io/erikgraa/pqc-playbook:latest
     build: .
     restart: unless-stopped
     ports:
@@ -22,8 +22,8 @@ services:
     security_opt:
       - no-new-privileges:true
 
-  q-ready-tls:
-    image: ghcr.io/erikgraa/q-ready:latest
+  pqc-playbook-tls:
+    image: ghcr.io/erikgraa/pqc-playbook:latest
     build: .
     restart: unless-stopped
     environment:

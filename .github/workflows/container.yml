@@ -61,15 +61,15 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build and run locally
         run: |
-          docker build -t q-ready:test .
-          docker run -d --name qr -p 8080:8080 q-ready:test
+          docker build -t pqc-playbook:test .
+          docker run -d --name qr -p 8080:8080 pqc-playbook:test
           for i in $(seq 1 20); do curl -fsS http://localhost:8080/ >/dev/null && break; sleep 1; done
       - name: Check page, data and headers
         run: |
-          curl -fsS http://localhost:8080/ | grep -q 'Q-Ready'
+          curl -fsS http://localhost:8080/ | grep -q 'PQC Playbook'
           curl -fsS http://localhost:8080/ | grep -q 'DATA-START'
           curl -fsSI http://localhost:8080/ | grep -qi '^content-security-policy:'
-          test "$(docker inspect --format '{{.Config.User}}' q-ready:test)" = "qready"
+          test "$(docker inspect --format '{{.Config.User}}' pqc-playbook:test)" = "pqc"
           sleep 8; docker inspect --format '{{.State.Health.Status}}' qr | grep -Eq 'healthy|starting'
       - name: Logs on failure
         if: failure()
