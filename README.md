@@ -59,6 +59,8 @@ Every Monday, `weekly-update.yml` fetches PQC news from the feeds in [`scripts/u
 
 Drafted edits must cite a URL fetched in that run. Text is stripped of markup and validated, and anything that fails is listed in the PR instead of applied. To backfill after adding a key, run the workflow manually with `days: 28`.
 
+If enrichment fails, the workflow still opens a digest PR when there are candidates. The Actions run shows a warning, and the report records the provider and failure category without including raw provider output.
+
 ## Setup checklist
 
 1. **Settings → Actions → General**: allow GitHub Actions to create pull requests.

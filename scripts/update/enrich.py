@@ -15,6 +15,7 @@ Guards: sources must be URLs that were actually fetched this run, all text is
 plain (no markup), enums/lengths/dates are checked, and a human reviews the PR.
 """
 import argparse, copy, datetime as dt, json, os, pathlib, re, sys, urllib.request
+from urllib.error import HTTPError
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import qdata  # noqa: E402
@@ -26,6 +27,11 @@ MODEL = os.environ.get("ANTHROPIC_MODEL") or "claude-sonnet-5-5"
 TAGS = {"act", "calm", "info"}
 STATUS = {"shipping", "partial", "planned"}
 KINDS = {"tech", "reg", "dead"}
+
+
+class CopilotError(RuntimeError):
+    """A Copilot failure with a diagnostic safe to publish."""
+
 
 TOOL = {
     "name": "propose_updates",
@@ -214,17 +220,33 @@ def call_copilot(cand, data):
     import shutil, subprocess, tempfile
     exe = os.environ.get("COPILOT_CLI") or shutil.which("copilot")
     if not exe:
-        raise RuntimeError("Copilot CLI not installed (npm install -g @github/copilot)")
+        raise CopilotError("Copilot CLI not installed (npm install -g @github/copilot)")
+    # Keep JSON values intact without letting CLI interpret @path references.
+    context = build_prompt(cand, data).replace("@", r"\u0040")
     prompt = (SYSTEM + "\n\nReturn ONLY one JSON object (no prose, no code fence) that matches this JSON Schema:\n"
-              + json.dumps(TOOL["input_schema"]) + "\n\n" + build_prompt(cand, data))
-    args = [exe, "-s"]
+              + json.dumps(TOOL["input_schema"]) + "\n\n" + context)
+    args = [exe, "-p", prompt, "-s", "--no-ask-user", "--disable-builtin-mcps",
+            "--no-custom-instructions", "--log-level", "none"]
     if os.environ.get("COPILOT_MODEL"):
         args += ["--model", os.environ["COPILOT_MODEL"]]
     with tempfile.TemporaryDirectory() as tmp:
-        r = subprocess.run(args, input=prompt, capture_output=True, text=True, timeout=600, cwd=tmp)
+        env = {**os.environ, "COPILOT_HOME": tmp}
+        for name in ("COPILOT_ALLOW_ALL", "COPILOT_ASSISTED_APPROVAL", "GITHUB_COPILOT_PROMPT_MODE_EXTENSIONS",
+                     "ANTHROPIC_API_KEY", "FOUNDRY_API_KEY"):
+            env.pop(name, None)
+        try:
+            r = subprocess.run(args, stdin=subprocess.DEVNULL, capture_output=True,
+                               encoding="utf-8", timeout=600, cwd=tmp, env=env)
+        except subprocess.TimeoutExpired:
+            raise CopilotError("Copilot CLI timed out after 600 seconds") from None
     if r.returncode != 0:
-        raise RuntimeError(f"copilot exited {r.returncode}: {r.stderr.strip()[:300]}")
-    return extract_json(r.stdout)
+        if "no authentication" in r.stderr.lower():
+            raise CopilotError("Copilot CLI did not find authentication; check COPILOT_GITHUB_TOKEN")
+        raise CopilotError(f"Copilot CLI exited with status {r.returncode}")
+    try:
+        return extract_json(r.stdout)
+    except ValueError:
+        raise CopilotError("Copilot CLI response did not contain valid JSON") from None
 
 
 def apply(prop, cand, data, today):
@@ -326,9 +348,11 @@ def apply(prop, cand, data, today):
     return applied, rejected
 
 
-def report(cand, prop, applied, rejected, mode):
+def report(cand, prop, applied, rejected, mode, failure):
     L = [f"## Weekly PQC update · {cand['window'][0]} → {cand['window'][1]}", ""]
-    if mode == "digest":
+    if failure:
+        L += [f"**{failure}** This is a digest only; no page data was changed.", ""]
+    elif mode == "digest":
         L += ["_No enrichment provider configured (`ANTHROPIC_API_KEY`, `FOUNDRY_API_KEY` or `COPILOT_GITHUB_TOKEN`), "
               "so this is a digest only and nothing was changed._", ""]
     elif prop:
@@ -360,7 +384,7 @@ def main():
     cand = json.loads(pathlib.Path(a.candidates).read_text())
     data = qdata.load()
     before = copy.deepcopy(data)
-    prop, applied, rejected, mode = None, [], [], "digest"
+    prop, applied, rejected, mode, failure = None, [], [], "digest", None
 
     if cand["items"]:
         if a.mock_response:
@@ -375,7 +399,17 @@ def main():
                 elif prov == "copilot":
                     prop = call_copilot(cand, data)
             except Exception as e:  # noqa: BLE001 - still deliver the digest
-                rejected.append(f"Enrichment via {prov} failed: {type(e).__name__}: {str(e)[:200]}")
+                if isinstance(e, CopilotError):
+                    detail = str(e)
+                elif isinstance(e, HTTPError):
+                    detail = f"HTTP {e.code}"
+                else:
+                    detail = type(e).__name__
+                failure = f"Enrichment via {prov} failed ({detail})."
+                if os.environ.get("GITHUB_ACTIONS") == "true":
+                    print(f"::warning::{failure} Publishing a digest instead.")
+                else:
+                    print(f"Warning: {failure} Publishing a digest instead.", file=sys.stderr)
         if prop is not None:
             mode = "enriched"
             applied, rejected2 = apply(prop, cand, data, cand["generated"][:10])
@@ -385,7 +419,7 @@ def main():
         qdata.save(data)
     rp = pathlib.Path(a.report)
     rp.parent.mkdir(parents=True, exist_ok=True)
-    rp.write_text(report(cand, prop, applied, rejected, mode), encoding="utf-8")
+    rp.write_text(report(cand, prop, applied, rejected, mode, failure), encoding="utf-8")
     print(f"mode={mode} applied={len(applied)} rejected={len(rejected)} changed={data != before}")
     gh = os.environ.get("GITHUB_OUTPUT")
     if gh:
