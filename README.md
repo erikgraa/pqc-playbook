@@ -78,3 +78,7 @@ If enrichment fails, the workflow still opens a digest PR when there are candida
 News (current briefing plus `newsArchive`, the last 12 weeks; older weeks are saved to `briefings/`), timeline and vendors live in one JSON block in `index.html` between `/*DATA-START*/` and `/*DATA-END*/`, as plain text only. Playbooks and the checklist are in the page script.
 
 > Content is a snapshot. Verify vendor and product claims against the primary sources linked in the footer.
+
+## License
+
+Released under the [MIT License](LICENSE).
