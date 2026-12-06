@@ -1,16 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="PQC Playbook: two interlocked rings, classical and post-quantum">
-  <style>
-    .v{stroke:#7c5cff}.t{stroke:#00e0c6}
-    @media (prefers-color-scheme: light){.v{stroke:#6a46ff}.t{stroke:#00a896}}
-  </style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="PQC Playbook: the letter P written as a quantum ket, |P⟩">
   <defs>
-    <!-- Weave: the violet ring is cut where the teal ring passes over it at the bottom crossing.
-         A mask (not a background-coloured stroke) keeps it correct on any background. -->
-    <mask id="weave" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128">
-      <rect width="128" height="128" fill="#fff"/>
-      <path d="M74.44 95.51 A32 32 0 0 1 55.49 84.57" fill="none" stroke="#000" stroke-width="20"/>
-    </mask>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="120" y2="120">
+      <stop offset="0" stop-color="#7c5cff"/>
+      <stop offset="1" stop-color="#00e0c6"/>
+    </linearGradient>
   </defs>
-  <circle class="t" cx="80" cy="64" r="32" fill="none" stroke-width="11"/>
-  <circle class="v" cx="48" cy="64" r="32" fill="none" stroke-width="11" mask="url(#weave)"/>
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="url(#g)"/>
+  <g fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M30 34 V94"/>
+    <path d="M50 94 V34 H66 A15 15 0 0 1 66 64 H50"/>
+    <path d="M84 34 L98 64 L84 94"/>
+  </g>
 </svg>

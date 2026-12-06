@@ -2,11 +2,19 @@
 <h1 align="center">PQC Playbook</h1>
 <p align="center">A practical post-quantum cryptography field guide: what to do first, the deadlines, who ships what,<br>and copy-paste hardening with a command to verify every step.<br><b><a href="https://pqc.graa.dev">pqc.graa.dev</a></b></p>
 
+<p align="center">
+  <a href="https://github.com/erikgraa/pqc-playbook/releases"><img alt="Release" src="https://img.shields.io/github/v/release/erikgraa/pqc-playbook?sort=semver&label=release&color=7c5cff"></a>
+  <a href="https://github.com/erikgraa/pqc-playbook/actions/workflows/weekly-update.yml"><img alt="Weekly update" src="https://github.com/erikgraa/pqc-playbook/actions/workflows/weekly-update.yml/badge.svg"></a>
+  <a href="https://github.com/erikgraa/pqc-playbook/actions/workflows/pages.yml"><img alt="Deploy" src="https://github.com/erikgraa/pqc-playbook/actions/workflows/pages.yml/badge.svg"></a>
+  <a href="https://github.com/erikgraa/pqc-playbook/pkgs/container/pqc-playbook"><img alt="Container" src="https://img.shields.io/badge/ghcr.io-pqc--playbook-00e0c6?logo=docker&logoColor=white"></a>
+  <a href="https://github.com/erikgraa/pqc-playbook/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/erikgraa/pqc-playbook?color=00e0c6"></a>
+</p>
+
 <p align="center"><img src="docs/hero-dark.webp" alt="PQC Playbook home: live post-quantum check and deadlines" width="100%"></p>
 
 ## What's inside
 
-- **This week**: a dated PQC news briefing with sources, refreshed by a weekly pipeline.
+- **This week**: a dated PQC news briefing with sources, refreshed by a weekly pipeline. Earlier weeks are one click away, and each week has its own link (e.g. `#news/2026-11-30`).
 - **Start here**: hybrid key exchange → inventory & agility → PQ signatures & PKI.
 - **Live check**: does *your* browser negotiate hybrid ML-KEM?
 - **Risk & deadlines**: Mosca calculator, timeline, and NIST / NSA / EU / UK / Chrome dates.
@@ -24,12 +32,19 @@ The whole site is one self-contained `index.html`. Open it from disk, or serve i
 python -m http.server            # http://localhost:8000
 
 # Container (non-root Caddy; does hybrid ML-KEM when it terminates TLS itself)
-docker run -d -p 8080:8080 ghcr.io/erikgraa/pqc-playbook:latest
+docker run -d -p 8080:8080 ghcr.io/erikgraa/pqc-playbook:stable
 docker run -d -p 80:80 -p 443:443 -e SITE_ADDRESS=pqc.example.com \
-  -v pqc-data:/data ghcr.io/erikgraa/pqc-playbook:latest     # automatic HTTPS
+  -v pqc-data:/data ghcr.io/erikgraa/pqc-playbook:stable     # automatic HTTPS
 ```
 
-Merging to `main` deploys to GitHub Pages (`pages.yml`) and publishes a multi-arch image to GHCR (`container.yml`).
+| Tag | What you get |
+|---|---|
+| `stable` | Latest full release |
+| `latest` | Newest release, including release candidates |
+| `0.7.0`, `0.7` | A pinned version |
+| `edge` | Every push to `main` (and a weekly rebuild for base-image fixes) |
+
+Merging to `main` deploys to GitHub Pages (`pages.yml`). The footer shows the version and a green **Up to date** pill while the weekly pipeline keeps succeeding.
 
 ## Weekly updates
 
@@ -51,8 +66,13 @@ Drafted edits must cite a URL fetched in that run. Text is stripped of markup an
 3. **DNS**: `CNAME pqc → erikgraa.github.io`.
 4. Optional: add an enrichment secret from the table above.
 
+## Releasing
+
+1. Bump `VERSION`, run `python scripts/release/stamp.py`, and move the `Unreleased` notes in [CHANGELOG.md](CHANGELOG.md) under the new version.
+2. Merge to `main`, then `git tag vX.Y.Z && git push --tags`. The container workflow publishes the image and a GitHub release with that changelog section as its notes.
+
 ## Editing content
 
-News, timeline and vendors live in one JSON block in `index.html` between `/*DATA-START*/` and `/*DATA-END*/`, as plain text only. Playbooks and the checklist are in the page script.
+News (current briefing plus `newsArchive`, the last 12 weeks; older weeks are saved to `briefings/`), timeline and vendors live in one JSON block in `index.html` between `/*DATA-START*/` and `/*DATA-END*/`, as plain text only. Playbooks and the checklist are in the page script.
 
 > Content is a snapshot. Verify vendor and product claims against the primary sources linked in the footer.
