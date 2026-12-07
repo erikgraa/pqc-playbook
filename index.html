@@ -1462,6 +1462,19 @@ sudo ssh-keygen -t ecdsa -b 384 -f /etc/ssh/ssh_host_ecdsa_p384_key -N ''
 ssh-keygen -t ecdsa -b 384
 # Keys made with the experimental 10.4/10.5 "@openssh.com" variant must be regenerated
 ssh -Q key | grep -i mldsa`)}
+<h3 class="sub">Why P‑384, not Ed25519 or P‑521?</h3>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>Ed25519</th><th>ECDSA P‑384</th><th>ECDSA P‑521</th></tr></thead>
+<tbody>
+<tr><td>Quantum‑safe?</td><td>No</td><td>No</td><td>No</td></tr>
+<tr><td>NSA CNSA suite</td><td>Not listed</td><td>Yes (the CNSA 1.0 curve)</td><td>Not listed</td></tr>
+<tr><td>OpenSSH's choice</td><td>Former default; still supported</td><td>New default key, ranked above Ed25519</td><td>Supported, never the default</td></tr>
+<tr><td>Paired with ML‑DSA in a hybrid</td><td>ML‑DSA‑44</td><td>ML‑DSA‑87</td><td>No</td></tr>
+<tr><td>Hardware tokens / HSMs</td><td>Newer tokens</td><td>Widely supported</td><td>Patchy</td></tr>
+<tr><td>Speed and size</td><td>Fastest, smallest</td><td>Slower, larger</td><td>Slowest, largest</td></tr>
+</tbody></table></div>
+<p>Every elliptic curve falls to a large quantum computer, so <b>a bigger curve buys no post‑quantum safety</b>: that comes from the ML‑DSA half of the hybrid. P‑384 wins on alignment, not raw strength. It's the curve the NSA approves, the one OpenSSH pairs with ML‑DSA‑87, and the one most tokens and HSMs support. P‑521 is slower and less widely supported, without a security gain that matters here.</p>
+${callout('<b>Check before you switch user keys:</b> some services still accept only RSA and Ed25519. For example, <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/create-key-pairs.html" target="_blank" rel="noopener">EC2 key pairs</a> don\'t take ECDSA. Keep an Ed25519 key for those until they catch up.')}
 <h3 class="sub">Coming next: ML‑DSA‑87 + P‑384</h3>
 <p><code>ssh-mldsa87-p384</code> pairs ML‑DSA‑87, the CNSA 2.0 parameter set, with ECDSA P‑384. It's in OpenSSH's development tree but not enabled by default, and it follows an IETF draft that may still change. Expect it to become the preferred key for high‑assurance and CNSA 2.0 environments. Hardware tokens that do P‑384 but not Ed25519 make it attractive too. Test it in a lab only until a release enables it.</p>${code('shell (development builds only)',`
 ssh -Q key | grep mldsa87                     # empty on 10.6 and earlier

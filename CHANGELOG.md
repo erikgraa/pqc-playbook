@@ -15,6 +15,7 @@ Weekly content updates (briefings, vendor and timeline edits) don't bump the ver
 
 ### Added
 
+- ❓ **Why P‑384, not Ed25519 or P‑521?** A comparison table in the SSH playbook, plus a warning that some services (e.g. EC2 key pairs) still accept only RSA and Ed25519.
 - 🧪 **Coming next: `ssh-mldsa87-p384`**, the ML‑DSA‑87 + P‑384 hybrid in OpenSSH's development tree (not enabled by default yet).
 - 📰 Briefing item and vendor note on the OpenSSH changes, sourced to the OpenSSH commits and the OpenBSD Journal.
 
