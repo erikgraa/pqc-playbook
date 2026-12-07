@@ -42,7 +42,7 @@ docker run -d -p 80:80 -p 443:443 -e SITE_ADDRESS=pqc.example.com \
 |---|---|
 | `stable` | Latest full release |
 | `latest` | Newest release, including release candidates |
-| `0.11.0` | A pinned release |
+| `0.11.1` | A pinned release |
 | `0.11` | Latest `0.11.x` release |
 | `edge` | Every push to `main` (and a weekly rebuild for base-image fixes) |
 
