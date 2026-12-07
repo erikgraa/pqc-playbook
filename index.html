@@ -790,7 +790,7 @@ nav.compact .theme-btn{margin-left:auto}
 </footer>
 <div class="toast" id="toast"></div>
 
-<script id="qready-status">window.SITE_VERSION=/*VER-START*/"0.8.0"/*VER-END*/;window.SITE_STATUS=/*STATUS-START*/{}/*STATUS-END*/;</script>
+<script id="qready-status">window.SITE_VERSION=/*VER-START*/"0.9.0"/*VER-END*/;window.SITE_STATUS=/*STATUS-START*/{}/*STATUS-END*/;</script>
 <script id="qready-data">
 /* Content data, edited by hand and by the weekly update pipeline (scripts/update).
    Keep valid JSON between the markers. Plain text only, no HTML. */
@@ -873,6 +873,31 @@ window.QREADY_DATA = /*DATA-START*/{
     ]
    },
    {
+    "date": "2026-12-03",
+    "title": "OpenSSH moves its default key from Ed25519 to ECDSA P‑384",
+    "tag": "act",
+    "tagLabel": "tooling",
+    "body": "In OpenSSH's development tree (after 10.6p2), ssh-keygen now creates ECDSA P‑384 keys by default instead of Ed25519. The signature order puts the ssh‑mldsa44‑ed25519 hybrid first, then P‑384. A second hybrid, ssh‑mldsa87‑p384 (ML‑DSA‑87, the CNSA 2.0 level), landed on 4–5 December but is not enabled by default yet. Ed25519 is not deprecated, and existing keys keep working.",
+    "sources": [
+     {
+      "label": "OpenSSH commit (P‑384)",
+      "url": "https://github.com/openssh/openssh-portable/commit/5b63da24d393ec5f08ec4371e09b692fc86587a8"
+     },
+     {
+      "label": "OpenSSH commit (signature order)",
+      "url": "https://marc.info/?l=openbsd-cvs&m=179629067868097&w=2"
+     },
+     {
+      "label": "OpenSSH commit (ML‑DSA‑87)",
+      "url": "https://github.com/openssh/openssh-portable/commit/fc6f265302adcbf88c5b4273e9cc9f4e5f81ab94"
+     },
+     {
+      "label": "OpenBSD Journal",
+      "url": "https://www.undeadly.org/cgi?action=article;sid=20261205121940"
+     }
+    ]
+   },
+   {
     "date": "2026-12-04",
     "title": "NIST \"remains confident\" in ML‑KEM / ML‑DSA",
     "tag": "info",
@@ -906,7 +931,7 @@ window.QREADY_DATA = /*DATA-START*/{
    },
    {
     "lead": "Treat 256‑bit ECC as the first thing to retire.",
-    "text": "Nobody has said which algorithms are affected. But Chrome singled out P‑256, and the NSA's inventory list names curves outside CNSA (P‑256, Ed25519). Some experts infer that X25519 and Ed25519 are weaker too. That is an inference, not a confirmed fact."
+    "text": "Nobody has said which algorithms are affected. But Chrome singled out P‑256, and the NSA's inventory list names curves outside CNSA (P‑256, Ed25519). Some experts infer that X25519 and Ed25519 are weaker too. That is an inference, not a confirmed fact. OpenSSH has already acted: its next release defaults to P‑384 rather than Ed25519."
    },
    {
     "lead": "Hybrid key exchange is still the right first move.",
@@ -1092,7 +1117,8 @@ window.QREADY_DATA = /*DATA-START*/{
     "sntrup761x25519 default since 9.0 (2022)",
     "mlkem768x25519‑sha256 default in 10.0",
     "10.1 warns when a non‑PQ kex is negotiated",
-    "10.6 (Oct 2026): hybrid ssh‑mldsa44‑ed25519 signatures enabled"
+    "10.6 (Oct 2026): hybrid ssh‑mldsa44‑ed25519 signatures enabled",
+    "Dev tree (Dec 2026): ssh‑keygen defaults to ECDSA P‑384 instead of Ed25519; ssh‑mldsa87‑p384 hybrid added, not yet on by default"
    ],
    "note": "OpenSSH went PQ by default before NIST finished its standards. It was the first mainstream tool to do so."
   },
@@ -1408,14 +1434,16 @@ $('#modeSeg').onclick=e=>{const b=e.target.closest('button');if(b)set(b.dataset.
 tabs('harden',$('#hTabs'),$('#hPanes'),[
 {n:'SSH',h:`${req('OpenSSH ≥ 9.9 (ML‑KEM)','≥ 9.0 (sntrup)','10.0+ default kex','10.6+ PQ signatures')}
 <p>OpenSSH already uses PQ key exchange by default. Hardening means <b>removing the classical‑only fallbacks</b> once all your clients support PQ, and, since 10.6, <b>moving host and user keys to hybrid ML‑DSA</b>.</p>
+<p><b>New in Dec 2026:</b> OpenSSH's development tree, after 10.6p2, <a href="https://github.com/openssh/openssh-portable/commit/5b63da24d393ec5f08ec4371e09b692fc86587a8" target="_blank" rel="noopener">makes ECDSA P‑384 the default key type instead of Ed25519</a>, and <a href="https://marc.info/?l=openbsd-cvs&m=179629067868097&w=2" target="_blank" rel="noopener">ranks P‑384 above Ed25519 in the signature order</a>, just behind the ML‑DSA hybrid. It also <a href="https://github.com/openssh/openssh-portable/commit/fc6f265302adcbf88c5b4273e9cc9f4e5f81ab94" target="_blank" rel="noopener">adds an ML‑DSA‑87 + P‑384 hybrid</a>, which is not enabled by default yet. Ed25519 is not deprecated, and existing keys keep working. The configs below already follow the new order. (<a href="https://www.undeadly.org/cgi?action=article;sid=20261205121940" target="_blank" rel="noopener">OpenBSD Journal summary</a> · <a href="https://www.openssh.org/pq.html" target="_blank" rel="noopener">OpenSSH on post‑quantum</a>)</p>
 <h3 class="sub">Configure</h3>${code2('/etc/ssh/sshd_config.d/10-pqc.conf',`
 # Hybrid PQ first; classical curve25519 kept as a fallback for legacy clients
 KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org
-# 10.6+: offer the hybrid PQ host key first, classical keys for older clients
+# 10.6+: hybrid PQ host key first, then ECDSA P-384 (OpenSSH's new classical
+# default, ahead of Ed25519), RSA last for very old clients
 HostKey /etc/ssh/ssh_host_mldsa44_ed25519_key
-HostKey /etc/ssh/ssh_host_ed25519_key
+HostKey /etc/ssh/ssh_host_ecdsa_p384_key
 HostKey /etc/ssh/ssh_host_rsa_key
-HostKeyAlgorithms ssh-mldsa44-ed25519,ssh-ed25519,rsa-sha2-512
+HostKeyAlgorithms ssh-mldsa44-ed25519,ecdsa-sha2-nistp384,rsa-sha2-512
 Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com
 MACs hmac-sha2-512-etm@openssh.com`,`
 # Hybrid PQ key exchange only: clients without ML-KEM/sntrup cannot connect
@@ -1431,8 +1459,33 @@ MACs hmac-sha2-512-etm@openssh.com`)}
 sudo ssh-keygen -t mldsa44-ed25519 -f /etc/ssh/ssh_host_mldsa44_ed25519_key -N ''
 # User key, then add the .pub to authorized_keys on your servers
 ssh-keygen -t mldsa44-ed25519
+# Classical fallback: ECDSA P-384 instead of Ed25519 (works with any OpenSSH 5.7+).
+# A new file name avoids replacing an existing P-256 key; clients with
+# UpdateHostKeys (default for most) learn the new host key automatically.
+sudo ssh-keygen -t ecdsa -b 384 -f /etc/ssh/ssh_host_ecdsa_p384_key -N ''
+ssh-keygen -t ecdsa -b 384
 # Keys made with the experimental 10.4/10.5 "@openssh.com" variant must be regenerated
 ssh -Q key | grep -i mldsa`)}
+<h3 class="sub">Why P‑384, not Ed25519 or P‑521?</h3>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>Ed25519</th><th>ECDSA P‑384</th><th>ECDSA P‑521</th></tr></thead>
+<tbody>
+<tr><td>Quantum‑safe?</td><td>No</td><td>No</td><td>No</td></tr>
+<tr><td>NSA CNSA suite</td><td>Not listed</td><td>Yes (the CNSA 1.0 curve)</td><td>Not listed</td></tr>
+<tr><td>OpenSSH's choice</td><td>Former default; still supported</td><td>New default key, ranked above Ed25519</td><td>Supported, never the default</td></tr>
+<tr><td>Paired with ML‑DSA in a hybrid</td><td>ML‑DSA‑44</td><td>ML‑DSA‑87</td><td>No</td></tr>
+<tr><td>Hardware tokens / HSMs</td><td>Newer tokens</td><td>Widely supported</td><td>Patchy</td></tr>
+<tr><td>Speed and size</td><td>Fastest, smallest</td><td>Slower, larger</td><td>Slowest, largest</td></tr>
+</tbody></table></div>
+<p>Every elliptic curve falls to a large quantum computer, so <b>a bigger curve buys no post‑quantum safety</b>: that comes from the ML‑DSA half of the hybrid. P‑384 wins on alignment, not raw strength. It's the curve the NSA approves, the one OpenSSH pairs with ML‑DSA‑87, and the one most tokens and HSMs support. P‑521 is slower and less widely supported, without a security gain that matters here.</p>
+${callout('<b>Check before you switch user keys:</b> some services still accept only RSA and Ed25519. For example, <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/create-key-pairs.html" target="_blank" rel="noopener">EC2 key pairs</a> don\'t take ECDSA. Keep an Ed25519 key for those until they catch up.')}
+<h3 class="sub">Coming next: ML‑DSA‑87 + P‑384</h3>
+<p><code>ssh-mldsa87-p384</code> pairs ML‑DSA‑87, the CNSA 2.0 parameter set, with ECDSA P‑384. It's in OpenSSH's development tree but not enabled by default, and it follows an IETF draft that may still change. Expect it to become the preferred key for high‑assurance and CNSA 2.0 environments. Hardware tokens that do P‑384 but not Ed25519 make it attractive too. Test it in a lab only until a release enables it.</p>${code('shell (development builds only)',`
+ssh -Q key | grep mldsa87                     # empty on 10.6 and earlier
+ssh-keygen -t mldsa87-p384                     # user key
+sudo ssh-keygen -t mldsa87-p384 -f /etc/ssh/ssh_host_mldsa87_p384_key -N ''
+# sshd_config, once both ends support it:
+#   HostKeyAlgorithms ssh-mldsa87-p384,ssh-mldsa44-ed25519,ecdsa-sha2-nistp384`)}
 ${code2('~/.ssh/config (client)',`
 Host *
     KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,curve25519-sha256`,`
@@ -1447,7 +1500,7 @@ ssh -v user@host exit 2>&1 | grep 'kex: algorithm'
 nmap -p22 --script ssh2-enum-algos host
 ssh-audit host       # https://github.com/jtesta/ssh-audit`)}
 ${expect('Expect: <code>kex: algorithm: mlkem768x25519-sha256</code>')}
-${callout('<b>Updated Dec 2026:</b> PQ key exchange protects against harvest‑now‑decrypt‑later. After this month\'s disclosures, authentication can no longer wait either. Ed25519 is on the NSA\'s list of algorithms to inventory, so plan to move host and user keys to <code>ssh-mldsa44-ed25519</code> as soon as both ends run OpenSSH 10.6+. Its hybrid design keeps Ed25519 security as a floor.')}
+${callout('<b>Updated Dec 2026:</b> PQ key exchange protects against harvest‑now‑decrypt‑later. After this month\'s disclosures, authentication can no longer wait either. Ed25519 is on the NSA\'s list of algorithms to inventory, and OpenSSH itself now ranks ECDSA P‑384 above it. Move host and user keys to <code>ssh-mldsa44-ed25519</code> as soon as both ends run OpenSSH 10.6+, use P‑384 rather than Ed25519 as the classical fallback, and watch for <code>ssh-mldsa87-p384</code>.')}
 <h3 class="sub">Automate with Ansible</h3>${code2('playbooks/pqc-ssh.yml',`
 - name: Post-quantum SSH key exchange
   hosts: linux
@@ -1754,6 +1807,7 @@ ${callout('<b>FIPS mode:</b> the FIPS policy reorders toward NIST‑curve hybrid
 <tr><td>Win32-OpenSSH 10.0.0.0p2 (GitHub / winget, preview)</td><td>10.0p2</td><td><code>mlkem768x25519-sha256</code>, <code>sntrup761x25519-sha512</code></td><td>No</td></tr>
 <tr><td>Win32-OpenSSH 10.4.0.0p1 (GitHub, preview)</td><td>10.4p1</td><td>Yes</td><td>Not announced. Upstream 10.4 only had an experimental variant whose keys 10.6 no longer accepts</td></tr>
 </tbody></table></div>
+<p><b>Host keys:</b> no Windows build has ML‑DSA yet, but every build, in‑box 9.5 included, supports ECDSA P‑384. Following OpenSSH's move away from Ed25519 (<a href="https://github.com/openssh/openssh-portable/commit/5b63da24d393ec5f08ec4371e09b692fc86587a8" target="_blank" rel="noopener">commit</a>), offer a P‑384 host key first today.</p>
 <h3 class="sub">1 · What am I running?</h3>${code('PowerShell (on the Windows host)',`
 (Get-Item "$env:WINDIR\\System32\\OpenSSH\\sshd.exe" -ErrorAction SilentlyContinue).VersionInfo.ProductVersion
 (Get-Item "$env:ProgramFiles\\OpenSSH\\sshd.exe" -ErrorAction SilentlyContinue).VersionInfo.ProductVersion
@@ -1763,6 +1817,16 @@ ssh -Q kex | Select-String 'mlkem|sntrup'                         # empty = this
 ssh -v admin@winhost exit 2>&1 | grep 'kex: algorithm'
 nmap -p22 --script ssh2-enum-algos winhost | grep -E 'mlkem|sntrup'`)}
 ${expect('After upgrading, expect: <code>kex: algorithm: mlkem768x25519-sha256</code>')}
+<h3 class="sub">2b · Prefer a P‑384 host key (any build)</h3>${code('PowerShell (elevated)',`
+$ssh = "$env:ProgramData\\ssh"
+ssh-keygen -t ecdsa -b 384 -f "$ssh\\ssh_host_ecdsa_p384_key" -N '""'
+# sshd_config: offer P-384 before Ed25519 (keep Ed25519 for clients that pinned it).
+# If HostKeyAlgorithms is already set, edit that line instead: the first value wins.
+Add-Content "$ssh\\sshd_config" @(
+  'HostKey __PROGRAMDATA__/ssh/ssh_host_ecdsa_p384_key',
+  'HostKey __PROGRAMDATA__/ssh/ssh_host_ed25519_key',
+  'HostKeyAlgorithms ecdsa-sha2-nistp384,ssh-ed25519,rsa-sha2-512')
+Restart-Service sshd`)}
 <h3 class="sub">3 · Upgrade sshd to Win32-OpenSSH 10.x</h3>${code('PowerShell (elevated)',`
 # Remove the in-box server so the two builds don't fight over the 'sshd' service name
 Stop-Service sshd -ErrorAction SilentlyContinue
@@ -1776,7 +1840,43 @@ Set-Service sshd -StartupType Automatic; Start-Service sshd
 # Config stays in %ProgramData%\\ssh\\sshd_config: add the same line as on Linux
 #   KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,curve25519-sha256
 Restart-Service sshd`)}
-${callout('<b>Trade-offs:</b> every Win32-OpenSSH release on GitHub is labelled <i>preview</i>, which mostly means "outside Microsoft\'s standard support". It is not serviced by Windows Update, so you own patching: pin the version, check the MSI hash, and track releases. If you can\'t install it, keep the in-box sshd off the internet and reach it through a bastion or VPN that does PQ key exchange. Avoid unofficial community forks that backport OpenSSH 10.6 (with ML-DSA) on production hosts. For host keys, stay on Ed25519 until an official Windows build ships <code>ssh-mldsa44-ed25519</code>.')}
+${callout('<b>Trade-offs:</b> every Win32-OpenSSH release on GitHub is labelled <i>preview</i>, which mostly means "outside Microsoft\'s standard support". It is not serviced by Windows Update, so you own patching: pin the version, check the MSI hash, and track releases. If you can\'t install it, keep the in-box sshd off the internet and reach it through a bastion or VPN that does PQ key exchange. Avoid unofficial community forks that backport OpenSSH 10.6 (with ML-DSA) on production hosts. For host keys, use ECDSA P‑384 (step 2b) rather than Ed25519 until an official Windows build ships <code>ssh-mldsa44-ed25519</code>.')}
+<h3 class="sub">When OpenSSH 10 ships in‑box</h3>
+<p>As of December 2026 the newest Windows build is the <a href="https://github.com/PowerShell/Win32-OpenSSH/releases" target="_blank" rel="noopener">10.4.0.0p1 preview</a>, and the in‑box capability is still 9.5. When Microsoft ships 10.x in‑box or through Windows Update: check the version with step 1, go back to the in‑box capability if you installed the preview, and keep the <code>KexAlgorithms</code> and P‑384 lines above. ML‑DSA host keys need a build based on upstream 10.6 or later. <code>ssh-mldsa87-p384</code> needs a later release still.</p>
+<h3 class="sub">Automate with PowerShell</h3><p>Runs from an admin workstation over PowerShell remoting (WinRM). Pin the release: copy the MSI URL and SHA256 from the GitHub release page.</p>${code('Deploy-PqSshd.ps1',`
+#Requires -RunAsAdministrator
+param(
+  [Parameter(Mandatory)][string[]]$ComputerName,
+  [Parameter(Mandatory)][string]$MsiUrl,      # .../releases/download/<tag>/OpenSSH-Win64-v<version>.msi
+  [Parameter(Mandatory)][string]$MsiSha256
+)
+Invoke-Command -ComputerName $ComputerName -ArgumentList $MsiUrl, $MsiSha256 -ScriptBlock {
+  param($MsiUrl, $MsiSha256)
+  $ErrorActionPreference = 'Stop'
+  # 1. Remove the in-box OpenSSH Server (9.5, no PQ) so it doesn't own the 'sshd' service
+  $cap = Get-WindowsCapability -Online -Name 'OpenSSH.Server*'
+  if ($cap.State -eq 'Installed') { Stop-Service sshd -EA SilentlyContinue; Remove-WindowsCapability -Online -Name $cap.Name | Out-Null }
+  # 2. Download the pinned MSI, check its hash, install
+  $msi = "$env:WINDIR\\Temp\\openssh.msi"
+  Invoke-WebRequest $MsiUrl -OutFile $msi -UseBasicParsing
+  if ((Get-FileHash $msi -Algorithm SHA256).Hash -ne $MsiSha256.ToUpper()) { throw 'MSI hash mismatch' }
+  Start-Process msiexec.exe -ArgumentList '/i', $msi, '/qn' -Wait
+  # 3. P-384 host key + hybrid PQ key exchange
+  $ssh = "$env:ProgramData\\ssh"; $cfg = "$ssh\\sshd_config"
+  if (-not (Test-Path "$ssh\\ssh_host_ecdsa_p384_key")) { & "$env:ProgramFiles\\OpenSSH\\ssh-keygen.exe" -t ecdsa -b 384 -f "$ssh\\ssh_host_ecdsa_p384_key" -N '""' -q }
+  $want = @(
+    'KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,curve25519-sha256',
+    'HostKey __PROGRAMDATA__/ssh/ssh_host_ecdsa_p384_key',
+    'HostKey __PROGRAMDATA__/ssh/ssh_host_ed25519_key',
+    'HostKey __PROGRAMDATA__/ssh/ssh_host_rsa_key',
+    'HostKeyAlgorithms ecdsa-sha2-nistp384,ssh-ed25519,rsa-sha2-512')
+  $lines = Get-Content $cfg | Where-Object { $_ -notmatch '^(KexAlgorithms|HostKeyAlgorithms|HostKey) ' }
+  Set-Content $cfg ($want + $lines) -Encoding ascii    # first match wins in sshd_config
+  & "$env:ProgramFiles\\OpenSSH\\sshd.exe" -t      # syntax check before restarting
+  Set-Service sshd -StartupType Automatic; Restart-Service sshd
+  [pscustomobject]@{ Host = $env:COMPUTERNAME; Version = (Get-Item "$env:ProgramFiles\\OpenSSH\\sshd.exe").VersionInfo.ProductVersion }
+}`)}
+${callout('Roll out to a pilot group first, and keep a console or RDP session open: a broken <code>sshd_config</code> locks out SSH but not WinRM. In <code>sshd_config</code> the first value wins, which is why the script puts its lines at the top.')}
 <h3 class="sub">Automate with Ansible</h3>${code('playbooks/pqc-windows-sshd.yml',`
 - name: Replace in-box sshd with Win32-OpenSSH 10.x (ML-KEM)
   hosts: windows
@@ -1804,11 +1904,26 @@ ${callout('<b>Trade-offs:</b> every Win32-OpenSSH release on GitHub is labelled 
         path: C:\\Windows\\Temp\\openssh.msi
         creates_path: C:\\Program Files\\OpenSSH\\sshd.exe
 
-    - name: Hybrid PQ key exchange in sshd_config
+    - name: ECDSA P-384 host key (preferred over Ed25519)
+      ansible.windows.win_command: >
+        "C:\\Program Files\\OpenSSH\\ssh-keygen.exe" -t ecdsa -b 384 -N "" -q
+        -f C:\\ProgramData\\ssh\\ssh_host_ecdsa_p384_key
+      args:
+        creates: C:\\ProgramData\\ssh\\ssh_host_ecdsa_p384_key
+      notify: Restart sshd
+
+    - name: Hybrid PQ key exchange and P-384 host key first (first value wins, so insert at the top)
       community.windows.win_lineinfile:
         path: C:\\ProgramData\\ssh\\sshd_config
-        regexp: '^KexAlgorithms'
-        line: KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,curve25519-sha256
+        regexp: "{{ item.re }}"
+        line: "{{ item.line }}"
+        insertbefore: BOF
+      loop:
+        - { re: '^KexAlgorithms ', line: 'KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,curve25519-sha256' }
+        - { re: '^HostKeyAlgorithms ', line: 'HostKeyAlgorithms ecdsa-sha2-nistp384,ssh-ed25519,rsa-sha2-512' }
+        - { re: '^HostKey __PROGRAMDATA__/ssh/ssh_host_rsa_key', line: 'HostKey __PROGRAMDATA__/ssh/ssh_host_rsa_key' }
+        - { re: '^HostKey __PROGRAMDATA__/ssh/ssh_host_ed25519_key', line: 'HostKey __PROGRAMDATA__/ssh/ssh_host_ed25519_key' }
+        - { re: '^HostKey __PROGRAMDATA__/ssh/ssh_host_ecdsa_p384_key', line: 'HostKey __PROGRAMDATA__/ssh/ssh_host_ecdsa_p384_key' }
       notify: Restart sshd
 
   handlers:
@@ -1886,7 +2001,7 @@ for h in $(cat hosts.txt); do
   openssl s_client -connect "$h:443" -groups X25519MLKEM768 </dev/null 2>&1 \\
     | grep -q 'X25519MLKEM768' && echo "PQ ✓" || echo "classical ✗"
 done`)}
-<h3 class="sub">Fleet audit with Ansible</h3>${code('playbooks/pqc-audit.yml',`
+<h3 class="sub">Fleet audit with Ansible (from a Linux controller)</h3>${code('playbooks/pqc-audit.yml',`
 - name: Audit hybrid PQ TLS across the fleet (runs from the controller)
   hosts: web
   gather_facts: false
@@ -1993,7 +2108,7 @@ const CL=[
  ['Plan PQ signatures','Code signing (LMS/ML‑DSA), firmware, documents, then TLS certs.'],
  ['Monitor & re‑verify','Continuous scanning so nothing regresses to classical‑only.'],
  ['Replace P‑256 CA chains','Chrome distrusts ECDSA P‑256 CA keys from 15 Mar 2027. <a href="#pki/chrome-p-256-check">Check script →</a>'],
- ['Move SSH keys to hybrid ML‑DSA','OpenSSH 10.6+: <code>ssh-mldsa44-ed25519</code> host and user keys. <a href="#harden/ssh">SSH playbook →</a>']
+ ['Move SSH keys to hybrid ML‑DSA','OpenSSH 10.6+: <code>ssh-mldsa44-ed25519</code> host and user keys, with ECDSA P‑384 rather than Ed25519 as the classical fallback. <a href="#harden/ssh">SSH playbook →</a>']
 ];
 const PH=[['Discover','Phase 1',[0,1,2]],['Protect','Phase 2',[3,4,11,5]],['Transition','Phase 3',[6,7,12,8,9,10]]];
 (()=>{let st;try{st=JSON.parse(store.get('qready','[]'))}catch(e){st=[]}
