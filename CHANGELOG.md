@@ -6,6 +6,12 @@ Weekly content updates (briefings, vendor and timeline edits) don't bump the ver
 
 ## [Unreleased]
 
+## [0.15.4] - 2026-12-08
+
+### Added
+
+- ♻️ **"This won't be the last migration"** note under the roadmap: post‑quantum algorithms can be broken too (RFC 9794), NIST is standardising HQC as a backup, and post‑post‑quantum will follow, so build for the next swap. Links to [State of post‑quantum cryptography in 2026](https://blog.graa.dev/PQC-2026).
+
 ## [0.15.3] - 2026-12-07
 
 ### Fixed
