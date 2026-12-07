@@ -45,7 +45,7 @@ docker run -d -p 80:80 -p 443:443 -e SITE_ADDRESS=pqc.example.com \
 | `0.8` | Latest `0.8.x` release |
 | `edge` | Every push to `main` (and a weekly rebuild for base-image fixes) |
 
-Merging to `main` deploys to GitHub Pages (`pages.yml`). The footer shows the version and a green **Up to date** pill while the weekly pipeline keeps succeeding.
+Merging to `main` deploys to GitHub Pages (`pages.yml`). The footer shows the version and a non-linking freshness badge with the last successful weekly check and, when available, the date the content last changed. After eight days without a successful check the badge shows **Not checked lately**; builds without a recorded check show their build date when available.
 
 ## Weekly updates
 
