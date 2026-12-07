@@ -884,6 +884,10 @@ window.QREADY_DATA = /*DATA-START*/{
       "url": "https://github.com/openssh/openssh-portable/commit/5b63da24d393ec5f08ec4371e09b692fc86587a8"
      },
      {
+      "label": "OpenSSH commit (signature order)",
+      "url": "https://marc.info/?l=openbsd-cvs&m=179629067868097&w=2"
+     },
+     {
       "label": "OpenSSH commit (ML‑DSA‑87)",
       "url": "https://github.com/openssh/openssh-portable/commit/fc6f265302adcbf88c5b4273e9cc9f4e5f81ab94"
      },
@@ -1430,7 +1434,7 @@ $('#modeSeg').onclick=e=>{const b=e.target.closest('button');if(b)set(b.dataset.
 tabs('harden',$('#hTabs'),$('#hPanes'),[
 {n:'SSH',h:`${req('OpenSSH ≥ 9.9 (ML‑KEM)','≥ 9.0 (sntrup)','10.0+ default kex','10.6+ PQ signatures')}
 <p>OpenSSH already uses PQ key exchange by default. Hardening means <b>removing the classical‑only fallbacks</b> once all your clients support PQ, and, since 10.6, <b>moving host and user keys to hybrid ML‑DSA</b>.</p>
-<p><b>New in Dec 2026:</b> OpenSSH's development tree, after 10.6p2, <a href="https://github.com/openssh/openssh-portable/commit/5b63da24d393ec5f08ec4371e09b692fc86587a8" target="_blank" rel="noopener">makes ECDSA P‑384 the default key type instead of Ed25519</a>, and ranks P‑384 above Ed25519 in the signature order, just behind the ML‑DSA hybrid. It also <a href="https://github.com/openssh/openssh-portable/commit/fc6f265302adcbf88c5b4273e9cc9f4e5f81ab94" target="_blank" rel="noopener">adds an ML‑DSA‑87 + P‑384 hybrid</a>, which is not enabled by default yet. Ed25519 is not deprecated, and existing keys keep working. The configs below already follow the new order. (<a href="https://www.undeadly.org/cgi?action=article;sid=20261205121940" target="_blank" rel="noopener">OpenBSD Journal summary</a> · <a href="https://www.openssh.org/pq.html" target="_blank" rel="noopener">OpenSSH on post‑quantum</a>)</p>
+<p><b>New in Dec 2026:</b> OpenSSH's development tree, after 10.6p2, <a href="https://github.com/openssh/openssh-portable/commit/5b63da24d393ec5f08ec4371e09b692fc86587a8" target="_blank" rel="noopener">makes ECDSA P‑384 the default key type instead of Ed25519</a>, and <a href="https://marc.info/?l=openbsd-cvs&m=179629067868097&w=2" target="_blank" rel="noopener">ranks P‑384 above Ed25519 in the signature order</a>, just behind the ML‑DSA hybrid. It also <a href="https://github.com/openssh/openssh-portable/commit/fc6f265302adcbf88c5b4273e9cc9f4e5f81ab94" target="_blank" rel="noopener">adds an ML‑DSA‑87 + P‑384 hybrid</a>, which is not enabled by default yet. Ed25519 is not deprecated, and existing keys keep working. The configs below already follow the new order. (<a href="https://www.undeadly.org/cgi?action=article;sid=20261205121940" target="_blank" rel="noopener">OpenBSD Journal summary</a> · <a href="https://www.openssh.org/pq.html" target="_blank" rel="noopener">OpenSSH on post‑quantum</a>)</p>
 <h3 class="sub">Configure</h3>${code2('/etc/ssh/sshd_config.d/10-pqc.conf',`
 # Hybrid PQ first; classical curve25519 kept as a fallback for legacy clients
 KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org
