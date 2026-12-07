@@ -6,6 +6,20 @@ Weekly content updates (briefings, vendor and timeline edits) don't bump the ver
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-07
+
+### Added
+
+- 🔐 **HashiCorp Vault playbook** (PKI tab):
+  - An ML‑DSA root, issuing CA and role, with CLI, HTTP API and Terraform versions (provider 5.13.0+, `key_type = "ml-dsa"` + `parameter_set`).
+  - Transit ML‑DSA and hybrid ML‑DSA + EC signing keys, signing and verifying, and rotating an existing key to ML‑DSA (Enterprise).
+  - Verify commands, and the limits to plan around: no OCSP or ACME for ML‑DSA CAs, and no ML‑KEM.
+- 🏢 HashiCorp in the vendor radar.
+
+### Fixed
+
+- ✏️ The Vault card under "Other CAs" said no hybrid modes had been announced; Transit has hybrid ML‑DSA + EC keys. It now points to the new tab.
+
 ## [0.12.0] - 2026-12-07
 
 ### Added
