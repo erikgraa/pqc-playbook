@@ -1,0 +1,7 @@
+{
+  "_comment": "Config drift check settings. upcoming: names the page shows before they ship (not reported missing; reported once they ship). acknowledged: new post-quantum names deliberately left off the page.",
+  "upcoming": {
+    "ssh-mldsa87-p384": "SSH › Coming next: ML-DSA-87 + P-384, in OpenSSH's development tree since Dec 2026"
+  },
+  "acknowledged": []
+}

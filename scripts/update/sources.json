@@ -1,5 +1,5 @@
 {
-  "_comment": "Feeds checked weekly. 'filter': true keeps only items matching the PQC keyword list. Broken feeds are reported in the PR, not fatal.",
+  "_comment": "Feeds checked weekly. 'filter': true keeps only items matching the PQC keyword list. Broken feeds are reported in the PR, not fatal. A source can set its own 'keywords' regex and 'max_items'. 'type': 'github_commits' reads a branch's commits through the GitHub API, so changes in development trees (new defaults, new algorithms) surface before a release.",
   "window_days": 8,
   "keywords": "post[- ]?quantum|quantum[- ](safe|resistant|computer|threat)|\\bPQC\\b|ML-?KEM|ML-?DSA|SLH-?DSA|FN-?DSA|Kyber|Dilithium|Falcon|SPHINCS|\\bHQC\\b|CNSA|X25519MLKEM|MLKEM|harvest[- ]now|Q-?day|P-256|secp256r1|Merkle Tree Cert|crypto[- ]?agility|lattice|IR 8547|FIPS 20[3-6]",
   "sources": [
@@ -12,6 +12,8 @@
     {"name": "UK NCSC", "url": "https://www.ncsc.gov.uk/api/1/services/v1/all-rss-feed.xml", "kind": "government", "filter": true},
     {"name": "OpenSSL releases", "url": "https://github.com/openssl/openssl/releases.atom", "kind": "software", "filter": false},
     {"name": "OpenSSH portable tags", "url": "https://github.com/openssh/openssh-portable/tags.atom", "kind": "software", "filter": false},
+    {"name": "OpenSSH development tree", "type": "github_commits", "repo": "openssh/openssh-portable", "branch": "master", "kind": "software", "filter": true, "max_items": 15, "keywords": "ml-?kem|ml-?dsa|mldsa|mlkem|sntrup|slh-?dsa|post-?quantum|\\bpq\\b|nistp384|p-?384|ed25519|\\bdefault\\b|deprecat|\\bremov|\\bdisabl|KexAlgorithms|HostKeyAlgorithms|PubkeyAccepted"},
+    {"name": "OpenSSL development tree", "type": "github_commits", "repo": "openssl/openssl", "branch": "master", "kind": "software", "filter": true, "max_items": 10, "keywords": "default (tls )?(groups?|keyshares?|sigalgs?|signature algorithms)|keyshare|X25519MLKEM|SecP\\d+r1MLKEM|X448MLKEM|curveSM2MLKEM|\\b(add|new|support)\\b.*\\b(ML-?KEM|ML-?DSA|SLH-?DSA|LMS|XMSS)\\b|deprecat.*\\b(RSA|ECDSA|ECDH|X25519)\\b"},
     {"name": "liboqs releases", "url": "https://github.com/open-quantum-safe/liboqs/releases.atom", "kind": "software", "filter": false},
     {"name": "Filippo Valsorda", "url": "https://words.filippo.io/rss/", "kind": "expert", "filter": true},
     {"name": "The Hacker News", "url": "https://feeds.feedburner.com/TheHackersNews", "kind": "press", "filter": true},
