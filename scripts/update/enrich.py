@@ -61,7 +61,12 @@ TOOL = {
                                 "sources": {"type": "array", "items": {"type": "object", "required": ["label", "url"], "properties": {"label": {"type": "string"}, "url": {"type": "string"}}}}}}},
                         "take": {"type": "array", "description": "3-6 points of interpretation: what readers should change in their plan.", "items": {
                             "type": "object", "required": ["lead", "text"], "properties": {"lead": {"type": "string"}, "text": {"type": "string"}}}},
-                        "takeNote": {"type": "string", "description": "One sentence saying which points are interpretation rather than official guidance."}}}]},
+                        "takeNote": {"type": "string", "description": "One sentence saying which points are interpretation rather than official guidance."},
+                        "brief": {"type": "object", "description": "Three plain sentences for executives (the page's Brief view). No jargon or unexplained acronyms, and no vendor or product names unless a deadline depends on one.",
+                                  "required": ["situation", "why", "action"],
+                                  "properties": {"situation": {"type": "string", "description": "What happened this week, in one sentence."},
+                                                 "why": {"type": "string", "description": "Why it matters to an organisation, in one sentence."},
+                                                 "action": {"type": "string", "description": "What leadership should ask for or decide, in one sentence."}}}}}]},
             "vendor_updates": {"type": "array", "items": {
                 "type": "object", "required": ["vendor", "action", "value", "source_url"],
                 "properties": {
@@ -299,6 +304,11 @@ def apply(prop, cand, data, today):
                             "headline": plain(b["headline"], 70), "ribbon": plain(b["ribbon"], 90),
                             "lede": plain(b["lede"], 400), "items": items, "take": take,
                             "takeNote": plain(b["takeNote"], 250)}
+            br = b.get("brief")
+            if isinstance(br, dict) and all(isinstance(br.get(k), str) and br[k].strip() for k in ("situation", "why", "action")):
+                data["news"]["brief"] = {k: plain(br[k], 300) for k in ("situation", "why", "action")}
+            elif br is not None:
+                rejected.append("Brief summary dropped: needs situation, why and action")
             applied.append(f"New briefing **{data['news']['headline']}** with {len(items)} items (previous week archived)")
         except (KeyError, TypeError, ValueError) as e:
             rejected.append(f"Briefing rejected: {e}")

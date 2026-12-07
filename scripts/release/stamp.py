@@ -44,6 +44,8 @@ def main():
             sys.exit(f"index.html says {current}, VERSION says {version}: run scripts/release/stamp.py")
         print(f"version {version} OK"); return
     html = VER.sub(lambda mm: f'{mm.group(1)}"{version}"{mm.group(2)}', html, count=1)
+    # the footer's no-JS fallback text
+    html = re.sub(r'(id="verBox"[^>]*>)v[^<]*(</a>)', lambda mm: f"{mm.group(1)}v{version}{mm.group(2)}", html, count=1)
     status = {k: iso(v) for k, v in (("checked", a.checked), ("dataUpdated", a.updated), ("built", a.built)) if iso(v)}
     if status:
         html = STA.sub(lambda mm: mm.group(1) + json.dumps(status) + mm.group(2), html, count=1)

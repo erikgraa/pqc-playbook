@@ -76,3 +76,36 @@ class CopilotTests(unittest.TestCase):
                 self.assertNotIn("No enrichment provider configured", report_text)
                 self.assertEqual(outputs.read_text(), "items=1\nchanged=false\n")
                 save.assert_not_called()
+
+
+class BriefTests(unittest.TestCase):
+    def _run(self, brief):
+        cand = {"window": ["2026-12-01", "2026-12-06"], "generated": "2026-12-06",
+                "items": [{"title": t, "url": f"https://example.org/{t}", "date": "2026-12-05",
+                           "source": "Example", "summary": t} for t in ("a", "b")]}
+        item = lambda t: {"date": "2026-12-05", "title": t, "tag": "info", "tagLabel": "news",
+                          "body": "Body.", "sources": [{"label": "Ex", "url": f"https://example.org/{t}"}]}
+        briefing = {"headline": "H", "ribbon": "R", "lede": "L", "items": [item("a"), item("b")],
+                    "take": [{"lead": "T", "text": "X"}], "takeNote": "N"}
+        if brief is not None:
+            briefing["brief"] = brief
+        data = {"news": {"from": "2026-11-23"}, "vendors": [], "timeline": []}
+        with tempfile.TemporaryDirectory() as d, patch.object(enrich, "ROOT", pathlib.Path(d)):
+            _, rejected = enrich.apply({"briefing": briefing}, cand, data, "2026-12-06")
+        return data["news"], rejected
+
+    def test_brief_kept_as_plain_text(self):
+        news, rejected = self._run({"situation": "<b>S</b>", "why": "W", "action": "A"})
+        self.assertEqual(news["brief"], {"situation": "S", "why": "W", "action": "A"})
+        self.assertEqual(rejected, [])
+
+    def test_incomplete_brief_dropped_but_briefing_kept(self):
+        news, rejected = self._run({"situation": "S", "why": ""})
+        self.assertNotIn("brief", news)
+        self.assertEqual(news["headline"], "H")
+        self.assertTrue(any("Brief summary dropped" in r for r in rejected))
+
+    def test_brief_is_optional(self):
+        news, rejected = self._run(None)
+        self.assertNotIn("brief", news)
+        self.assertEqual(rejected, [])

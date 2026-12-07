@@ -25,7 +25,7 @@
 <script>
 (()=>{let t;try{t=localStorage.getItem('qready-theme')}catch(e){}
 document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
-let m;try{m=localStorage.getItem('qready-mode')}catch(e){}document.documentElement.dataset.mode=m||'transition'})();
+let m;try{m=localStorage.getItem('qready-mode')}catch(e){}document.documentElement.dataset.mode=m||'transition';let v=new URLSearchParams(location.search).get('view');if(!v){try{v=localStorage.getItem('qready-view')}catch(e){}}document.documentElement.dataset.view=v==='brief'?'brief':'full'})();
 </script>
 <style>
 :root{
@@ -419,8 +419,8 @@ nav.compact .links{display:none;position:absolute;top:100%;left:0;right:0;flex-d
 nav.compact .links.open{display:flex}
 nav.compact .links .grp{display:block;margin:.7rem 0 .2rem .5rem}
 nav.compact .links a{padding:.55rem .6rem;font-size:.95rem}
-nav.compact .theme-btn{margin-left:auto}
-@media (max-width:420px){.brand small{display:none}}
+nav.compact .view-btn{margin-left:auto}
+@media (max-width:420px){.brand small{display:none}.view-btn{padding:.38rem .5rem}}
 @media (max-width:1080px){
   .links .grp{display:none}
   .links a{padding:.35rem .4rem;font-size:.82rem}
@@ -465,6 +465,41 @@ nav.compact .theme-btn{margin-left:auto}
   .card{box-shadow:none;break-inside:avoid}
   section{padding-top:2rem}
 }
+
+/* ---------- Brief view ---------- */
+:root:not([data-view=brief]) .brief-only{display:none!important}
+[data-view=brief] .full-only{display:none!important}
+.view-btn{display:inline-flex;align-items:center;gap:.45rem;margin-left:auto;padding:.38rem .7rem .38rem .45rem;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--mute);font:600 .8rem/1 var(--sans);cursor:pointer;white-space:nowrap}
+.view-btn:hover{color:var(--text)}
+.view-btn .sw{width:26px;height:15px;border-radius:99px;background:var(--line);position:relative;transition:background .2s}
+.view-btn .sw::after{content:"";position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:#fff;transition:transform .2s}
+.view-btn[aria-pressed=true]{color:var(--text);border-color:color-mix(in srgb,var(--a) 50%,var(--line))}
+.view-btn[aria-pressed=true] .sw{background:var(--a)}
+.view-btn[aria-pressed=true] .sw::after{transform:translateX(11px)}
+.links+.view-btn{margin-left:.6rem}
+[data-view=brief]:not(.no-inshort) #newsLede,[data-view=brief] #news .brief,[data-view=brief] .tl{display:none}
+.inshort-more{margin:-.3rem 0 0;font-size:.9rem}
+.inshort{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1.2rem 0}
+.inshort .card{padding:1.1rem 1.2rem}
+.inshort b{display:block;font:600 .72rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--b);margin-bottom:.5rem}
+.inshort p{margin:0;font-size:1rem;line-height:1.5}
+.moves{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.moves .card{padding:1.3rem}
+.moves h3{margin:.5rem 0 .4rem}
+.moves p{margin:0 0 .9rem;color:var(--mute)}
+.moves dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem .8rem;margin:0;font-size:.88rem}
+.moves dt{color:var(--faint);font-family:var(--mono);font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;padding-top:.15rem}
+.moves dd{margin:0}
+.ask{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.ask .card{padding:1.3rem 1.4rem}
+.ask ol{margin:.6rem 0 0;padding-left:1.2rem}
+.ask li{margin:.5rem 0;line-height:1.5}
+.ask li small{display:block;color:var(--mute)}
+.market{padding:1rem 1.3rem;margin:0 0 1rem;display:flex;gap:1.4rem;flex-wrap:wrap;align-items:baseline}
+.market b.grad{font-size:1.6rem}
+.brief-end{text-align:center;padding:1.6rem}
+.brief-end p{margin:0 0 1rem;color:var(--mute)}
+@media (max-width:900px){.inshort,.moves,.ask{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -500,12 +535,13 @@ nav.compact .theme-btn{margin-left:auto}
   <div class="nav-in">
     <a class="brand" href="#top" aria-label="PQC Playbook, home"><span class="wm"><svg class="kb" aria-hidden="true"><use href="#ket-bar"/></svg>PQC<svg class="ka" aria-hidden="true"><use href="#ket-ang"/></svg>Playbook</span><small>field guide</small></a>
     <div class="links" id="links">
-      <a href="#news">This week</a><a href="#start">Start here</a>
-      <span class="grp">Why</span><a href="#risk">Risk</a><a href="#timeline">Deadlines</a>
-      <span class="grp">What</span><a href="#algos">Algorithms</a><a href="#sizes">Cost</a>
-      <span class="grp">Who</span><a href="#vendors">Vendors</a>
-      <span class="grp">How</span><a href="#harden">Harden</a><a href="#pki">PKI</a><a href="#plan">Checklist</a>
+      <a href="#news">This week</a><a href="#start" class="full-only">Start here</a><a href="#moves" class="brief-only">Three moves</a>
+      <span class="grp full-only">Why</span><a href="#risk">Risk</a><a href="#timeline">Deadlines</a>
+      <span class="grp full-only">What</span><a href="#algos" class="full-only">Algorithms</a><a href="#sizes" class="full-only">Cost</a>
+      <span class="grp full-only">Who</span><a href="#vendors" class="full-only">Vendors</a>
+      <span class="grp full-only">How</span><a href="#harden" class="full-only">Harden</a><a href="#pki" class="full-only">PKI</a><a href="#plan" class="full-only">Checklist</a><a href="#ask" class="brief-only">Questions to ask</a>
     </div>
+    <button class="view-btn" id="viewBtn" type="button" aria-pressed="false" title="Brief: a short, non-technical summary"><span class="sw" aria-hidden="true"></span>Brief</button>
     <button class="icon-btn theme-btn" id="themeBtn" aria-label="Toggle light/dark mode" title="Toggle light/dark"><svg class="ic sun"><use href="#i-sun"/></svg><svg class="ic moon"><use href="#i-moon"/></svg></button>
     <button class="icon-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="links"><svg class="ic"><use href="#i-menu"/></svg></button>
   </div>
@@ -517,10 +553,13 @@ nav.compact .theme-btn{margin-left:auto}
     <a class="ribbon" href="#news"><b>NEW</b><span id="ribbonText"></span> <svg class="ic"><use href="#i-arrow"/></svg></a><br>
     <span class="eyebrow">Post‑quantum cryptography · field guide</span>
     <h1>Encrypt today<br>for the <span class="grad">quantum tomorrow.</span></h1>
-    <p class="sub">Traffic recorded today can be decrypted once a large quantum computer exists. <b>Fix key exchange now, inventory your crypto this year, and plan certificates for later.</b> This guide gives you the deadlines, who ships what, and copy‑paste configs with commands to verify them.</p>
+    <p class="sub brief-only">Encrypted data can be recorded today and read once a large quantum computer exists, and governments and industry have just brought their deadlines forward. <b>This brief covers what changed, what it means for your organisation, and the questions to ask.</b></p>
+    <p class="sub full-only">Traffic recorded today can be decrypted once a large quantum computer exists. <b>Fix key exchange now, inventory your crypto this year, and plan certificates for later.</b> This guide gives you the deadlines, who ships what, and copy‑paste configs with commands to verify them.</p>
     <div class="cta">
-      <a class="btn primary" href="#start">Where do I start? <svg class="ic"><use href="#i-arrow"/></svg></a>
-      <a class="btn" href="#harden">Hardening playbooks</a>
+      <a class="btn primary full-only" href="#start">Where do I start? <svg class="ic"><use href="#i-arrow"/></svg></a>
+      <a class="btn full-only" href="#harden">Hardening playbooks</a>
+      <a class="btn primary brief-only" href="#news">This week in short <svg class="ic"><use href="#i-arrow"/></svg></a>
+      <a class="btn brief-only" href="#ask">Questions to ask</a>
     </div>
   </div>
 
@@ -556,6 +595,8 @@ nav.compact .theme-btn{margin-left:auto}
   <div class="archived" id="archNote" hidden><span>You're reading an earlier briefing. Some details may have changed since.</span><button class="btn sm" id="briefLatest" type="button">Back to latest</button></div>
   <h2 id="newsHead"></h2>
   <p class="lede" id="newsLede"></p>
+  <div class="inshort brief-only" id="inShort"></div>
+  <p class="inshort-more brief-only"><a href="#news" data-view-set="full">Full briefing with sources →</a></p>
   <div class="brief">
     <div class="card feed">
       <div class="feed-h"><span>What happened</span><span>newest last</span></div>
@@ -573,7 +614,7 @@ nav.compact .theme-btn{margin-left:auto}
 </section>
 
 <!-- START HERE -->
-<section id="start" class="reveal">
+<section id="start" class="reveal full-only">
   <span class="eyebrow">00 <span class="part">·</span> Start here</span>
   <h2>Three moves, in <span class="grad">this order</span></h2>
   <p class="lede">Post‑quantum migration has three parts, and the order matters: start with the cheapest change that closes the most urgent risk.</p>
@@ -616,7 +657,25 @@ nav.compact .theme-btn{margin-left:auto}
   <div class="hndl"><svg class="ic"><use href="#i-eye"/></svg><div><b>Why key exchange first?</b> An attacker can record your encrypted traffic today and decrypt it years from now. Forged signatures only work against live connections, so authentication used to be able to wait. <b>Since December 2026 it can't wait much longer</b>, because weaknesses in classical crypto may arrive before quantum computers do. Run steps 2 and 3 in parallel, not years apart.</div></div>
 </section>
 
-<div class="part-head"><b>I</b> Why · the risk and the clock</div>
+<!-- BRIEF: THREE MOVES -->
+<section id="moves" class="reveal brief-only">
+  <span class="eyebrow">What to do</span>
+  <h2>Three moves, in <span class="grad">this order</span></h2>
+  <p class="lede">Start with the cheapest change that closes the most urgent risk, then work towards the long tail.</p>
+  <div class="moves">
+    <div class="card"><span class="pill now">now · weeks</span><h3>Close the "record now, read later" gap</h3>
+      <p>Turn on post‑quantum key exchange for websites, VPN and remote access. Most current software supports it already.</p>
+      <dl><dt>Owner</dt><dd>Platform and network teams</dd><dt>Effort</dt><dd>Weeks, mostly configuration and updates</dd><dt>Cost</dt><dd>Low</dd></dl></div>
+    <div class="card"><span class="pill soon">this year · months</span><h3>Know what you have</h3>
+      <p>Build an inventory of where encryption is used, and rank systems by how long their data must stay secret.</p>
+      <dl><dt>Owner</dt><dd>Security architecture, sponsored by the CISO</dd><dt>Effort</dt><dd>Months</dd><dt>Cost</dt><dd>Medium: tooling and people time</dd></dl></div>
+    <div class="card"><span class="pill later">started · through 2027+</span><h3>Plan the long tail</h3>
+      <p>Certificates, digital signatures, hardware and supplier products take longest. Tie the work to refresh cycles and contract renewals.</p>
+      <dl><dt>Owner</dt><dd>Identity / PKI teams and procurement</dd><dt>Effort</dt><dd>Multi‑year programme</dd><dt>Cost</dt><dd>Highest; plan it into budgets</dd></dl></div>
+  </div>
+</section>
+
+<div class="part-head full-only"><b>I</b> Why · the risk and the clock</div>
 
 <!-- RISK -->
 <section id="risk" class="reveal">
@@ -667,10 +726,10 @@ nav.compact .theme-btn{margin-left:auto}
   </div>
 </section>
 
-<div class="part-head"><b>II</b> What · the new primitives and their cost</div>
+<div class="part-head full-only"><b>II</b> What · the new primitives and their cost</div>
 
 <!-- ALGOS -->
-<section id="algos" class="reveal">
+<section id="algos" class="reveal full-only">
   <span class="eyebrow">03 <span class="part">· What ·</span> Algorithms</span>
   <h2>Algorithm <span class="grad">cheat sheet</span></h2>
   <p class="lede">These NIST algorithms replace RSA, ECDH, and ECDSA. Each card shows what it replaces.</p>
@@ -689,7 +748,7 @@ nav.compact .theme-btn{margin-left:auto}
 </section>
 
 <!-- SIZES -->
-<section id="sizes" class="reveal">
+<section id="sizes" class="reveal full-only">
   <span class="eyebrow">04 <span class="part">· What ·</span> The cost</span>
   <h2>Bytes on the <span class="grad">wire</span></h2>
   <p class="lede">PQ security costs bandwidth. Bigger keys and signatures affect TLS handshakes, certificate chains, and constrained devices. The multiplier compares each size with the smallest classical option.</p>
@@ -703,10 +762,10 @@ nav.compact .theme-btn{margin-left:auto}
   </div>
 </section>
 
-<div class="part-head"><b>III</b> Who · the industry</div>
+<div class="part-head full-only"><b>III</b> Who · the industry</div>
 
 <!-- VENDORS -->
-<section id="vendors" class="reveal">
+<section id="vendors" class="reveal full-only">
   <span class="eyebrow">05 <span class="part">· Who ·</span> Industry</span>
   <h2>Vendor <span class="grad">radar</span></h2>
   <p class="lede">Who has shipped what. This changes quickly, so treat it as a snapshot and check with the vendor before relying on it.</p>
@@ -718,10 +777,10 @@ nav.compact .theme-btn{margin-left:auto}
   <div class="grid g3" id="vgrid"></div>
 </section>
 
-<div class="part-head"><b>IV</b> How · harden, certify, track</div>
+<div class="part-head full-only"><b>IV</b> How · harden, certify, track</div>
 
 <!-- HARDEN -->
-<section id="harden" class="reveal">
+<section id="harden" class="reveal full-only">
   <span class="eyebrow">06 <span class="part">· How ·</span> Playbooks</span>
   <h2>Harden &amp; <span class="grad">verify</span></h2>
   <p class="lede">Each playbook gives you the config and a command that proves it worked. Upgrade the crypto library first.</p>
@@ -735,7 +794,7 @@ nav.compact .theme-btn{margin-left:auto}
 </section>
 
 <!-- PKI -->
-<section id="pki" class="reveal">
+<section id="pki" class="reveal full-only">
   <span class="eyebrow">07 <span class="part">· How ·</span> Certificates</span>
   <h2>Post‑quantum <span class="grad">PKI</span></h2>
   <p class="lede">Key exchange takes two config lines to fix. Certificates take far longer, because every relying party must understand the new signature algorithms. Build a PQ lab CA now and inventory the CA you already run.</p>
@@ -743,8 +802,34 @@ nav.compact .theme-btn{margin-left:auto}
   <div id="pPanes"></div>
 </section>
 
+<!-- BRIEF: QUESTIONS -->
+<section id="ask" class="reveal brief-only">
+  <span class="eyebrow">What to ask</span>
+  <h2>Questions for your <span class="grad">team and suppliers</span></h2>
+  <div class="card market" id="market"></div>
+  <div class="ask">
+    <div class="card"><h3>Ask your team</h3><ol>
+      <li>Do we have an up‑to‑date inventory of where we use encryption, and who owns each part?</li>
+      <li>Which of our data must stay confidential beyond 2035?<small>Try the <a href="#risk">risk calculator</a> with a few data types.</small></li>
+      <li>Is post‑quantum key exchange already on for our websites, VPN and remote access? If not, what's blocking it?</li>
+      <li>Are any of our public website certificates affected by Chrome's March 2027 cutoff?</li>
+      <li>Could we swap an algorithm without rebuilding systems, and how long would replacing every certificate take?</li>
+      <li>Who owns the migration plan, and is it in next year's budget?</li>
+    </ol></div>
+    <div class="card"><h3>Ask your suppliers</h3><ol>
+      <li>What is your post‑quantum roadmap, with dates, for the products we use?</li>
+      <li>Which NIST post‑quantum standards do you support today, and can they run alongside today's algorithms (hybrid)?</li>
+      <li>Is it a configuration change, or does it need new hardware, a new licence or a migration?</li>
+      <li>Will the implementation be independently validated, and when?</li>
+      <li>Will you commit to the roadmap in our contract or at renewal?</li>
+    </ol>
+    <p class="small muted" style="margin:.8rem 0 0">Treat "quantum‑safe" labels with care. Prefer features built on the published standards, and move step by step rather than through rushed purchases, as <a href="https://nsm.no/fagomrader/digital-sikkerhet/kryptosikkerhet/kvantemigrasjon/" target="_blank" rel="noopener">Norway's NSM advises</a>.</p></div>
+  </div>
+  <div class="card brief-end" style="margin-top:1rem"><p>Need the technical detail: configs, verification commands and supplier‑by‑supplier status?</p><button class="btn primary" type="button" data-view-set="full">Show the full guide <svg class="ic"><use href="#i-arrow"/></svg></button></div>
+</section>
+
 <!-- PLAN -->
-<section id="plan" class="reveal">
+<section id="plan" class="reveal full-only">
   <span class="eyebrow">08 <span class="part">· How ·</span> Readiness</span>
   <h2>Your migration <span class="grad">checklist</span></h2>
   <p class="lede">Progress is saved in this browser. Copy it as Markdown to paste into a ticket, wiki, or status report.</p>
@@ -765,7 +850,7 @@ nav.compact .theme-btn{margin-left:auto}
 <footer>
   <div>
     <a class="brand" href="#top" aria-label="PQC Playbook, home"><span class="wm"><svg class="kb" aria-hidden="true"><use href="#ket-bar"/></svg>PQC<svg class="ka" aria-hidden="true"><use href="#ket-ang"/></svg>Playbook</span></a>
-    <p class="footer-meta"><a class="ver-box" id="verBox" href="https://github.com/erikgraa/pqc-playbook/blob/main/CHANGELOG.md" title="Changelog">v0.7.0</a> · <a class="gh" href="https://github.com/erikgraa/pqc-playbook" rel="noopener"><svg class="ic" aria-hidden="true" viewBox="0 0 16 16" style="fill:currentColor;stroke:none"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub</a> · <a href="https://github.com/erikgraa/pqc-playbook/issues/new" rel="noopener">Report an issue</a></p>
+    <p class="footer-meta"><a class="ver-box" id="verBox" href="https://github.com/erikgraa/pqc-playbook/blob/main/CHANGELOG.md" title="Changelog">v0.10.0</a> · <a class="gh" href="https://github.com/erikgraa/pqc-playbook" rel="noopener"><svg class="ic" aria-hidden="true" viewBox="0 0 16 16" style="fill:currentColor;stroke:none"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub</a> · <a href="https://github.com/erikgraa/pqc-playbook/issues/new" rel="noopener">Report an issue</a></p>
     <p class="site-freshness" id="siteFreshness" hidden><span class="site-status" id="siteStatus"></span></p>
     <p style="margin:.3rem 0">A post‑quantum cryptography field guide. Data snapshot: <b id="snapDate">December 2026</b>. Check vendor and product claims against current documentation before relying on them.</p>
     <p style="margin:.6rem 0 0;font-size:.78rem;color:var(--faint)"><b style="color:var(--mute)">Do your own due diligence.</b> This guide is informational only. It is not legal, compliance or security advice, and it is not endorsed by any vendor or agency. Test every config in a lab before production, and confirm deadlines and product support against primary sources. Weekly briefings may be drafted with AI assistance and are reviewed by a human before publishing.</p>
@@ -790,7 +875,7 @@ nav.compact .theme-btn{margin-left:auto}
 </footer>
 <div class="toast" id="toast"></div>
 
-<script id="qready-status">window.SITE_VERSION=/*VER-START*/"0.9.0"/*VER-END*/;window.SITE_STATUS=/*STATUS-START*/{}/*STATUS-END*/;</script>
+<script id="qready-status">window.SITE_VERSION=/*VER-START*/"0.10.0"/*VER-END*/;window.SITE_STATUS=/*STATUS-START*/{}/*STATUS-END*/;</script>
 <script id="qready-data">
 /* Content data, edited by hand and by the weekly update pipeline (scripts/update).
    Keep valid JSON between the markers. Plain text only, no HTML. */
@@ -950,7 +1035,12 @@ window.QREADY_DATA = /*DATA-START*/{
     "text": "No one has published a break of RSA‑2048 or ECC. Officials say the threat is not immediate or widespread, and the NCSC still advises a measured approach for most systems."
    }
   ],
-  "takeNote": "Points 2–5 are this guide's interpretation of public statements. They are not official guidance. The details of the classical‑crypto findings have not been published."
+  "takeNote": "Points 2–5 are this guide's interpretation of public statements. They are not official guidance. The details of the classical‑crypto findings have not been published.",
+  "brief": {
+   "situation": "US security agencies, major browsers and large tech companies brought their post‑quantum plans forward this week, after reports that AI‑assisted research found weaknesses in some of the maths behind today's encryption.",
+   "why": "Encrypted data can be recorded now and read later. Several large tech companies now aim to finish their own migrations in 2027, well ahead of the official 2030–2035 deadlines.",
+   "action": "Ask for an encryption inventory and a migration plan this quarter, switch on post‑quantum key exchange where it's already available, and check public website certificates before Chrome's March 2027 cutoff."
+  }
  },
  "timeline": [
   {
@@ -2125,6 +2215,26 @@ $('#exportMd').onclick=async()=>{const strip=s=>s.replace(/<[^>]+>/g,'').replace
  const md=`# PQC migration checklist (${$('#pct').textContent})\n_Exported ${new Date().toISOString().slice(0,10)} from PQC Playbook (pqc.graa.dev)_\n\n`+PH.map(([n,p,ix])=>`## ${p}: ${n}\n`+ix.map(i=>`- [${box.querySelector(`[data-i="${i}"]`).checked?'x':' '}] **${CL[i][0]}**: ${strip(CL[i][1])}`).join('\n')).join('\n\n');
  toast(await copyText(md)?'Copied as Markdown':'Copy failed')};
 upd(false)})();
+</script>
+<script>
+/* ---------- Brief view: a short, non-technical summary of the page ---------- */
+(()=>{const R=document.documentElement,btn=$('#viewBtn'),D=window.QREADY_DATA||{},N=D.news||{};
+ const sync=()=>{const b=R.dataset.view==='brief';btn.setAttribute('aria-pressed',b);window.fitNav&&fitNav()};
+ const set=(v,keepHash)=>{R.dataset.view=v;store.set('qready-view',v);const u=new URL(location);u.searchParams.delete('view');if(v==='brief')u.searchParams.set('view','brief');if(!keepHash)u.hash='';history.replaceState(null,'',u);sync()};
+ btn.onclick=()=>{set(R.dataset.view==='brief'?'full':'brief');scrollTo({top:0})};
+ document.addEventListener('click',e=>{const s=e.target.closest('[data-view-set]');if(s){const a=s.matches('a[href^="#"]');set(s.dataset.viewSet,a);if(!a)scrollTo({top:0});return}
+  // a link into a section that only exists in the full guide switches to it
+  const a=e.target.closest('a[href^="#"]');if(!a||R.dataset.view!=='brief')return;const id=a.getAttribute('href').slice(1).split('/')[0],t=id&&document.getElementById(id);
+  if(t&&t.closest('.full-only')){set('full',true)}});
+ // deep links (e.g. #harden/ssh) always need the full guide
+ const fixHash=()=>{const id=location.hash.slice(1).split('/')[0],t=id&&document.getElementById(id);if(R.dataset.view==='brief'&&t&&t.closest('.full-only'))set('full',true)};
+ addEventListener('hashchange',fixHash);fixHash();
+ // In short: three plain sentences from the weekly briefing (falls back to the lede)
+ const b=N.brief;if(!b)R.classList.add('no-inshort');$('#inShort').innerHTML=b?[['What happened',b.situation],['Why it matters',b.why],['What to do',b.action]].map(([k,v])=>`<div class="card"><b>${H(k)}</b><p>${H(v)}</p></div>`).join(''):'';
+ // Market at a glance, counted from the supplier radar (no names)
+ const V=D.vendors||[],c=k=>V.filter(v=>v.status===k).length;
+ $('#market').innerHTML=V.length?`<span><b class="grad">${c('shipping')} of ${V.length}</b> tracked platforms and suppliers already ship post‑quantum protection</span><span><b class="grad">${c('partial')}</b> partially</span><span><b class="grad">${c('planned')}</b> planned</span><span class="small muted">Key exchange is widely available; certificates and signatures lag behind.</span>`:'';
+ sync()})();
 </script>
 <script>
 /* ---------- nav: when the links don't fit, drop group labels, then the subtitle, then collapse into the menu ---------- */
