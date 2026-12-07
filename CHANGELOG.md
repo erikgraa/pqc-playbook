@@ -6,6 +6,18 @@ Weekly content updates (briefings, vendor and timeline edits) don't bump the ver
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-07
+
+### Changed
+
+- 🔑 **SSH: ECDSA P‑384 replaces Ed25519 as the classical fallback**, following OpenSSH's own change of default key type (Dec 2026). Host‑key order is now ML‑DSA hybrid → P‑384 → RSA, with commands to generate P‑384 host and user keys.
+- 🪟 **Windows sshd**: a P‑384 host key for every build (in‑box 9.5 included), a new **PowerShell** rollout script alongside the Ansible playbook (both now set the P‑384 host key), and what to do when OpenSSH 10 ships in‑box.
+
+### Added
+
+- 🧪 **Coming next: `ssh-mldsa87-p384`**, the ML‑DSA‑87 + P‑384 hybrid in OpenSSH's development tree (not enabled by default yet).
+- 📰 Briefing item and vendor note on the OpenSSH changes, sourced to the OpenSSH commits and the OpenBSD Journal.
+
 ## [0.8.0] - 2026-12-06
 
 ### Added
