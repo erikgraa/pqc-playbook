@@ -18,7 +18,7 @@
 |---|---|---|
 | run servers | **Harden** | SSH, Windows sshd, Git, NGINX, Apache, Caddy/HAProxy, IPsec, Cisco IOS XE, RHEL and cloud load balancers. Each comes with a Transition/Strict toggle, a verify command, and Ansible, PowerShell or Terraform where it fits. |
 | own certificates | **PKI** | The Chrome P-256 check, certificate automation with ACME, an ML-DSA lab CA, ADCS, EJBCA and HashiCorp Vault |
-| brief leadership | **Brief** (`?view=brief`) | A plain-language, vendor-neutral summary: three moves, questions for your team and suppliers, and **Present** for full-screen slides |
+| brief leadership | **Brief** (`?view=brief`) | A vendor-neutral summary for decision-makers: key dates, three moves, questions for your team and suppliers, and **Present** for full-screen slides |
 | follow the news | **This week** | A sourced briefing, refreshed weekly, with a **Week \| Month** switch for monthly highlights |
 
 The page also has a **live check** of whether your browser negotiates hybrid ML-KEM, a **risk calculator** (Mosca), **deadlines** from NIST, NSA, the EU, the UK, the CA/B Forum and Chrome, a **vendor radar**, and an exportable **migration checklist**. Press `Ctrl+K` or `/` to jump to any section, playbook step or vendor.

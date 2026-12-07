@@ -627,7 +627,7 @@ details.more[open]{padding-bottom:.6rem}
       <span class="grp full-only">Ref</span><a href="#algos" class="full-only">Algorithms</a><a href="#sizes" class="full-only">Cost</a><a href="#ask" class="brief-only">Questions to ask</a>
     </div>
     <button class="icon-btn find-btn" id="findBtn" type="button" aria-label="Find a playbook, section or vendor (Ctrl+K)" title="Find (Ctrl+K or /)"><svg class="ic"><use href="#i-search"/></svg></button>
-    <button class="view-btn" id="viewBtn" type="button" aria-pressed="false" title="Brief: a short, non-technical summary"><span class="sw" aria-hidden="true"></span>Brief</button>
+    <button class="view-btn" id="viewBtn" type="button" aria-pressed="false" title="Brief: key dates, risks and the questions to ask"><span class="sw" aria-hidden="true"></span>Brief</button>
     <button class="icon-btn theme-btn" id="themeBtn" aria-label="Toggle light/dark mode" title="Toggle light/dark"><svg class="ic sun"><use href="#i-sun"/></svg><svg class="ic moon"><use href="#i-moon"/></svg></button>
     <button class="icon-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="links"><svg class="ic"><use href="#i-menu"/></svg></button>
   </div>
@@ -681,7 +681,7 @@ details.more[open]{padding-bottom:.6rem}
   <div class="paths-in">
     <a class="card path" href="#harden"><b>I run servers</b><span>SSH, web servers, VPN and cloud, with a command to verify each</span><svg class="ic"><use href="#i-arrow"/></svg></a>
     <a class="card path" href="#pki"><b>I own certificates</b><span>Chrome's P‑256 cutoff, automating renewal, a PQ test CA</span><svg class="ic"><use href="#i-arrow"/></svg></a>
-    <button class="card path" type="button" data-view-set="brief"><b>I brief leadership</b><span>A short, plain‑language summary you can present as slides</span><svg class="ic"><use href="#i-arrow"/></svg></button>
+    <button class="card path" type="button" data-view-set="brief"><b>I brief leadership</b><span>Key dates, risks and the questions to ask, ready to present as slides</span><svg class="ic"><use href="#i-arrow"/></svg></button>
     <a class="card path" href="#news"><b>I want the news</b><span>This week or this month, with sources</span><svg class="ic"><use href="#i-arrow"/></svg></a>
   </div>
 </div>
@@ -2639,7 +2639,7 @@ $('#exportMd').onclick=async()=>{const strip=s=>s.replace(/<[^>]+>/g,'').replace
 upd(false)})();
 </script>
 <script>
-/* ---------- Brief view: a short, non-technical summary of the page ---------- */
+/* ---------- Brief view: the decision-maker summary of the page ---------- */
 (()=>{const R=document.documentElement,btn=$('#viewBtn'),D=window.QREADY_DATA||{},N=D.news||{};
  const sync=()=>{const b=R.dataset.view==='brief';btn.setAttribute('aria-pressed',b);window.fitNav&&fitNav()};
  const set=(v,keepHash)=>{R.dataset.view=v;store.set('qready-view',v);const u=new URL(location);u.searchParams.delete('view');if(v==='brief')u.searchParams.set('view','brief');if(!keepHash)u.hash='';history.replaceState(null,'',u);sync()};
