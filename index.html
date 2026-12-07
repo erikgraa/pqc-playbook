@@ -662,7 +662,7 @@ details.more[open]{padding-bottom:.6rem}
     <div class="kvgrid" id="checkKv">
       <div><span>Key exchange</span><b>–</b></div><div><span>TLS</span><b>–</b></div><div><span>HTTP</span><b>–</b></div><div><span>Edge</span><b>–</b></div>
     </div>
-    <div class="live-foot"><small><code>X25519MLKEM768</code> = hybrid post‑quantum</small><button class="btn sm" id="rerun"><svg class="ic"><use href="#i-refresh"/></svg>Re‑run</button></div>
+    <div class="live-foot"><small><code>X25519MLKEM768</code> = hybrid PQ key exchange</small><button class="btn sm" id="rerun"><svg class="ic"><use href="#i-refresh"/></svg>Re‑run</button></div>
   </div>
 </section>
 
@@ -1594,8 +1594,8 @@ async function runCheck(){
     const o=Object.fromEntries(txt.trim().split('\n').map(l=>{const i=l.indexOf('=');return[l.slice(0,i),l.slice(i+1)]}));
     const pq=/MLKEM|Kyber/i.test(o.kex||'');
     L.dataset.s=pq?'ok':'bad';orb.innerHTML=icon(pq?'shield':'alert');
-    t.innerHTML=pq?'Yes. Your connection is <span class="grad">post‑quantum</span>.':'Not post‑quantum (yet)';
-    hint.textContent=pq?'Your browser negotiated hybrid ML‑KEM, so traffic captured today stays safe from "harvest now, decrypt later".':'Update to a current Chrome, Edge, Firefox, or Safari (iOS/macOS 26+). Corporate TLS‑inspection proxies often downgrade this, so check yours.';
+    t.innerHTML=pq?'Yes. Your key exchange is <span class="grad">post‑quantum</span>.':'Key exchange isn\'t post‑quantum (yet)';
+    hint.textContent=pq?'Your browser negotiated hybrid ML‑KEM with Cloudflare, so traffic recorded today stays private from "harvest now, decrypt later". Certificates are still classical, and every site you visit chooses its own key exchange.':'Update to a current Chrome, Edge, Firefox, or Safari (iOS/macOS 26+). Corporate TLS‑inspection proxies often downgrade this, so check yours.';
     kv.innerHTML=[['Key exchange',o.kex],['TLS',o.tls],['HTTP',o.http],['Edge',o.colo]].map(([k,v])=>`<div><span>${k}</span><b title="${v||''}">${v||'?'}</b></div>`).join('');
     $('#liveTime').textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
     return}catch(e){}}

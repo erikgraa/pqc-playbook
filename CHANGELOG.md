@@ -17,6 +17,12 @@ Weekly content updates (briefings, vendor and timeline edits) don't bump the ver
 
 - Sources in `sources.json` can set their own `keywords` and `max_items`.
 
+## [0.15.2] - 2026-12-07
+
+### Fixed
+
+- 🔐 The live check no longer says "your connection is post‑quantum". It checks the key exchange, so it now says "your key exchange is post‑quantum", names Cloudflare as the other end, and notes that certificates are still classical and that every site chooses its own key exchange.
+
 ## [0.15.1] - 2026-12-07
 
 ### Added
