@@ -14,7 +14,7 @@
 
 ## What's inside
 
-- **This week**: a dated PQC news briefing with sources, refreshed by a weekly pipeline. Earlier weeks are one click away, and each week has its own link (e.g. `#news/2026-11-30`).
+- **This week / this month**: a dated PQC news briefing with sources, refreshed by a weekly pipeline, with a Week | Month switch for monthly highlights. Earlier weeks are one click away, and each week has its own link (e.g. `#news/2026-11-30`).
 - **Start here**: hybrid key exchange → inventory & agility → PQ signatures & PKI.
 - **Live check**: does *your* browser negotiate hybrid ML-KEM?
 - **Risk & deadlines**: Mosca calculator, timeline, and NIST / NSA / EU / UK / Chrome dates.
@@ -42,8 +42,8 @@ docker run -d -p 80:80 -p 443:443 -e SITE_ADDRESS=pqc.example.com \
 |---|---|
 | `stable` | Latest full release |
 | `latest` | Newest release, including release candidates |
-| `0.11.1` | A pinned release |
-| `0.11` | Latest `0.11.x` release |
+| `0.12.0` | A pinned release |
+| `0.12` | Latest `0.12.x` release |
 | `edge` | Every push to `main` (and a weekly rebuild for base-image fixes) |
 
 Merging to `main` deploys to GitHub Pages (`pages.yml`). The footer shows the version and a non-linking freshness badge with the last successful weekly check and, when available, the date the content last changed. After eight days without a successful check the badge shows **Not checked lately**; builds without a recorded check show their build date when available.
@@ -60,6 +60,19 @@ Every Monday, `weekly-update.yml` fetches PQC news from the feeds in [`scripts/u
 | none | digest-only PR |
 
 Drafted edits must cite a URL fetched in that run. The enrichment prompt asks providers to keep policy, deadline, and product claims scoped to the source, even in headlines, and to use categorical wording only when a primary source explicitly supports it. Text is stripped of markup and validated, and anything that fails is listed in the PR instead of applied. To backfill after adding a key, run the workflow manually with `days: 28`.
+
+### Weekly or monthly
+
+The page has a **Week | Month** switch. Month shows a curated digest of the month's 3–6 most important developments, each with why it mattered. Until a month's digest exists, it shows that month so far, picked automatically from the weekly briefings with action items first. Months link as `#news/2026-11`.
+
+The repository variable `BRIEFING_CADENCE` sets how often there's a PR to review:
+
+| `BRIEFING_CADENCE` | What the pipeline publishes |
+|---|---|
+| `weekly` (default) | A briefing every Monday, plus the previous month's digest on the first run of each month |
+| `monthly` | Only on the first Monday of each month: the previous month's digest, no weekly briefings. The page opens on Month by default. |
+
+Monthly digests follow the same rules as briefings: highlights may only cite URLs from that month's briefings or that run's feeds, dates must fall inside the month, and the text is validated as plain text.
 
 If enrichment fails, the workflow still opens a digest PR when there are candidates. The Actions run shows a warning, and the report records the provider and failure category without including raw provider output.
 

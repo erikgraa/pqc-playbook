@@ -10,6 +10,11 @@ name: Weekly PQC update
 #   Foundry    secrets FOUNDRY_ENDPOINT, FOUNDRY_API_KEY, variable FOUNDRY_MODEL (deployment name)
 #   Copilot    secret COPILOT_GITHUB_TOKEN (fine-grained PAT with "Copilot Requests")
 #   none       digest-only PR
+#
+# Cadence (repo variable BRIEFING_CADENCE): weekly (default) publishes a briefing
+# every Monday and, on the first run of a month, the previous month's highlights.
+# monthly publishes only on the first Monday of each month: the previous month's
+# highlights, no weekly briefing. Either way there's one PR to review per run.
 on:
   schedule:
     - cron: "23 5 * * 1"   # Mondays 05:23 UTC
@@ -35,22 +40,43 @@ jobs:
     env:
       HAS_COPILOT: ${{ secrets.COPILOT_GITHUB_TOKEN != '' }}
     steps:
+      - name: Plan this run
+        id: plan
+        env:
+          CADENCE: ${{ vars.BRIEFING_CADENCE || 'weekly' }}
+          EVENT: ${{ github.event_name }}
+          DAYS_INPUT: ${{ inputs.days }}
+        run: |
+          cadence=$(echo "$CADENCE" | tr '[:upper:]' '[:lower:]')
+          dom=$(date -u +%-d)
+          skip=false
+          # monthly cadence: scheduled runs only publish in the first week of the month
+          if [[ "$cadence" == monthly && "$EVENT" == schedule && "$dom" -gt 7 ]]; then skip=true; fi
+          if [[ -n "$DAYS_INPUT" ]]; then days="$DAYS_INPUT"; elif [[ "$cadence" == monthly ]]; then days=40; else days=8; fi
+          echo "cadence=$cadence skip=$skip days=$days"
+          { echo "cadence=$cadence"; echo "skip=$skip"; echo "days=$days"; } >> "$GITHUB_OUTPUT"
+
       - uses: actions/checkout@v4
+        if: steps.plan.outputs.skip != 'true'
 
       - uses: actions/setup-python@v5
+        if: steps.plan.outputs.skip != 'true'
         with:
           python-version: "3.12"
 
       - name: Fetch candidate items
-        run: python scripts/update/fetch_sources.py --days "${{ inputs.days || '8' }}"
+        if: steps.plan.outputs.skip != 'true'
+        run: python scripts/update/fetch_sources.py --days "${{ steps.plan.outputs.days }}"
 
       - name: Install Copilot CLI (only if that provider is configured)
-        if: env.HAS_COPILOT == 'true'
+        if: env.HAS_COPILOT == 'true' && steps.plan.outputs.skip != 'true'
         run: npm install -g @github/copilot
 
       - name: Draft updates
         id: enrich
+        if: steps.plan.outputs.skip != 'true'
         env:
+          BRIEFING_CADENCE: ${{ steps.plan.outputs.cadence }}
           ENRICH_PROVIDER: ${{ vars.ENRICH_PROVIDER }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL }}
@@ -63,6 +89,7 @@ jobs:
         run: python scripts/update/enrich.py
 
       - name: Validate page data
+        if: steps.plan.outputs.skip != 'true'
         run: |
           python - <<'EOF'
           import json, sys
@@ -76,7 +103,7 @@ jobs:
 
       - name: Keep the report and select PR paths
         id: pr_paths
-        if: steps.enrich.outputs.items != '0'
+        if: steps.plan.outputs.skip != 'true' && steps.enrich.outputs.items != '0'
         run: |
           mkdir -p updates
           cp build/report.md "updates/$(date -u +%Y-%m-%d).md"
@@ -92,13 +119,13 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Open pull request
-        if: steps.enrich.outputs.items != '0'
+        if: steps.plan.outputs.skip != 'true' && steps.enrich.outputs.items != '0'
         uses: peter-evans/create-pull-request@v7
         with:
           branch: bot/weekly-update
           delete-branch: true
           add-paths: ${{ steps.pr_paths.outputs.paths }}
           commit-message: "Weekly PQC update"
-          title: "Weekly PQC update (${{ steps.enrich.outputs.changed == 'true' && 'drafted edits' || 'digest' }})"
+          title: "${{ steps.plan.outputs.cadence == 'monthly' && 'Monthly' || 'Weekly' }} PQC update (${{ steps.enrich.outputs.changed == 'true' && 'drafted edits' || 'digest' }})"
           body-path: build/report.md
           labels: weekly-update

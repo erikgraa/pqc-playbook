@@ -149,3 +149,64 @@ class OverlapTests(unittest.TestCase):
         self.assertEqual(len(data["vendors"][0]["points"]), 1)
         self.assertNotIn("plans to stop", data["timeline"][0]["detail"])
         self.assertEqual(len(rejected), 2)
+
+
+class MonthlyTests(unittest.TestCase):
+    def setUp(self):
+        self.env = patch.dict(os.environ, {"BRIEFING_CADENCE": ""})
+        self.env.start()
+
+    def tearDown(self):
+        self.env.stop()
+
+    def _data(self):
+        it = lambda d, t: {"date": d, "title": t, "tag": "act", "tagLabel": "x", "body": "B.",
+                           "sources": [{"label": "S", "url": f"https://example.org/{t}"}]}
+        return {"news": {"from": "2026-11-23", "to": "2026-11-29", "headline": "Nov wk4", "items": [it("2026-11-25", "a"), it("2026-11-27", "b")]},
+                "newsArchive": [{"from": "2026-11-16", "to": "2026-11-22", "items": [it("2026-11-18", "c")]}],
+                "vendors": [], "timeline": []}
+
+    def _cand(self, today="2026-12-07"):
+        return {"window": ["2026-11-30", today], "generated": today,
+                "items": [{"title": "n", "url": "https://example.org/new", "date": "2026-12-03", "source": "Ex", "summary": "n"}]}
+
+    def _digest(self, urls_titles):
+        return {"headline": "November in PQC", "lede": "L.", "takeNote": "N.",
+                "take": [{"lead": "T", "text": "X"}],
+                "items": [{"date": d, "title": t, "tag": "act", "tagLabel": "x", "body": "B.", "why": "W.",
+                           "sources": [{"label": "S", "url": u}]} for d, t, u in urls_titles]}
+
+    def test_due_month_and_context(self):
+        data, cand = self._data(), self._cand()
+        self.assertEqual(enrich.month_due(data, cand), "2026-11")
+        ctx = enrich.build_prompt(cand, data)
+        self.assertIn('"month_to_digest"', ctx)
+        self.assertIn('"cadence": "weekly"', ctx)
+
+    def test_digest_applied_with_briefing_sources_only(self):
+        data, cand = self._data(), self._cand()
+        prop = {"monthly": self._digest([("2026-11-25", "a", "https://example.org/a"),
+                                         ("2026-11-18", "c", "https://example.org/c"),
+                                         ("2026-11-20", "bad", "https://evil.example/x"),
+                                         ("2026-12-02", "late", "https://example.org/new")])}
+        applied, rejected = enrich.apply(prop, cand, data, "2026-12-07")
+        m = data["months"][0]
+        self.assertEqual(m["month"], "2026-11")
+        self.assertEqual([i["title"] for i in m["items"]], ["c", "a"])
+        self.assertTrue(any("cites no URL" in r for r in rejected))
+        self.assertTrue(any("outside 2026-11" in r for r in rejected))
+        self.assertIsNone(enrich.month_due(data, cand))  # done; not due again
+
+    def test_no_digest_when_not_due(self):
+        data, cand = self._data(), self._cand("2026-11-30")
+        _, rejected = enrich.apply({"monthly": self._digest([("2026-11-25", "a", "https://example.org/a")] * 2)}, cand, data, "2026-11-30")
+        self.assertNotIn("months", data)
+        self.assertTrue(any("no month is due" in r for r in rejected))
+
+    def test_monthly_cadence_ignores_weekly_briefing(self):
+        data, cand = self._data(), self._cand()
+        with patch.dict(os.environ, {"BRIEFING_CADENCE": "monthly"}):
+            _, rejected = enrich.apply({"briefing": {"headline": "H"}}, cand, data, "2026-12-07")
+            self.assertIn('"cadence": "monthly"', enrich.build_prompt(cand, data))
+        self.assertEqual(data["news"]["headline"], "Nov wk4")
+        self.assertTrue(any("BRIEFING_CADENCE is monthly" in r for r in rejected))
