@@ -669,7 +669,7 @@ nav.compact .view-btn{margin-left:auto}
       <ul>
         <li><svg class="ic"><use href="#i-check"/></svg>Crypto inventory (CycloneDX CBOM)</li>
         <li><svg class="ic"><use href="#i-check"/></svg>Score systems with Mosca's x + y &gt; z</li>
-        <li><svg class="ic"><use href="#i-check"/></svg>Automate cert issuance (ACME / EST)</li>
+        <li><svg class="ic"><use href="#i-check"/></svg><a href="#pki/automation-acme">Automate renewal and re‑keying (ACME / EST)</a></li>
       </ul>
       <div class="go"><a href="#risk">Risk calculator <svg class="ic"><use href="#i-arrow"/></svg></a><a href="#pki">ADCS inventory</a></div>
     </div>
@@ -699,7 +699,7 @@ nav.compact .view-btn{margin-left:auto}
       <p>Turn on post‑quantum key exchange for websites, VPN and remote access. Most current software supports it already.</p>
       <dl><dt>Owner</dt><dd>Platform and network teams</dd><dt>Effort</dt><dd>Weeks, mostly configuration and updates</dd><dt>Cost</dt><dd>Low</dd></dl></div>
     <div class="card"><span class="pill soon">this year · months</span><h3>Know what you have</h3>
-      <p>Build an inventory of where encryption is used, and rank systems by how long their data must stay secret.</p>
+      <p>Build an inventory of where encryption is used, rank systems by how long their data must stay secret, and automate certificate renewal so the next change is cheap.</p>
       <dl><dt>Owner</dt><dd>Security architecture, sponsored by the CISO</dd><dt>Effort</dt><dd>Months</dd><dt>Cost</dt><dd>Medium: tooling and people time</dd></dl></div>
     <div class="card"><span class="pill later">started · through 2027+</span><h3>Plan the long tail</h3>
       <p>Certificates, digital signatures, hardware and supplier products take longest. Tie the work to refresh cycles and contract renewals.</p>
@@ -749,6 +749,7 @@ nav.compact .view-btn{margin-left:auto}
         <tr><td><b>NIST</b> IR 8547 <span class="tag std">final · Oct 2026</span></td><td><span class="yr">Now</span></td><td><span class="yr">2030</span> · all quantum‑vulnerable PKE deprecated, any key size</td><td><span class="yr">2035</span> · RSA / ECC disallowed</td></tr>
         <tr><td><b>NSA</b> CNSA 2.0 <span class="tag draft">Dec 2026: "immediately accelerate"</span></td><td><span class="yr">Now</span> · inventory, CNSA 2.0 in every purchase, TLS 1.3</td><td><span class="yr">2027</span> · new NSS acquisitions compliant</td><td><span class="yr">2030–33</span> per category · <span class="yr">2035</span> all NSS</td></tr>
         <tr><td><b>US federal</b> high‑value systems (EO 14412)</td><td><span class="yr">2026</span> · agency migration plans</td><td><span class="yr">31 Dec 2030</span> · PQ key establishment</td><td><span class="yr">31 Dec 2031</span> · PQ signatures</td></tr>
+        <tr><td><b>CA/B Forum</b> public TLS lifetimes</td><td><span class="yr">Now</span> · 200‑day max</td><td><span class="yr">15 Mar 2027</span> · 100 days</td><td><span class="yr">15 Mar 2029</span> · 47 days</td></tr>
         <tr><td><b>Chrome</b> (Web PKI)</td><td><span class="yr">Now</span> · audit cert chains</td><td><span class="yr">15 Mar 2027</span> · P‑256 CA keys distrusted</td><td>–</td></tr>
         <tr><td><b>EU</b> coordinated roadmap</td><td><span class="yr">End 2026</span> · first steps + inventory</td><td><span class="yr">2030</span> · high‑risk use cases</td><td><span class="yr">2035</span> · as much as feasible</td></tr>
         <tr><td><b>UK</b> NCSC</td><td><span class="yr">2028</span> · discovery + plan</td><td><span class="yr">2031</span> · priority migrations</td><td><span class="yr">2035</span> · complete</td></tr>
@@ -846,12 +847,14 @@ nav.compact .view-btn{margin-left:auto}
       <li>Is post‑quantum key exchange already on for our websites, VPN and remote access? If not, what's blocking it?</li>
       <li>Are any of our public website certificates affected by Chrome's March 2027 cutoff?</li>
       <li>Could we swap an algorithm without rebuilding systems, and how long would replacing every certificate take?</li>
+      <li>Are certificate renewals fully automated? Public certificates are limited to 100 days from March 2027, and to 47 days from 2029.</li>
       <li>Who owns the migration plan, and is it in next year's budget?</li>
     </ol></div>
     <div class="card"><h3>Ask your suppliers</h3><ol>
       <li>What is your post‑quantum roadmap, with dates, for the products we use?</li>
       <li>Which NIST post‑quantum standards do you support today, and can they run alongside today's algorithms (hybrid)?</li>
       <li>Is it a configuration change, or does it need new hardware, a new licence or a migration?</li>
+      <li>Can it renew and replace its own certificates and keys automatically, with no person in the loop?</li>
       <li>Will the implementation be independently validated, and when?</li>
       <li>Will you commit to the roadmap in our contract or at renewal?</li>
     </ol>
@@ -896,7 +899,7 @@ nav.compact .view-btn{margin-left:auto}
 <footer>
   <div>
     <a class="brand" href="#top" aria-label="PQC Playbook, home"><span class="wm"><svg class="kb" aria-hidden="true"><use href="#ket-bar"/></svg>PQC<svg class="ka" aria-hidden="true"><use href="#ket-ang"/></svg>Playbook</span></a>
-    <p class="footer-meta"><a class="ver-box" id="verBox" href="https://github.com/erikgraa/pqc-playbook/blob/main/CHANGELOG.md" title="Changelog">v0.13.0</a> · <a class="gh" href="https://github.com/erikgraa/pqc-playbook" rel="noopener"><svg class="ic" aria-hidden="true" viewBox="0 0 16 16" style="fill:currentColor;stroke:none"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub</a> · <a href="https://github.com/erikgraa/pqc-playbook/issues/new" rel="noopener">Report an issue</a></p>
+    <p class="footer-meta"><a class="ver-box" id="verBox" href="https://github.com/erikgraa/pqc-playbook/blob/main/CHANGELOG.md" title="Changelog">v0.14.0</a> · <a class="gh" href="https://github.com/erikgraa/pqc-playbook" rel="noopener"><svg class="ic" aria-hidden="true" viewBox="0 0 16 16" style="fill:currentColor;stroke:none"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub</a> · <a href="https://github.com/erikgraa/pqc-playbook/issues/new" rel="noopener">Report an issue</a></p>
     <p class="site-freshness" id="siteFreshness" hidden><span class="site-status" id="siteStatus"></span></p>
     <p style="margin:.3rem 0">A post‑quantum cryptography field guide. Data snapshot: <b id="snapDate">December 2026</b>. Check vendor and product claims against current documentation before relying on them.</p>
     <p style="margin:.6rem 0 0;font-size:.78rem;color:var(--faint)"><b style="color:var(--mute)">Do your own due diligence.</b> This guide is informational only. It is not legal, compliance or security advice, and it is not endorsed by any vendor or agency. Test every config in a lab before production, and confirm deadlines and product support against primary sources. Weekly briefings may be drafted with AI assistance and are reviewed by a human before publishing.</p>
@@ -921,7 +924,7 @@ nav.compact .view-btn{margin-left:auto}
 </footer>
 <div class="toast" id="toast"></div>
 
-<script id="qready-status">window.SITE_VERSION=/*VER-START*/"0.13.0"/*VER-END*/;window.SITE_STATUS=/*STATUS-START*/{}/*STATUS-END*/;</script>
+<script id="qready-status">window.SITE_VERSION=/*VER-START*/"0.14.0"/*VER-END*/;window.SITE_STATUS=/*STATUS-START*/{}/*STATUS-END*/;</script>
 <script id="qready-data">
 /* Content data, edited by hand and by the weekly update pipeline (scripts/update).
    Keep valid JSON between the markers. Plain text only, no HTML. */
@@ -1147,7 +1150,7 @@ window.QREADY_DATA = /*DATA-START*/{
   {
    "year": 2027,
    "title": "Chrome P‑256 cutoff · CNSA 2.0",
-   "detail": "March 15: Chrome stops trusting ECDSA P‑256 CA keys. From January, new national security system acquisitions must be CNSA 2.0 compliant. Cloudflare, Anthropic, and OpenAI target full PQ migration during 2027, the labs in the first half. HQC and FN‑DSA standards are expected around this time.",
+   "detail": "March 15: Chrome stops trusting ECDSA P‑256 CA keys. From January, new national security system acquisitions must be CNSA 2.0 compliant. Cloudflare, Anthropic, and OpenAI target full PQ migration during 2027, the labs in the first half. HQC and FN‑DSA standards are expected around this time. The same day, public TLS certificates are limited to 100 days (CA/Browser Forum), on the way to 47 days in 2029.",
    "kind": "reg"
   },
   {
@@ -2226,6 +2229,60 @@ openssl x509 -in "$(ls chain-*.pem | tail -1)" -noout -issuer`)}
 ${expect('Example output: <code>chain-2.pem  subject=CN = Example Intermediate  NIST CURVE: P-256  &lt;-- P-256 CA key</code>. Any flagged line means you need a replacement chain.')}
 <h3 class="sub">Fix</h3><ol><li>Ask your CA or hosting provider for a chain whose CA keys are <b>RSA or P‑384</b>. Google suggests a CNSA 1.0‑compliant CA. Many ACME CAs let you choose the chain or key type.</li><li>While you're re‑issuing, move the server key off P‑256 as well (RSA‑3072 or P‑384), and enable hybrid ML‑KEM (see Harden).</li><li>Re‑run the check on every public hostname, including CDN‑ and SaaS‑managed ones, and add it to your monitoring.</li></ol>
 ${callout('Private PKIs are not covered by Chrome\'s cutoff, but they face the same signal. For new internal hierarchies, prefer ML‑DSA, or RSA‑3072 / P‑384 where PQ isn\'t supported yet, instead of P‑256.')}`},
+{n:'Automation (ACME)',h:`${req('Public TLS: 100‑day max from 15 Mar 2027','47 days from 15 Mar 2029','ACME + ARI (RFC 9773)')}
+<p>Every step in this guide ends in the same chore: <b>re‑key and re‑issue</b>. Moving off P‑256 means a new key and chain, and moving to ML‑DSA means another. Meanwhile, public certificate lifetimes <a href=\"https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/\" target=\"_blank\" rel=\"noopener\">are shrinking</a>. They've been capped at 200 days since 15 March 2026, drop to <b>100 days on 15 March 2027</b> (the same day as Chrome's P‑256 cutoff), and to <b>47 days in March 2029</b>, when domain validation can only be reused for 10 days. If renewing and re‑keying is automated, each crypto change becomes a config change instead of a project. That's what crypto agility means in practice (<a href=\"https://www.ncsc.gov.uk/blogs/cryptographic-agility-part-of-your-pqc-migration\" target=\"_blank\" rel=\"noopener\">NCSC</a>).</p>
+<div class="table-wrap"><table>
+<thead><tr><th>What</th><th>Automate with</th></tr></thead>
+<tbody>
+<tr><td>Public TLS</td><td>ACME, with <a href=\"https://www.rfc-editor.org/rfc/rfc9773\" target=\"_blank\" rel=\"noopener\">ARI</a> so the CA can tell clients when to renew (including early, after a mass revocation)</td></tr>
+<tr><td>Internal TLS</td><td>A private ACME CA (e.g. EJBCA, step‑ca, Vault PKI), or ADCS auto‑enrolment for Windows domains</td></tr>
+<tr><td>Kubernetes</td><td>cert‑manager</td></tr>
+<tr><td>Devices, network gear</td><td>EST or SCEP</td></tr>
+<tr><td>SSH</td><td>Short‑lived SSH certificates from a CA instead of long‑lived keys in <code>authorized_keys</code></td></tr>
+</tbody></table></div>
+<h3 class="sub">Choose the key type in config, not by hand</h3>
+<p>Pin the key algorithm in the client. Switching to P‑384 now, or to ML‑DSA once your CA and clients support it, is then a one‑line change followed by a renewal.</p>
+${code('shell (certbot)',`
+# ECDSA P-384 instead of P-256; recent certbot also follows the CA's ARI renewal window
+sudo certbot certonly --nginx -d example.com --key-type ecdsa --elliptic-curve secp384r1
+sudo certbot renew --dry-run            # prove renewal works before you need it
+systemctl list-timers | grep certbot    # and that it runs on its own`)}
+${code('Caddyfile (global options)',`
+{
+    key_type p384      # every certificate Caddy obtains uses P-384
+}`)}
+${code('certificate.yaml (cert-manager)',`
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: app-tls
+spec:
+  secretName: app-tls
+  dnsNames: [app.example.com]
+  issuerRef: { name: letsencrypt, kind: ClusterIssuer }
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+    rotationPolicy: Always   # new key on every renewal`)}
+${code('PowerShell (Posh-ACME)',`
+Install-Module Posh-ACME -Scope CurrentUser
+New-PACertificate app.example.com -AcceptTOS -Contact admin@example.com -CertKeyLength ec-384
+Submit-Renewal -AllOrders     # schedule this as a daily task`)}
+<h3 class="sub">Verify</h3>${code('shell',`
+# Key type and expiry of what a server actually serves
+echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/null \\
+  | openssl x509 -noout -enddate -text | grep -E 'notAfter|Public Key Algorithm|NIST CURVE'`)}
+${expect('Expect: <code>NIST CURVE: P-384</code>, and a <code>notAfter</code> date that keeps moving forward without anyone touching it.')}
+<h3 class="sub">Ask your vendors</h3>
+<p>Anything that can't renew and re‑key on its own will block every future algorithm change. Put these in RFPs and renewals:</p>
+<ol>
+<li>Does it support <b>ACME</b> (or EST / SCEP for devices) for its own certificates, including private CAs, without a person in the loop?</li>
+<li>Can the <b>key type</b> be configured (RSA‑3072, P‑384, later ML‑DSA), or is it fixed?</li>
+<li>Does it handle <b>47‑day certificates</b>, and follow <b>ARI</b> renewal windows?</li>
+<li>Can keys and certificates be rotated <b>by API</b>, with no downtime?</li>
+<li>Where does it store keys, and can they be moved to an HSM or KMS?</li>
+</ol>
+${callout('<b>Find the gaps first:</b> appliances, load balancers, IoT and SaaS integrations are where manual certificates hide. Add an <i>automated?</i> column to your crypto inventory. Every "no" is a supplier conversation, and a future outage.')}`},
 {n:'OpenSSL lab CA',h:`${req('OpenSSL 3.5+')}<p>A two‑tier ML‑DSA hierarchy in about ten commands. Use it for interop testing; most TLS clients cannot validate ML‑DSA chains yet.</p>
 <h3 class="sub">Root CA (ML‑DSA‑87)</h3>${code('shell',`
 openssl genpkey -algorithm ML-DSA-87 -out root.key
@@ -2406,7 +2463,7 @@ const CL=[
  ['Enable hybrid PQ key exchange','Edge TLS, SSH, VPN. Biggest win for the least effort. <a href="#harden">Playbooks →</a>'],
  ['Check middleboxes','TLS inspection, WAFs, and load balancers that choke on large ClientHellos.'],
  ['Ask vendors for PQ roadmaps','Add PQC clauses to procurement and renewal contracts. <a href="#vendors">Radar →</a>'],
- ['Make PKI agile','CNG/KSP templates, automation (ACME/EST), short validity.'],
+ ['Make PKI agile','CNG/KSP templates, <a href="#pki/automation-acme">automated renewal (ACME/EST)</a>, short validity.'],
  ['Stand up a PQ lab CA','ML‑DSA hierarchy; test relying‑party compatibility. <a href="#pki">PKI →</a>'],
  ['Plan PQ signatures','Code signing (LMS/ML‑DSA), firmware, documents, then TLS certs.'],
  ['Monitor & re‑verify','Continuous scanning so nothing regresses to classical‑only.'],

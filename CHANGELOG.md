@@ -6,6 +6,18 @@ Weekly content updates (briefings, vendor and timeline edits) don't bump the ver
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-07
+
+### Added
+
+- 🔄 **Automation (ACME) playbook** (PKI tab):
+  - Why renewal and re‑keying must be automated now: public TLS lifetimes go to 100 days on 15 March 2027 (the same day as Chrome's P‑256 cutoff) and 47 days in 2029, and every PQ step means re‑issuing.
+  - What to automate with what: ACME + ARI, private ACME CAs, ADCS auto‑enrolment, cert‑manager, EST/SCEP, SSH certificates.
+  - Pinning P‑384 in certbot, Caddy, cert‑manager and Posh‑ACME, plus a verify command.
+  - A list of questions to put to vendors in RFPs and renewals.
+- 📅 CA/B Forum certificate‑lifetime dates in the deadline table and on the 2027 milestone.
+- 👔 Brief view: one automation question each for your team and your suppliers, and "automate certificate renewal" in the second move.
+
 ## [0.13.0] - 2026-12-07
 
 ### Added
