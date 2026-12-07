@@ -6,6 +6,12 @@ Weekly content updates (briefings, vendor and timeline edits) don't bump the ver
 
 ## [Unreleased]
 
+## [0.15.3] - 2026-12-07
+
+### Fixed
+
+- 🔑 OpenSSH's P‑384 default is described as a development-tree change, not a release (news ribbon and "Our read").
+
 ## [0.15.2] - 2026-12-07
 
 ### Fixed
