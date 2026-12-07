@@ -390,13 +390,13 @@ footer .brand{font-size:.95rem;margin-bottom:.5rem}
 .footer-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;margin:.2rem 0 .6rem;font-size:.82rem}
 .ver-box{font:600 .76rem var(--mono);color:var(--text)!important;text-decoration:none;border:1px solid var(--line2);background:var(--card);border-radius:6px;padding:1px 7px}
 .ver-box:hover{border-color:var(--b)}
-.site-status{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;color:var(--mute);text-decoration:none;border:1px solid var(--line2);border-radius:999px;padding:1px 9px 1px 7px}
-.site-status .dot{width:8px;height:8px;border-radius:50%;background:var(--mute)}
+.site-freshness:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .6rem;margin:.2rem 0 .6rem;font-size:.78rem}
+.site-status{display:inline-flex;align-items:center;gap:6px;color:var(--mute);border:1px solid var(--line2);border-radius:999px;padding:1px 9px 1px 7px}
+.site-status .dot{flex:none;width:8px;height:8px;border-radius:50%}
 .site-status.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,transparent);background:color-mix(in srgb,var(--ok) 10%,transparent)}
 .site-status.ok .dot{background:var(--ok)}
 .site-status.stale{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,transparent);background:color-mix(in srgb,var(--warn) 10%,transparent)}
 .site-status.stale .dot{background:var(--warn)}
-a.site-status:hover{text-decoration:underline}
 .footer-meta .gh{display:inline-flex;align-items:center;gap:.3rem}
 footer h4{margin:0 0 .5rem;font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-weight:500}
 footer ul{list-style:none;margin:0;padding:0;columns:2;column-gap:1.5rem}
@@ -765,7 +765,8 @@ nav.compact .theme-btn{margin-left:auto}
 <footer>
   <div>
     <a class="brand" href="#top" aria-label="PQC Playbook, home"><span class="wm"><svg class="kb" aria-hidden="true"><use href="#ket-bar"/></svg>PQC<svg class="ka" aria-hidden="true"><use href="#ket-ang"/></svg>Playbook</span></a>
-    <p class="footer-meta"><a class="ver-box" id="verBox" href="https://github.com/erikgraa/pqc-playbook/blob/main/CHANGELOG.md" title="Changelog">v0.7.0</a> <a class="site-status" id="siteStatus" hidden></a> · <a class="gh" href="https://github.com/erikgraa/pqc-playbook" rel="noopener"><svg class="ic" aria-hidden="true" viewBox="0 0 16 16" style="fill:currentColor;stroke:none"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub</a> · <a href="https://github.com/erikgraa/pqc-playbook/issues/new" rel="noopener">Report an issue</a></p>
+    <p class="footer-meta"><a class="ver-box" id="verBox" href="https://github.com/erikgraa/pqc-playbook/blob/main/CHANGELOG.md" title="Changelog">v0.7.0</a> · <a class="gh" href="https://github.com/erikgraa/pqc-playbook" rel="noopener"><svg class="ic" aria-hidden="true" viewBox="0 0 16 16" style="fill:currentColor;stroke:none"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub</a> · <a href="https://github.com/erikgraa/pqc-playbook/issues/new" rel="noopener">Report an issue</a></p>
+    <p class="site-freshness" id="siteFreshness" hidden><span class="site-status" id="siteStatus"></span></p>
     <p style="margin:.3rem 0">A post‑quantum cryptography field guide. Data snapshot: <b id="snapDate">December 2026</b>. Check vendor and product claims against current documentation before relying on them.</p>
     <p style="margin:.6rem 0 0;font-size:.78rem;color:var(--faint)"><b style="color:var(--mute)">Do your own due diligence.</b> This guide is informational only. It is not legal, compliance or security advice, and it is not endorsed by any vendor or agency. Test every config in a lab before production, and confirm deadlines and product support against primary sources. Weekly briefings may be drafted with AI assistance and are reviewed by a human before publishing.</p>
   </div>
@@ -1234,16 +1235,20 @@ const safeUrl=u=>/^https:\/\//i.test(u||'')?u:'#';
  if(D.updated)$('#snapDate').textContent=fmt(D.updated,{day:'numeric',month:'long',year:'numeric'})})();
 
 /* ---------- footer: version + freshness (stamped at deploy by scripts/release/stamp.py) ---------- */
-(()=>{const V=window.SITE_VERSION,S=window.SITE_STATUS||{},RUNS='https://github.com/erikgraa/pqc-playbook/actions/workflows/weekly-update.yml';
+(()=>{const V=window.SITE_VERSION,S=window.SITE_STATUS||{};
  if(V)$('#verBox').textContent='v'+V;
  const ok=v=>typeof v==='string'&&!isNaN(Date.parse(v)),fmt=v=>new Date(v).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
- const ago=ms=>{const h=Math.floor(ms/36e5);return h<1?'less than an hour ago':h<48?`${h} hour${h===1?'':'s'} ago`:`${Math.floor(h/24)} days ago`};
- const el=$('#siteStatus'),content=ok(S.dataUpdated)?` Content last changed ${fmt(S.dataUpdated)}.`:'';
- if(ok(S.checked)){const age=Math.max(0,Date.now()-Date.parse(S.checked)),fresh=age<8*864e5;
-  el.className='site-status '+(fresh?'ok':'stale');el.href=RUNS;el.rel='noopener';
-  el.innerHTML=`<span class="dot" aria-hidden="true"></span>${fresh?'Up to date':'Not checked lately'}`;
-  el.title=`The weekly update pipeline last checked PQC news ${ago(age)} (${fmt(S.checked)}).${content}`;el.hidden=false}
- else if(ok(S.built)){el.className='site-status';el.removeAttribute('href');el.textContent='Built '+fmt(S.built);el.title="This copy isn't tracked by the weekly update pipeline."+content;el.hidden=false}})();
+ const group=$('#siteFreshness'),badge=$('#siteStatus');
+ const date=(el,label,value)=>{const time=document.createElement('time');time.dateTime=value;time.textContent=fmt(value);el.append(label+' ',time)};
+ const detail=(label,value)=>{const el=document.createElement('span');date(el,label,value);group.append(el)};
+ if(ok(S.checked)){const fresh=Date.now()-Date.parse(S.checked)<8*864e5;
+  badge.classList.add(fresh?'ok':'stale');
+  badge.innerHTML=`<span class="dot" aria-hidden="true"></span>${fresh?'Up to date':'Not checked lately'}`;
+  detail('Last successful check:',S.checked)}
+ else if(ok(S.built)){date(badge,'Built',S.built)}
+ else return;
+ if(ok(S.dataUpdated))detail('Content last changed:',S.dataUpdated);
+ group.hidden=false})();
 
 /* ---------- theme + nav ---------- */
 const LIGHT=()=>document.documentElement.dataset.theme==='light';
