@@ -6,6 +6,17 @@ Weekly content updates (briefings, vendor and timeline edits) don't bump the ver
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-12-07
+
+### Added
+
+- 🪟 **Posh-ACME on Windows** in the Automation (ACME) playbook: P‑384 keys, a new key on each renewal, install into the Windows certificate store, DNS validation, and a daily renewal task that follows ARI.
+- 📘 README reworked around who it's for, with new screenshots (home, playbook, phone, Brief view).
+
+### Changed
+
+- 👔 The Brief view is described by what it gives decision-makers (key dates, risks, questions to ask) instead of as "plain language" or "non-technical".
+
 ## [0.15.0] - 2026-12-07
 
 ### Changed
