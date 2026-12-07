@@ -6,6 +6,14 @@ Weekly content updates (briefings, vendor and timeline edits) don't bump the ver
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-07
+
+### Added
+
+- 🗓️ **Monthly highlights**: a **Week | Month** switch in the briefing. Month shows a curated digest of the 3–6 developments that mattered most, each with why it mattered, plus a short take. Until a month's digest is written, it shows the month so far, picked automatically from the weekly briefings (action items first). There's a picker for earlier months, `#news/YYYY-MM` links, and each reader's choice is remembered.
+- 🤖 **The pipeline writes monthly digests**: on the first run of a month, the AI step also drafts the previous month's highlights. Sources must come from that month's briefings or that run's feeds, and dates must fall inside the month. Tests added.
+- ⚙️ **`BRIEFING_CADENCE`** repository variable: `weekly` (default) or `monthly`. With `monthly`, the pipeline only publishes on the first Monday of each month, so there's one PR a month to review, and the page opens on Month.
+
 ## [0.11.1] - 2026-12-07
 
 ### Fixed

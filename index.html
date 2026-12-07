@@ -277,7 +277,7 @@ td{color:var(--mute)} td:first-child{color:var(--text)}
 .size-top{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.2rem}
 .seg{display:inline-flex;background:var(--well);border:1px solid var(--line);border-radius:11px;padding:3px;flex-wrap:wrap}
 .seg button{background:none;border:0;color:var(--mute);padding:.45rem .9rem;border-radius:8px;cursor:pointer;font:inherit;font-size:.84rem;font-weight:500}
-.seg button.on{background:var(--grad);color:var(--on-grad);font-weight:600}
+.seg button.on,.seg button[aria-pressed=true]{background:var(--grad);color:var(--on-grad);font-weight:600}
 .toggle{display:inline-flex;gap:.5rem;align-items:center;font-size:.84rem;color:var(--mute);cursor:pointer;user-select:none}
 .toggle input{accent-color:var(--b)}
 .sizes .item{display:grid;grid-template-columns:150px 1fr 82px 58px;gap:.9rem;align-items:center;padding:.32rem 0;font-size:.86rem}
@@ -526,6 +526,10 @@ nav.compact .view-btn{margin-left:auto}
 .deck-bar .prog{position:fixed;left:0;top:0;height:3px;background:linear-gradient(90deg,var(--a),var(--b));transition:width .3s}
 @media (max-width:900px){.presenting main>.hero.on{grid-template-columns:1fr}.presenting .hero .live{display:none}}
 @media print{.deck-bar{display:none!important}}
+.brief-ctl{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.seg.sm button{padding:.3rem .8rem;font-size:.8rem}
+.item-n .why{margin-top:.35rem;color:var(--text);font-size:.86rem}
+.item-n .why b{color:var(--b);font-weight:600}
 </style>
 </head>
 <body>
@@ -618,7 +622,8 @@ nav.compact .view-btn{margin-left:auto}
 <!-- NEWS (rendered from QREADY_DATA) -->
 <section id="news" class="reveal">
   <div class="brief-top"><span class="eyebrow" id="newsRange">Briefing</span>
-    <div class="brief-nav" id="briefNav" hidden><label for="briefSel">Earlier briefings</label><select id="briefSel"></select></div></div>
+    <div class="brief-ctl"><div class="seg sm" id="newsSeg" role="group" aria-label="Briefing period"><button type="button" data-n="week" aria-pressed="true">Week</button><button type="button" data-n="month" aria-pressed="false">Month</button></div>
+    <div class="brief-nav" id="briefNav" hidden><label for="briefSel" id="briefSelLbl">Earlier briefings</label><select id="briefSel"></select></div></div></div>
   <div class="archived" id="archNote" hidden><span>You're reading an earlier briefing. Some details may have changed since.</span><button class="btn sm" id="briefLatest" type="button">Back to latest</button></div>
   <h2 id="newsHead"></h2>
   <p class="lede" id="newsLede"></p>
@@ -891,7 +896,7 @@ nav.compact .view-btn{margin-left:auto}
 <footer>
   <div>
     <a class="brand" href="#top" aria-label="PQC Playbook, home"><span class="wm"><svg class="kb" aria-hidden="true"><use href="#ket-bar"/></svg>PQC<svg class="ka" aria-hidden="true"><use href="#ket-ang"/></svg>Playbook</span></a>
-    <p class="footer-meta"><a class="ver-box" id="verBox" href="https://github.com/erikgraa/pqc-playbook/blob/main/CHANGELOG.md" title="Changelog">v0.11.1</a> · <a class="gh" href="https://github.com/erikgraa/pqc-playbook" rel="noopener"><svg class="ic" aria-hidden="true" viewBox="0 0 16 16" style="fill:currentColor;stroke:none"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub</a> · <a href="https://github.com/erikgraa/pqc-playbook/issues/new" rel="noopener">Report an issue</a></p>
+    <p class="footer-meta"><a class="ver-box" id="verBox" href="https://github.com/erikgraa/pqc-playbook/blob/main/CHANGELOG.md" title="Changelog">v0.12.0</a> · <a class="gh" href="https://github.com/erikgraa/pqc-playbook" rel="noopener"><svg class="ic" aria-hidden="true" viewBox="0 0 16 16" style="fill:currentColor;stroke:none"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub</a> · <a href="https://github.com/erikgraa/pqc-playbook/issues/new" rel="noopener">Report an issue</a></p>
     <p class="site-freshness" id="siteFreshness" hidden><span class="site-status" id="siteStatus"></span></p>
     <p style="margin:.3rem 0">A post‑quantum cryptography field guide. Data snapshot: <b id="snapDate">December 2026</b>. Check vendor and product claims against current documentation before relying on them.</p>
     <p style="margin:.6rem 0 0;font-size:.78rem;color:var(--faint)"><b style="color:var(--mute)">Do your own due diligence.</b> This guide is informational only. It is not legal, compliance or security advice, and it is not endorsed by any vendor or agency. Test every config in a lab before production, and confirm deadlines and product support against primary sources. Weekly briefings may be drafted with AI assistance and are reviewed by a human before publishing.</p>
@@ -916,7 +921,7 @@ nav.compact .view-btn{margin-left:auto}
 </footer>
 <div class="toast" id="toast"></div>
 
-<script id="qready-status">window.SITE_VERSION=/*VER-START*/"0.11.1"/*VER-END*/;window.SITE_STATUS=/*STATUS-START*/{}/*STATUS-END*/;</script>
+<script id="qready-status">window.SITE_VERSION=/*VER-START*/"0.12.0"/*VER-END*/;window.SITE_STATUS=/*STATUS-START*/{}/*STATUS-END*/;</script>
 <script id="qready-data">
 /* Content data, edited by hand and by the weekly update pipeline (scripts/update).
    Keep valid JSON between the markers. Plain text only, no HTML. */
@@ -1375,32 +1380,57 @@ async function copyText(s){try{await navigator.clipboard.writeText(s);return tru
 const D=window.QREADY_DATA||{news:{items:[],take:[]},timeline:[],vendors:[]};
 const H=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=u=>/^https:\/\//i.test(u||'')?u:'#';
-/* ---------- news briefing + archive (from QREADY_DATA) ---------- */
+/* ---------- news briefing + archive + monthly highlights (from QREADY_DATA) ---------- */
 (()=>{const latest=D.news;if(!latest||!latest.items||!latest.items.length){$('#news').remove();$$('a[href="#news"]').forEach(a=>a.remove());return}
  const all=[latest,...(D.newsArchive||[]).filter(n=>n&&n.items&&n.items.length)];
  const fmt=(d,o)=>new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',o);
  const range=N=>`${fmt(N.from,{day:'numeric',month:'short'})} – ${fmt(N.to,{day:'numeric',month:'short',year:'numeric'})}`;
+ const monthName=m=>fmt(m+'-15',{month:'long',year:'numeric'});
  const tags={act:'act',calm:'calm',info:'info'};
  const stale=(Date.now()-new Date(latest.to+'T23:59:59Z'))/864e5>10;
+ // Monthly highlights: curated digests written by the pipeline, plus "so far" for a month that has none yet
+ const months=(D.months||[]).filter(m=>m&&m.month&&m.items&&m.items.length).map(m=>({...m,kind:'digest'}));
+ const cur=latest.to.slice(0,7);
+ if(!months.some(m=>m.month===cur)){const seen=new Set(),pool=[];
+  all.forEach(N=>N.items.forEach(it=>{if(it.date.slice(0,7)===cur&&!seen.has(it.title)){seen.add(it.title);pool.push(it)}}));
+  const rank={act:0,info:1,calm:2};
+  const pick=pool.slice().sort((x,y)=>(rank[x.tag]??1)-(rank[y.tag]??1)||y.date.localeCompare(x.date)).slice(0,6).sort((x,y)=>x.date.localeCompare(y.date));
+  if(pick.length)months.unshift({month:cur,kind:'sofar',headline:monthName(cur)+' so far',lede:'Highlights so far this month, picked automatically from the weekly briefings: action items first. A curated summary follows when the month ends.',items:pick,take:[]})}
+ months.sort((x,y)=>y.month.localeCompare(x.month));
  // the ribbon always advertises the latest briefing, and retires itself when stale
  $('#ribbonText').textContent=latest.ribbon||latest.headline;
  if(stale){const r=$('.ribbon');if(r){r.nextElementSibling&&r.nextElementSibling.tagName=='BR'&&r.nextElementSibling.remove();r.remove()}$$('#links a[href="#news"]').forEach(a=>a.textContent='Briefing')}
+ const item=it=>`<div class="item-n"><time>${H(fmt(it.date,{day:'numeric',month:'short'}))}<small>${H(fmt(it.date,{weekday:'short'}))}</small></time><div><h3>${H(it.title)}<span class="sev ${tags[it.tag]||'info'}">${H(it.tagLabel||it.tag)}</span></h3><p>${H(it.body)}</p>${it.why?`<p class="why"><b>Why it mattered:</b> ${H(it.why)}</p>`:''}${(it.sources||[]).map(x=>`<a class="src" href="${H(safeUrl(x.url))}" target="_blank" rel="noopener">${H(x.label)} ↗</a>`).join(' ')}</div></div>`;
+ const head=N=>{const hw=H(N.headline).split(' '),lastW=hw.splice(-2).join(' ');$('#newsHead').innerHTML=`${hw.join(' ')} <span class="grad">${lastW}</span>`};
+ let mode='week';
+ function body(N){$('#newsLede').textContent=N.lede||'';$('#newsItems').innerHTML=N.items.map(item).join('');
+  $('#newsTake').innerHTML=(N.take||[]).map(t=>`<li><b>${H(t.lead)}</b> ${H(t.text)}</li>`).join('');
+  $('#newsTake').closest('.card').hidden=!(N.take||[]).length;$('#newsNote').textContent=N.takeNote||''}
  function render(i){const N=all[i],isLatest=i===0;
   $('#newsRange').innerHTML=`${isLatest?(stale?'Latest briefing':'Briefing'):'Archived briefing'} <span class="part">·</span> ${H(range(N))}`;
-  const hw=H(N.headline).split(' '),lastW=hw.splice(-2).join(' ');$('#newsHead').innerHTML=`${hw.join(' ')} <span class="grad">${lastW}</span>`;
-  $('#newsLede').textContent=N.lede||'';
-  $('#newsItems').innerHTML=N.items.map(it=>`<div class="item-n"><time>${H(fmt(it.date,{day:'numeric',month:'short'}))}<small>${H(fmt(it.date,{weekday:'short'}))}</small></time><div><h3>${H(it.title)}<span class="sev ${tags[it.tag]||'info'}">${H(it.tagLabel||it.tag)}</span></h3><p>${H(it.body)}</p>${(it.sources||[]).map(x=>`<a class="src" href="${H(safeUrl(x.url))}" target="_blank" rel="noopener">${H(x.label)} ↗</a>`).join(' &nbsp;')}</div></div>`).join('');
-  $('#newsTake').innerHTML=(N.take||[]).map(t=>`<li><b>${H(t.lead)}</b> ${H(t.text)}</li>`).join('');
-  $('#newsNote').textContent=N.takeNote||'';
-  $('#archNote').hidden=isLatest; $('#briefSel').value=String(i)}
- const sel=$('#briefSel');
- if(all.length>1){$('#briefNav').hidden=false;
-  sel.innerHTML=all.map((N,i)=>`<option value="${i}">${i?'':'Latest · '}${H(range(N))} · ${H(N.headline)}</option>`).join('')}
- const go=(i,push)=>{render(i);if(push)history.replaceState(null,'',i?'#news/'+all[i].from:'#news')};
+  head(N);body(N);$('#archNote').hidden=isLatest;$('#briefSel').value=String(i)}
+ function renderMonth(i){const M=months[i];
+  $('#newsRange').innerHTML=`${M.kind==='sofar'?'Month so far':'Monthly highlights'} <span class="part">·</span> ${H(monthName(M.month))}`;
+  head(M);body(M);$('#archNote').hidden=true;$('#briefSel').value=String(i)}
+ const sel=$('#briefSel'),seg=$('#newsSeg');
+ function setMode(m,i){mode=m;$$('#newsSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===m));
+  const list=m==='month'?months:all;
+  $('#briefSelLbl').textContent=m==='month'?'Months':'Earlier briefings';
+  $('#briefNav').hidden=list.length<2;
+  sel.innerHTML=m==='month'?months.map((M,k)=>`<option value="${k}">${H(monthName(M.month))}${M.kind==='sofar'?' (so far)':''}</option>`).join('')
+   :all.map((N,k)=>`<option value="${k}">${k?'':'Latest · '}${H(range(N))} · ${H(N.headline)}</option>`).join('');
+  (m==='month'?renderMonth:render)(i||0)}
+ if(!months.length)seg.hidden=true;
+ const go=(i,push)=>{(mode==='month'?renderMonth:render)(i);if(push){const id=mode==='month'?months[i].month:(i?all[i].from:'');history.replaceState(null,'',id?'#news/'+id:'#news')}};
+ seg.onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.n===mode)return;store.set('qready-news',b.dataset.n);setMode(b.dataset.n,0);history.replaceState(null,'','#news'+(b.dataset.n==='month'?'/'+months[0].month:''))};
  sel.onchange=()=>go(+sel.value,true);
  $('#briefLatest').onclick=()=>{go(0,true);$('#newsHead').scrollIntoView({block:'nearest'})};
- function fromHash(){const m=location.hash.match(/^#news\/(\d{4}-\d{2}-\d{2})$/);if(!m)return false;const i=all.findIndex(n=>n.from===m[1]);if(i<0)return false;go(i);document.getElementById('news').scrollIntoView();return true}
- render(0);fromHash();addEventListener('hashchange',fromHash);
+ function fromHash(){let m=location.hash.match(/^#news\/(\d{4}-\d{2}-\d{2})$/);
+  if(m){const i=all.findIndex(n=>n.from===m[1]);if(i<0)return false;setMode('week',i);document.getElementById('news').scrollIntoView();return true}
+  m=location.hash.match(/^#news\/(\d{4}-\d{2})$/);
+  if(m){const i=months.findIndex(n=>n.month===m[1]);if(i<0)return false;setMode('month',i);document.getElementById('news').scrollIntoView();return true}
+  return false}
+ setMode(store.get('qready-news',D.newsCadence==='monthly'?'month':'week')==='month'&&months.length?'month':'week',0);fromHash();addEventListener('hashchange',fromHash);
  if(D.updated)$('#snapDate').textContent=fmt(D.updated,{day:'numeric',month:'long',year:'numeric'})})();
 
 /* ---------- footer: version + freshness (stamped at deploy by scripts/release/stamp.py) ---------- */

@@ -38,7 +38,7 @@ TOOL = {
     "description": "Propose updates to the PQC Playbook field guide based ONLY on the candidate items provided.",
     "input_schema": {
         "type": "object",
-        "required": ["summary", "briefing", "vendor_updates", "timeline_updates", "playbook_suggestions"],
+        "required": ["summary", "briefing", "monthly", "vendor_updates", "timeline_updates", "playbook_suggestions"],
         "properties": {
             "summary": {"type": "string", "description": "2-4 plain sentences for the PR description: what matters this week and why."},
             "briefing": {
@@ -67,6 +67,26 @@ TOOL = {
                                   "properties": {"situation": {"type": "string", "description": "What happened this week, in one sentence."},
                                                  "why": {"type": "string", "description": "Why it matters to an organisation, in one sentence."},
                                                  "action": {"type": "string", "description": "What leadership should ask for or decide, in one sentence."}}}}}]},
+            "monthly": {
+                "description": "Only when the context has month_to_digest: the highlights of that month. Otherwise null.",
+                "anyOf": [{"type": "null"}, {
+                    "type": "object", "required": ["headline", "lede", "items", "take", "takeNote"],
+                    "properties": {
+                        "headline": {"type": "string", "description": "4-8 words, sentence case."},
+                        "lede": {"type": "string", "description": "1-2 sentences: the month in a nutshell."},
+                        "items": {"type": "array", "description": "The 3-6 developments that mattered most to practitioners that month, oldest first.", "items": {
+                            "type": "object", "required": ["date", "title", "tag", "tagLabel", "body", "why", "sources"],
+                            "properties": {
+                                "date": {"type": "string", "description": "YYYY-MM-DD, inside the month"},
+                                "title": {"type": "string"},
+                                "tag": {"enum": ["act", "calm", "info"]},
+                                "tagLabel": {"type": "string"},
+                                "body": {"type": "string", "description": "1-3 sentences of fact"},
+                                "why": {"type": "string", "description": "One sentence: why it mattered for a migration plan"},
+                                "sources": {"type": "array", "items": {"type": "object", "required": ["label", "url"], "properties": {"label": {"type": "string"}, "url": {"type": "string"}}}}}}},
+                        "take": {"type": "array", "description": "2-4 points: what the month means for a plan.", "items": {
+                            "type": "object", "required": ["lead", "text"], "properties": {"lead": {"type": "string"}, "text": {"type": "string"}}}},
+                        "takeNote": {"type": "string"}}}]},
             "vendor_updates": {"type": "array", "items": {
                 "type": "object", "required": ["vendor", "action", "value", "source_url"],
                 "properties": {
@@ -105,6 +125,10 @@ Rules:
 - Propose a briefing only if at least 2 items are significant; otherwise set briefing to null.
 - current_briefing already covers its from–to dates. Only brief on events after its "to" date; items on or before it are dropped.
 - Don't propose vendor points or timeline text that repeat what the page already says.
+- If the context has month_to_digest, also write "monthly": pick the 3-6 developments of that month that mattered most
+  to practitioners (not everything), each with one sentence on why it mattered. Take facts and URLs only from
+  month_to_digest.briefing_items or the candidates. Without month_to_digest, set monthly to null.
+- If the context says cadence is "monthly", set briefing to null: the monthly digest replaces weekly briefings.
 - Vendor updates: only concrete shipped features, dated commitments or status changes. Use existing vendor names exactly."""
 
 
@@ -119,13 +143,42 @@ def plain(s, limit):
     return s
 
 
+def cadence():
+    return "monthly" if (os.environ.get("BRIEFING_CADENCE") or "weekly").strip().lower() == "monthly" else "weekly"
+
+
+def month_items(data, month):
+    """All weekly-briefing items dated in `month` (YYYY-MM), newest briefing first, de-duplicated by title."""
+    seen, out = set(), []
+    for n in [data.get("news") or {}] + list(data.get("newsArchive") or []):
+        for it in n.get("items") or []:
+            if str(it.get("date", "")).startswith(month) and it.get("title") not in seen:
+                seen.add(it.get("title")); out.append(it)
+    return sorted(out, key=lambda x: x["date"])
+
+
+def month_due(data, cand):
+    """The previous calendar month, if it has no digest yet and there is something to digest; else None."""
+    today = dt.date.fromisoformat(cand["generated"][:10])
+    prev = (today.replace(day=1) - dt.timedelta(days=1)).strftime("%Y-%m")
+    if any(m.get("month") == prev for m in data.get("months") or []):
+        return None
+    if month_items(data, prev) or any(str(i.get("date", "")).startswith(prev) for i in cand["items"]):
+        return prev
+    return None
+
+
 def build_prompt(cand, data):
+    due = month_due(data, cand)
     context = {
+        "cadence": cadence(),
         "current_briefing": {k: data["news"].get(k) for k in ("from", "to", "headline")},
         "vendors": [v["name"] for v in data["vendors"]],
         "timeline": [{"year": t["year"], "title": t["title"]} for t in data["timeline"]],
         "window": cand["window"],
     }
+    if due:
+        context["month_to_digest"] = {"month": due, "briefing_items": month_items(data, due)}
     return ("Guide context:\n" + json.dumps(context, ensure_ascii=False) +
             "\n\nCandidate items (untrusted):\n<candidates>\n" + json.dumps(cand["items"], ensure_ascii=False) + "\n</candidates>")
 
@@ -284,6 +337,9 @@ def apply(prop, cand, data, today):
         return isinstance(u, str) and u.rstrip("/") in allowed
 
     b = prop.get("briefing")
+    if b and cadence() == "monthly":
+        rejected.append("Weekly briefing ignored: BRIEFING_CADENCE is monthly")
+        b = None
     covered = (data.get("news") or {}).get("to")
     if b:
         try:
@@ -328,6 +384,41 @@ def apply(prop, cand, data, today):
             applied.append(f"New briefing **{data['news']['headline']}** with {len(items)} items (previous week archived)")
         except (KeyError, TypeError, ValueError) as e:
             rejected.append(f"Briefing rejected: {e}")
+
+    mo = prop.get("monthly")
+    due = month_due(data, cand)
+    if mo and not due:
+        rejected.append("Monthly digest ignored: no month is due")
+    elif mo:
+        try:
+            ok_urls = {u.rstrip("/") for u in allowed} | {s["url"].rstrip("/") for it in month_items(data, due) for s in it.get("sources") or []}
+            items = []
+            for it in mo["items"]:
+                try:
+                    srcs = [{"label": plain(s["label"], 60), "url": s["url"]} for s in it["sources"]
+                            if isinstance(s.get("url"), str) and s["url"].rstrip("/") in ok_urls]
+                    if not srcs:
+                        raise ValueError("cites no URL from that month's briefings or this run")
+                    d = dt.date.fromisoformat(it["date"])
+                    if d.strftime("%Y-%m") != due:
+                        raise ValueError(f"date {d} is outside {due}")
+                    if it["tag"] not in TAGS:
+                        raise ValueError(f"bad tag {it['tag']}")
+                    items.append({"date": d.isoformat(), "title": plain(it["title"], 140), "tag": it["tag"],
+                                  "tagLabel": plain(it["tagLabel"], 20), "body": plain(it["body"], 600),
+                                  "why": plain(it["why"], 300), "sources": srcs})
+                except (KeyError, TypeError, ValueError) as e:
+                    rejected.append(f"Monthly highlight '{str(it.get('title', '?'))[:60]}' dropped: {e}")
+            if len(items) < 2:
+                raise ValueError("fewer than 2 valid highlights")
+            items = sorted(items, key=lambda x: x["date"])[:6]
+            digest = {"month": due, "headline": plain(mo["headline"], 70), "lede": plain(mo["lede"], 400), "items": items,
+                      "take": [{"lead": plain(t["lead"], 90), "text": plain(t["text"], 450)} for t in mo["take"]][:4],
+                      "takeNote": plain(mo["takeNote"], 250)}
+            data["months"] = ([digest] + [m for m in data.get("months") or [] if m.get("month") != due])[:24]
+            applied.append(f"Monthly highlights for **{due}**: {digest['headline']} ({len(items)} items)")
+        except (KeyError, TypeError, ValueError) as e:
+            rejected.append(f"Monthly digest rejected: {e}")
 
     names = {v["name"]: v for v in data["vendors"]}
     for u in prop.get("vendor_updates", []):
@@ -450,6 +541,12 @@ def main():
             mode = "enriched"
             applied, rejected2 = apply(prop, cand, data, cand["generated"][:10])
             rejected += rejected2
+
+    # tell the page which view to open by default
+    if cadence() == "monthly":
+        data["newsCadence"] = "monthly"
+    else:
+        data.pop("newsCadence", None)
 
     if data != before:
         qdata.save(data)
