@@ -6,6 +6,12 @@ Weekly content updates (briefings, vendor and timeline edits) don't bump the ver
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-07
+
+### Added
+
+- 🎞️ **Present mode**: a **Present** button in the Brief view (or press <kbd>P</kbd>) shows the brief as full‑screen slides: title, key numbers, this week in short, three moves, risk, deadlines, questions to ask, and a closing slide. Use the arrow keys, Space or a swipe to move between slides, and Esc to exit. Slides scale to fit the screen, so they work on a projector and a laptop alike, and the risk calculator stays live. `#slide/3` links straight to a slide.
+
 ## [0.10.0] - 2026-12-07
 
 ### Added
