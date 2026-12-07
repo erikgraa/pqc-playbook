@@ -122,6 +122,9 @@ Rules:
 - Plain text only: no HTML, no Markdown.
 - Style: concise, neutral, practical. Say what changed and what a practitioner should do. Separate fact from interpretation.
 - Skip marketing, minor bugfix releases, and items not about PQC or the crypto it replaces.
+- Items from a "development tree" source are commits, not releases. Never present them as shipped: say "in the development tree"
+  or "expected in the next release". When a commit changes a default, adds or removes an algorithm, or renames an option
+  that the SSH, TLS or PKI playbooks configure, add a playbook_suggestion naming the section and the exact change.
 - Propose a briefing only if at least 2 items are significant; otherwise set briefing to null.
 - current_briefing already covers its from–to dates. Only brief on events after its "to" date; items on or before it are dropped.
 - Don't propose vendor points or timeline text that repeat what the page already says.

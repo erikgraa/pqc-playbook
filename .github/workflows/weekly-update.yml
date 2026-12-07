@@ -66,6 +66,8 @@ jobs:
 
       - name: Fetch candidate items
         if: steps.plan.outputs.skip != 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}   # GitHub API for development-tree commit sources
         run: python scripts/update/fetch_sources.py --days "${{ steps.plan.outputs.days }}"
 
       - name: Install Copilot CLI (only if that provider is configured)
