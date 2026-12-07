@@ -981,7 +981,7 @@ details.more[open]{padding-bottom:.6rem}
 <footer>
   <div>
     <a class="brand" href="#top" aria-label="PQC Playbook, home"><span class="wm"><svg class="kb" aria-hidden="true"><use href="#ket-bar"/></svg>PQC<svg class="ka" aria-hidden="true"><use href="#ket-ang"/></svg>Playbook</span></a>
-    <p class="footer-meta"><a class="ver-box" id="verBox" href="https://github.com/erikgraa/pqc-playbook/blob/main/CHANGELOG.md" title="Changelog">v0.15.0</a> · <a class="gh" href="https://github.com/erikgraa/pqc-playbook" rel="noopener"><svg class="ic" aria-hidden="true" viewBox="0 0 16 16" style="fill:currentColor;stroke:none"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub</a> · <a href="https://github.com/erikgraa/pqc-playbook/issues/new" rel="noopener">Report an issue</a></p>
+    <p class="footer-meta"><a class="ver-box" id="verBox" href="https://github.com/erikgraa/pqc-playbook/blob/main/CHANGELOG.md" title="Changelog">v0.15.1</a> · <a class="gh" href="https://github.com/erikgraa/pqc-playbook" rel="noopener"><svg class="ic" aria-hidden="true" viewBox="0 0 16 16" style="fill:currentColor;stroke:none"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub</a> · <a href="https://github.com/erikgraa/pqc-playbook/issues/new" rel="noopener">Report an issue</a></p>
     <p class="site-freshness" id="siteFreshness" hidden><span class="site-status" id="siteStatus"></span></p>
     <p style="margin:.3rem 0">A post‑quantum cryptography field guide. Data snapshot: <b id="snapDate">December 2026</b>. Check vendor and product claims against current documentation before relying on them.</p>
     <p style="margin:.6rem 0 0;font-size:.78rem;color:var(--faint)"><b style="color:var(--mute)">Do your own due diligence.</b> This guide is informational only. It is not legal, compliance or security advice, and it is not endorsed by any vendor or agency. Test every config in a lab before production, and confirm deadlines and product support against primary sources. Weekly briefings may be drafted with AI assistance and are reviewed by a human before publishing.</p>
@@ -1006,7 +1006,7 @@ details.more[open]{padding-bottom:.6rem}
 </footer>
 <div class="toast" id="toast"></div>
 
-<script id="qready-status">window.SITE_VERSION=/*VER-START*/"0.15.0"/*VER-END*/;window.SITE_STATUS=/*STATUS-START*/{}/*STATUS-END*/;</script>
+<script id="qready-status">window.SITE_VERSION=/*VER-START*/"0.15.1"/*VER-END*/;window.SITE_STATUS=/*STATUS-START*/{}/*STATUS-END*/;</script>
 <script id="qready-data">
 /* Content data, edited by hand and by the weekly update pipeline (scripts/update).
    Keep valid JSON between the markers. Plain text only, no HTML. */
@@ -2353,10 +2353,32 @@ spec:
     algorithm: ECDSA
     size: 384
     rotationPolicy: Always   # new key on every renewal`)}
-${code('PowerShell (Posh-ACME)',`
-Install-Module Posh-ACME -Scope CurrentUser
-New-PACertificate app.example.com -AcceptTOS -Contact admin@example.com -CertKeyLength ec-384
-Submit-Renewal -AllOrders     # schedule this as a daily task`)}
+${code('PowerShell (Posh-ACME, Windows)',`
+# Run elevated. Create the order with the same account that will run the renewal task:
+# the DNS plugin credentials are stored encrypted for that account.
+Install-Module Posh-ACME -Scope AllUsers
+Set-PAServer LE_PROD
+
+$order = @{
+    Domain        = 'app.example.com'
+    AcceptTOS     = $true
+    Contact       = 'admin@example.com'
+    CertKeyLength = 'ec-384'          # P-384 instead of the default
+    AlwaysNewKey  = $true             # new key on every renewal
+    Install       = $true             # into Cert:\\LocalMachine\\My
+    Plugin        = 'Route53'         # your DNS provider; Get-PAPlugin lists them all
+    PluginArgs    = @{ R53ProfileName = 'acme' }   # Get-PAPlugin Route53 -Guide shows its arguments
+}
+New-PACertificate @order
+
+# Daily renewal: only orders that are due are renewed, following the CA's ARI window where offered
+$cred   = Get-Credential -Message 'Account that runs renewals'
+$action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument '-NoProfile -Command "Submit-Renewal -AllOrders"'
+Register-ScheduledTask -TaskName 'Posh-ACME renewal' -Action $action -RunLevel Highest -Trigger (New-ScheduledTaskTrigger -Daily -At 3am) -User $cred.UserName -Password $cred.GetNetworkCredential().Password
+
+# Check what you have
+Get-PACertificate | Format-List Subject, NotAfter, KeyLength, ARIId
+# Bind it in IIS, RD Gateway and more with the companion Posh-ACME.Deploy module`)}
 <h3 class="sub">Verify</h3>${code('shell',`
 # Key type and expiry of what a server actually serves
 echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/null \\
