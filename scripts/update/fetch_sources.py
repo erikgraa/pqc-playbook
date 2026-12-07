@@ -5,7 +5,7 @@ Standard library only. Writes build/candidates.json:
   {"generated": ISO, "window_days": N, "items": [...], "errors": [...]}
 Items already cited on the page are skipped, so the bot doesn't re-propose them.
 """
-import argparse, datetime as dt, email.utils, html, json, pathlib, re, sys, urllib.request
+import argparse, datetime as dt, email.utils, html, json, os, pathlib, re, sys, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -48,10 +48,10 @@ def parse_date(s):
     return d if d.tzinfo else d.replace(tzinfo=dt.timezone.utc)
 
 
-def fetch(url, timeout=25):
+def fetch(url, timeout=25, headers=None):
     if url.startswith("file://") or pathlib.Path(url).exists():
         return pathlib.Path(url.replace("file://", "")).read_bytes()
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/rss+xml, application/atom+xml, application/xml;q=0.9, */*;q=0.5"})
+    req = urllib.request.Request(url, headers=headers or {"User-Agent": UA, "Accept": "application/rss+xml, application/atom+xml, application/xml;q=0.9, */*;q=0.5"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read(5_000_000)
 
@@ -86,6 +86,34 @@ def parse_feed(raw):
     return out
 
 
+def github_commits(src, since, pages=3):
+    """Commits on a branch since a date, via the GitHub API (commit feeds stop at 20 entries).
+    src: {"type": "github_commits", "repo": "owner/name", "branch": "master"}. Uses GITHUB_TOKEN if set."""
+    if src.get("fixture"):
+        return parse_commits(fetch(src["fixture"]))
+    h = {"User-Agent": UA, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
+    if os.environ.get("GITHUB_TOKEN"):
+        h["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
+    out = []
+    for page in range(1, pages + 1):
+        q = urllib.parse.urlencode({"sha": src.get("branch", "master"), "since": since.isoformat(timespec="seconds"), "per_page": 100, "page": page})
+        batch = parse_commits(fetch(f"https://api.github.com/repos/{src['repo']}/commits?{q}", headers=h))
+        out += batch
+        if len(batch) < 100:
+            break
+    return out
+
+
+def parse_commits(raw):
+    out = []
+    for c in json.loads(raw):
+        msg = (c.get("commit", {}).get("message") or "").strip()
+        first, _, rest = msg.partition("\n")
+        who = c.get("commit", {}).get("committer") or c.get("commit", {}).get("author") or {}
+        out.append({"title": clean(first, 200), "url": c.get("html_url", ""), "date": who.get("date"), "summary": clean(rest)})
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sources", default=str(pathlib.Path(__file__).with_name("sources.json")))
@@ -105,18 +133,26 @@ def main():
     items, errors = [], []
     for src in cfg["sources"]:
         try:
-            entries = parse_feed(fetch(src["url"]))
+            if src.get("type") == "github_commits":
+                entries = github_commits(src, since)
+            else:
+                entries = parse_feed(fetch(src["url"]))
         except Exception as e:  # noqa: BLE001 - one broken feed must not stop the run
-            errors.append({"source": src["name"], "url": src["url"], "error": f"{type(e).__name__}: {e}"[:200]})
+            errors.append({"source": src["name"], "url": src.get("url") or src.get("repo", ""), "error": f"{type(e).__name__}: {e}"[:200]})
             continue
+        src_kw = re.compile(src["keywords"], re.I) if src.get("keywords") else kw
+        kept = 0
         for en in entries:
             d = parse_date(en["date"])
             if not d or d < since or d > now + dt.timedelta(days=1):
                 continue
             if not en["url"].startswith("https://") or en["url"].rstrip("/") in seen:
                 continue
-            if src.get("filter", True) and not kw.search(en["title"] + " " + en["summary"]):
+            if src.get("filter", True) and not src_kw.search(en["title"] + " " + en["summary"]):
                 continue
+            if kept >= src.get("max_items", 25):
+                break
+            kept += 1
             seen.add(en["url"].rstrip("/"))
             items.append({**en, "date": d.date().isoformat(), "source": src["name"], "kind": src.get("kind", "other")})
 

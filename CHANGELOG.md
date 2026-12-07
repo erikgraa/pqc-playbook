@@ -6,6 +6,17 @@ Weekly content updates (briefings, vendor and timeline edits) don't bump the ver
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-07
+
+### Added
+
+- 🔎 **Config drift check** (`drift-check.yml`, weekly and on pull requests that touch the page). It reads every algorithm the playbooks put in a config (SSH `KexAlgorithms`, `HostKeyAlgorithms`, `PubkeyAcceptedAlgorithms`, `Ciphers`, `MACs`; TLS groups for nginx, Apache and HAProxy) and checks them against the latest OpenSSH and OpenSSL in `alpine:edge`. TLS groups are tested with a real handshake. It reports names that are missing, names listed as upcoming that have now shipped, and new post-quantum names the page doesn't cover, in one issue that is updated only when the findings change. Settings live in `scripts/check/drift.json`.
+- 🌱 **Development-tree sources** for the weekly pipeline: OpenSSH and OpenSSL commits, read through the GitHub API with tight keyword filters. Changes like OpenSSH's new P‑384 default now surface before a release, and the model is told to label them as development-tree changes and to propose a playbook suggestion when they affect a config.
+
+### Changed
+
+- Sources in `sources.json` can set their own `keywords` and `max_items`.
+
 ## [0.15.3] - 2026-12-07
 
 ### Fixed

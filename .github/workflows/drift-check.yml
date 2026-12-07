@@ -1,0 +1,75 @@
+name: Config drift check
+
+# Checks that every algorithm the playbooks put in a config (SSH KexAlgorithms, HostKeyAlgorithms,
+# Ciphers, MACs; OpenSSL TLS groups for nginx, Apache, HAProxy) still exists in the latest OpenSSH and
+# OpenSSL, using alpine:edge, which tracks upstream releases. TLS groups are tested with a real
+# loopback handshake. Also reports names listed as upcoming that have now shipped, and new
+# post-quantum names the page doesn't mention. Settings: scripts/check/drift.json.
+#
+# Scheduled and manual runs open one issue (or comment on it when the findings change).
+# Pull requests that touch the page get the report in the job summary and a warning, never a failure.
+on:
+  schedule:
+    - cron: "41 6 * * 1"   # Mondays 06:41 UTC, after the weekly update
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - index.html
+      - scripts/check/**
+      - .github/workflows/drift-check.yml
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: drift-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unit tests
+        run: python3 -m unittest discover -s scripts/check
+
+      - name: Check against the latest OpenSSH and OpenSSL
+        id: drift
+        run: |
+          docker run --rm -v "$PWD:/w" -w /w alpine:edge sh -euc '
+            apk add -q --no-cache openssh-client openssl python3 >/dev/null
+            python3 scripts/check/drift.py --report build/drift.md --json build/drift.json'
+          cat build/drift.md >> "$GITHUB_STEP_SUMMARY"
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          r = json.load(open("build/drift.json"))
+          print(f"drift={str(r['drift']).lower()}")
+          print(f"missing={len(r['missing'])}")
+          PY
+
+      - name: Warn on the pull request
+        if: github.event_name == 'pull_request' && steps.drift.outputs.missing != '0'
+        run: echo "::warning title=Config drift::${{ steps.drift.outputs.missing }} algorithm name(s) on the page are unknown to the latest OpenSSH/OpenSSL. See the job summary."
+
+      - name: Open or update the drift issue
+        if: github.event_name != 'pull_request' && steps.drift.outputs.drift == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          title="Config drift: playbook algorithms vs latest OpenSSH/OpenSSL"
+          n=$(gh issue list --state open --search "\"$title\" in:title" --json number,title \
+                -q "map(select(.title == \"$title\")) | .[0].number // empty")
+          if [ -z "$n" ]; then
+            gh issue create --title "$title" --body-file build/drift.md
+          else
+            last=$(gh issue view "$n" --json body,comments -q 'if (.comments | length) > 0 then .comments[-1].body else .body end')
+            if [ "$last" != "$(cat build/drift.md)" ]; then
+              gh issue comment "$n" --body-file build/drift.md
+            else
+              echo "Findings unchanged since the last report on #$n."
+            fi
+          fi
