@@ -6,6 +6,23 @@ Weekly content updates (briefings, vendor and timeline edits) don't bump the ver
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-07
+
+### Changed
+
+- 🧭 **Easier to find your way**: the full page is about a third shorter (18.7 → 12.9 screens on desktop, 40 → 24 on phones), and nothing was removed.
+  - **"What brings you here?"**: four starting points under the key numbers: servers → Harden, certificates → PKI, leadership → Brief view, news → This week.
+  - **Folded depth**: in playbooks, Ansible/PowerShell rollouts, the HTTP API and Terraform add‑ons, "Why P‑384" and "Coming next" are collapsible sections. The config and verify steps stay open.
+  - **Compact vendor radar**: 6 vendors with "Show all", and 2 points per card with "Show all points". Searching or filtering shows everything.
+  - **Compact news**: two lines per item, with "Read more" for the full text and sources. On phones, "Our read" shows 2 points with "Show all".
+  - **Reference area**: Algorithms and byte costs moved to a collapsed "Reference" section at the end. Nav links and `#algos` / `#sizes` links open it automatically.
+  - **Timeline on phones**: milestone titles only, tap to expand.
+- 🔎 **Quick finder**: press <kbd>Ctrl</kbd>+<kbd>K</kbd> or <kbd>/</kbd>, or use the search button, to jump to any section, playbook, playbook step or vendor (try `nginx`, `vault`, `acme`, `p-256`).
+
+### Fixed
+
+- ♿ Footer heading level, and larger touch targets for the new expand buttons.
+
 ## [0.14.0] - 2026-12-07
 
 ### Added

@@ -20,6 +20,7 @@
 - **Risk & deadlines**: Mosca calculator, timeline, and NIST / NSA / EU / UK / Chrome dates.
 - **Playbooks**: SSH, Windows sshd, Git, NGINX, Apache, Caddy, HAProxy, IPsec, Cisco IOS XE, RHEL, plus PKI (Chrome P-256 check, certificate automation with ACME, ML-DSA lab CA, ADCS, EJBCA, HashiCorp Vault). Each one has a Transition/Strict toggle and a verify command.
 - **Vendor radar** and an exportable **migration checklist**.
+- **Find anything**: press `Ctrl+K` or `/` to jump to a section, playbook or vendor.
 - **Brief view** for leadership: a vendor-neutral, non-technical summary with three moves and questions to ask your team and suppliers. Switch with **Brief** in the nav, or link `?view=brief`. **Present** shows it as full-screen slides for a meeting.
 
 <p align="center"><img src="docs/playbooks-light.webp" alt="Hardening playbooks in light mode" width="72%">&nbsp;&nbsp;<img src="docs/mobile.webp" alt="Mobile view" width="22%"></p>
@@ -42,8 +43,8 @@ docker run -d -p 80:80 -p 443:443 -e SITE_ADDRESS=pqc.example.com \
 |---|---|
 | `stable` | Latest full release |
 | `latest` | Newest release, including release candidates |
-| `0.14.0` | A pinned release |
-| `0.14` | Latest `0.14.x` release |
+| `0.15.0` | A pinned release |
+| `0.15` | Latest `0.15.x` release |
 | `edge` | Every push to `main` (and a weekly rebuild for base-image fixes) |
 
 Merging to `main` deploys to GitHub Pages (`pages.yml`). The footer shows the version and a non-linking freshness badge with the last successful weekly check and, when available, the date the content last changed. After eight days without a successful check the badge shows **Not checked lately**; builds without a recorded check show their build date when available.
