@@ -22,6 +22,7 @@ Weekly content updates (briefings, vendor and timeline edits) don't bump the ver
 ### Fixed
 
 - 🔐 The live check no longer says "your connection is post‑quantum". It checks the key exchange, so it now says "your key exchange is post‑quantum", names Cloudflare as the other end, and notes that certificates are still classical and that every site chooses its own key exchange.
+- 🔑 OpenSSH's P‑384 default is described as a development-tree change, not a release (news ribbon and "Our read").
 
 ## [0.15.1] - 2026-12-07
 
