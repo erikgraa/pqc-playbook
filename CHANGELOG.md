@@ -6,6 +6,18 @@ Weekly content updates (briefings, vendor and timeline edits) don't bump the ver
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-07
+
+### Added
+
+- 👔 **Brief view**: a **Brief** switch in the nav turns the page into a short, non‑technical, vendor‑neutral summary for leadership. It shows this week in three sentences (what happened, why it matters, what to do), three moves with owner, effort and cost, the risk calculator, the deadline table, market status at a glance, and questions to ask your team and your suppliers. It hides the algorithms, byte costs, vendor detail and all configs. The full guide stays the default. `?view=brief` gives a shareable link, the page remembers each reader's choice, and links into technical sections switch back to the full guide.
+- 🤖 The weekly pipeline now also writes the three‑sentence summary for the Brief view. It's optional: if a provider leaves it out or gets it wrong, the briefing is still published and the Brief view falls back to the lede.
+- 📰 The ribbon at the top now includes OpenSSH's move to a P‑384 default key.
+
+### Fixed
+
+- 🏷️ `stamp.py` also updates the footer's fallback version text, which still said v0.7.0.
+
 ## [0.9.0] - 2026-12-07
 
 ### Changed
