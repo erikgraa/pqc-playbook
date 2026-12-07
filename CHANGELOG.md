@@ -6,6 +6,17 @@ Weekly content updates (briefings, vendor and timeline edits) don't bump the ver
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-07
+
+### Fixed
+
+- 🔁 **The weekly pipeline no longer re-briefs a week that's already covered.** Briefing items dated on or before the current briefing's end date are dropped, so a run can't replace a fuller briefing with a thinner one for the same days.
+- ♻️ The pipeline also rejects vendor points and timeline text that only repeat what the page already says. The 2027 milestone and the Google card each lost one such duplicate.
+
+### Added
+
+- 📰 This week's briefing now includes the UK NCSC's guidance on building cryptographic agility into PQC migration (3 Dec).
+
 ## [0.11.0] - 2026-12-07
 
 ### Added

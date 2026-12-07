@@ -14,7 +14,7 @@ Every proposal is treated as untrusted: feed text can contain prompt injection.
 Guards: sources must be URLs that were actually fetched this run, all text is
 plain (no markup), enums/lengths/dates are checked, and a human reviews the PR.
 """
-import argparse, copy, datetime as dt, json, os, pathlib, re, sys, urllib.request
+import argparse, copy, datetime as dt, difflib, json, os, pathlib, re, sys, urllib.request
 from urllib.error import HTTPError
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -103,6 +103,8 @@ Rules:
 - Style: concise, neutral, practical. Say what changed and what a practitioner should do. Separate fact from interpretation.
 - Skip marketing, minor bugfix releases, and items not about PQC or the crypto it replaces.
 - Propose a briefing only if at least 2 items are significant; otherwise set briefing to null.
+- current_briefing already covers its from–to dates. Only brief on events after its "to" date; items on or before it are dropped.
+- Don't propose vendor points or timeline text that repeat what the page already says.
 - Vendor updates: only concrete shipped features, dated commitments or status changes. Use existing vendor names exactly."""
 
 
@@ -261,6 +263,17 @@ def call_copilot(cand, data):
         raise CopilotError("Copilot CLI response did not contain valid JSON") from None
 
 
+def near_dup(new, existing, threshold=0.6):
+    """True if `new` mostly repeats a sentence already in `existing` (a string or a list of strings)."""
+    texts = existing if isinstance(existing, list) else re.split(r"(?<=[.!?])\s+", existing or "")
+    n = re.sub(r"\W+", " ", new.lower()).strip()
+    for t in texts:
+        o = re.sub(r"\W+", " ", t.lower()).strip()
+        if o and difflib.SequenceMatcher(None, n, o).ratio() >= threshold:
+            return True
+    return False
+
+
 def apply(prop, cand, data, today):
     """Validate and apply. Returns (applied, rejected) lists of human-readable lines."""
     allowed = {i["url"].rstrip("/"): i for i in cand["items"]}
@@ -271,6 +284,7 @@ def apply(prop, cand, data, today):
         return isinstance(u, str) and u.rstrip("/") in allowed
 
     b = prop.get("briefing")
+    covered = (data.get("news") or {}).get("to")
     if b:
         try:
             items = []
@@ -280,6 +294,8 @@ def apply(prop, cand, data, today):
                     if not srcs:
                         raise ValueError("cites no URL fetched this run")
                     d = dt.date.fromisoformat(it["date"])
+                    if covered and d.isoformat() <= covered:
+                        raise ValueError(f"already covered by the current briefing (up to {covered})")
                     if not (dt.date.fromisoformat(lo) - dt.timedelta(days=2) <= d <= dt.date.fromisoformat(hi)):
                         raise ValueError(f"date {d} outside window")
                     if it["tag"] not in TAGS:
@@ -332,7 +348,7 @@ def apply(prop, cand, data, today):
                     raise ValueError("unknown vendor")
                 if act == "add_point":
                     p = plain(u["value"], 200)
-                    if p in v["points"]:
+                    if p in v["points"] or near_dup(p, v["points"], 0.75):
                         raise ValueError("duplicate point")
                     v["points"].append(p)
                 elif act == "set_status":
@@ -355,7 +371,10 @@ def apply(prop, cand, data, today):
             row = years.get(int(t["year"]))
             if not row:
                 raise ValueError("no milestone for that year (add new years by hand)")
-            row["detail"] = row["detail"].rstrip() + " " + plain(t["append_text"], 300)
+            add = plain(t["append_text"], 300)
+            if near_dup(add, row["detail"]):
+                raise ValueError("repeats what the milestone already says")
+            row["detail"] = row["detail"].rstrip() + " " + add
             applied.append(f"Timeline **{t['year']}**: appended “{t['append_text']}” ([source]({t['source_url']}))")
         except (KeyError, TypeError, ValueError) as e:
             rejected.append(f"Timeline update for {t.get('year', '?')} rejected: {e}")
