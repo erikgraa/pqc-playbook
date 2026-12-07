@@ -2353,10 +2353,32 @@ spec:
     algorithm: ECDSA
     size: 384
     rotationPolicy: Always   # new key on every renewal`)}
-${code('PowerShell (Posh-ACME)',`
-Install-Module Posh-ACME -Scope CurrentUser
-New-PACertificate app.example.com -AcceptTOS -Contact admin@example.com -CertKeyLength ec-384
-Submit-Renewal -AllOrders     # schedule this as a daily task`)}
+${code('PowerShell (Posh-ACME, Windows)',`
+# Run elevated. Create the order with the same account that will run the renewal task:
+# the DNS plugin credentials are stored encrypted for that account.
+Install-Module Posh-ACME -Scope AllUsers
+Set-PAServer LE_PROD
+
+$order = @{
+    Domain        = 'app.example.com'
+    AcceptTOS     = $true
+    Contact       = 'admin@example.com'
+    CertKeyLength = 'ec-384'          # P-384 instead of the default
+    AlwaysNewKey  = $true             # new key on every renewal
+    Install       = $true             # into Cert:\\LocalMachine\\My
+    Plugin        = 'Route53'         # your DNS provider; Get-PAPlugin lists them all
+    PluginArgs    = @{ R53ProfileName = 'acme' }   # Get-PAPlugin Route53 -Guide shows its arguments
+}
+New-PACertificate @order
+
+# Daily renewal: only orders that are due are renewed, following the CA's ARI window where offered
+$cred   = Get-Credential -Message 'Account that runs renewals'
+$action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument '-NoProfile -Command "Submit-Renewal -AllOrders"'
+Register-ScheduledTask -TaskName 'Posh-ACME renewal' -Action $action -RunLevel Highest -Trigger (New-ScheduledTaskTrigger -Daily -At 3am) -User $cred.UserName -Password $cred.GetNetworkCredential().Password
+
+# Check what you have
+Get-PACertificate | Format-List Subject, NotAfter, KeyLength, ARIId
+# Bind it in IIS, RD Gateway and more with the companion Posh-ACME.Deploy module`)}
 <h3 class="sub">Verify</h3>${code('shell',`
 # Key type and expiry of what a server actually serves
 echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/null \\

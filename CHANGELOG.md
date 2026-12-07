@@ -17,6 +17,8 @@ Weekly content updates (briefings, vendor and timeline edits) don't bump the ver
   - **Compact news**: two lines per item, with "Read more" for the full text and sources. On phones, "Our read" shows 2 points with "Show all".
   - **Reference area**: Algorithms and byte costs moved to a collapsed "Reference" section at the end. Nav links and `#algos` / `#sizes` links open it automatically.
   - **Timeline on phones**: milestone titles only, tap to expand.
+- 🪟 **Posh-ACME on Windows** in the Automation (ACME) playbook: P‑384 keys, a new key on each renewal, install into the Windows certificate store, DNS validation, and a daily renewal task that follows ARI.
+- 📘 README reworked around who it's for, with new screenshots (home, playbook, phone, Brief view).
 - 🔎 **Quick finder**: press <kbd>Ctrl</kbd>+<kbd>K</kbd> or <kbd>/</kbd>, or use the search button, to jump to any section, playbook, playbook step or vendor (try `nginx`, `vault`, `acme`, `p-256`).
 
 ### Fixed
