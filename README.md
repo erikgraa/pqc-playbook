@@ -44,7 +44,7 @@ docker run -d -p 80:80 -p 443:443 -e SITE_ADDRESS=pqc.example.com \
 |---|---|
 | `stable` | Latest full release |
 | `latest` | Newest release, including release candidates |
-| `0.15.1` | A pinned release |
+| `0.16.0` | A pinned release |
 | `0.15` | Latest `0.15.x` release |
 | `edge` | Every push to `main` (and a weekly rebuild for base-image fixes) |
 
@@ -68,6 +68,8 @@ Every Monday, `weekly-update.yml` fetches PQC news from the feeds in [`scripts/u
 - Text that repeats what the page already says is rejected.
 - Anything that fails validation is listed in the PR instead of applied.
 
+The feeds include OpenSSH's and OpenSSL's development trees (commits, read through the GitHub API), so changes to defaults and new algorithms show up before a release. Those become playbook suggestions in the PR; the pipeline never edits configs itself.
+
 If the provider fails, you still get a digest PR. To backfill after adding a key, run the workflow by hand with `days: 28`.
 
 **Cadence** (repository variable `BRIEFING_CADENCE`):
@@ -76,6 +78,16 @@ If the provider fails, you still get a digest PR. To backfill after adding a key
 |---|---|
 | `weekly` (default) | A briefing every Monday, plus the previous month's highlights on the first run of each month |
 | `monthly` | One PR on the first Monday of each month with the previous month's highlights; the page opens on Month |
+
+## Config drift check
+
+Every Monday, `drift-check.yml` reads every algorithm the playbooks put in a config and checks it against the latest OpenSSH and OpenSSL (`alpine:edge`), with a real TLS handshake for each group. It opens one issue, updated only when the findings change, listing:
+
+- **Missing:** names on the page the tools don't know (a typo, rename or removal).
+- **Now shipped:** names listed as `upcoming` in [`scripts/check/drift.json`](scripts/check/drift.json) that have been released.
+- **New:** post-quantum names the tools offer that the page doesn't mention. Add them to the page, or to `acknowledged`.
+
+Pull requests that touch the page get the same report in the job summary, as a warning only. Run it locally with `python3 scripts/check/drift.py` (ssh and openssl on PATH).
 
 ## Setup checklist
 
