@@ -1012,179 +1012,90 @@ details.more[open]{padding-bottom:.6rem}
 /* Content data, edited by hand and by the weekly update pipeline (scripts/update).
    Keep valid JSON between the markers. Plain text only, no HTML. */
 window.QREADY_DATA = /*DATA-START*/{
- "updated": "2026-12-06",
+ "updated": "2026-12-14",
  "news": {
-  "from": "2026-11-30",
-  "to": "2026-12-06",
-  "headline": "The week PQC got urgent",
-  "ribbon": "NSA: migrate now · Chrome distrusts P‑256 CAs · OpenSSH moves to P‑384",
-  "lede": "In six days, AI‑assisted cryptanalysis pushed the NSA, Chrome, Cloudflare, and the frontier AI labs to bring their dates forward. Below is what was announced, and what it means for your plan.",
+  "from": "2026-12-07",
+  "to": "2026-12-14",
+  "headline": "AWS KMS ML-KEM and P-256 CA deadline",
+  "ribbon": "Browsers reject P-256 CA keys Mar 2027; AWS KMS adds ML-KEM",
+  "lede": "Two vendor posts gave practitioners concrete migration steps this week. Development-tree changes in OpenSSH and OpenSSL show where defaults are heading, but they are commits, not releases.",
   "items": [
    {
-    "date": "2026-11-30",
-    "title": "Anthropic publishes four lattice papers",
-    "tag": "calm",
-    "tagLabel": "theoretical",
-    "body": "The papers describe a quantum algorithm, found with help from an unreleased Claude model, that is asymptotically faster on some module‑lattice problems behind ML‑KEM and ML‑DSA. At the real parameter sets it is far slower than known attacks. A 21‑member Cryptography Incident Review Group judged it nowhere near a break of the NIST standards.",
-    "sources": [
-     {
-      "label": "Tenable FAQ",
-      "url": "https://www.tenable.com/blog/anthropics-lattice-cryptography-papers-what-they-mean-for-post-quantum-security"
-     }
-    ]
-   },
-   {
-    "date": "2026-12-01",
-    "title": "UK NCSC: advice unchanged",
-    "tag": "calm",
-    "tagLabel": "reassurance",
-    "body": "The NCSC said the research does not threaten deployed ML‑KEM and ML‑DSA, and that organisations should keep migrating on the existing 2028 / 2031 / 2035 timeline.",
-    "sources": [
-     {
-      "label": "NCSC statement",
-      "url": "https://www.ncsc.gov.uk/sites/default/files/2026-12/NCSC-statement-on-recent-post-quantum-cryptography-research.pdf"
-     }
-    ]
-   },
-   {
-    "date": "2026-12-02",
-    "title": "NSA: \"immediately accelerate\" PQC migration for national security systems",
+    "date": "2026-12-07",
+    "title": "AWS KMS supports ML-KEM keys to replace RSA encryption",
     "tag": "act",
-    "tagLabel": "action",
-    "body": "The NSA cited undisclosed discoveries by frontier AI companies that affect some cryptography in use today. Its advisory Immediate Actions to Push Toward Post‑Quantum asks NSS owners to inventory, require CNSA 2.0 in every purchase, move to TLS 1.3, and reissue certificates on deprecated algorithms. A joint ONCD / NSA / CISA statement says the threat is not immediate or widespread. Nine companies, including Amazon, Apple, Google, Meta, Microsoft, and OpenAI, publicly backed the call to adopt NIST PQC. The NCSC urged high‑value systems to finish their priority actions by 1 Jan 2031.",
+    "tagLabel": "release",
+    "body": "AWS says AWS KMS now supports ML-KEM keys. Its security blog post shows how to use them in place of RSA keys when encrypting data keys and other secrets.",
     "sources": [
      {
-      "label": "The Hacker News",
-      "url": "https://thehackernews.com/2026/12/nsa-urges-immediate-post-quantum.html"
+      "label": "AWS Security blog",
+      "url": "https://aws.amazon.com/blogs/security/using-ml-kem-keys-in-aws-kms-to-replace-rsa-encryption/"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-07",
+    "title": "OpenSSH development tree enables ssh-mldsa87-p384 by default",
+    "tag": "info",
+    "tagLabel": "dev tree",
+    "body": "A commit in the OpenSSH development tree enables ssh-mldsa87-p384 in the default proposal, preferenced after ssh-mldsa44-ed25519. A later commit adds it to the allowed CA signature algorithms. These changes are expected in a future release and are not shipped yet.",
+    "sources": [
+     {
+      "label": "OpenSSH commit: default proposal",
+      "url": "https://github.com/openssh/openssh-portable/commit/acb35033def774efcce941b470adba3a8aed7bda"
      },
      {
-      "label": "Industry statement",
-      "url": "https://www.anthropic.com/news/joint-statement-post-quantum-cryptography"
+      "label": "OpenSSH commit: CA signature algorithms",
+      "url": "https://github.com/openssh/openssh-portable/commit/b99a212a5767db0e72a74904006e5dfb31fc8db8"
      }
     ]
    },
    {
-    "date": "2026-12-03",
-    "title": "Chrome will distrust ECDSA P‑256 CA keys on 15 March 2027",
+    "date": "2026-12-08",
+    "title": "OpenSSL development tree adds TLS support for MLKEM1024X448",
+    "tag": "info",
+    "tagLabel": "dev tree",
+    "body": "The OpenSSL development tree merged TLS support for MLKEM1024X448, a hybrid KEM newly registered by IANA. The old name X448MLKEM1024 remains supported, and the hybrid is not initially slated to be marked FIPS approved.",
+    "sources": [
+     {
+      "label": "OpenSSL commit",
+      "url": "https://github.com/openssl/openssl/commit/18d04d527e0b91a00d84ac7a323160ccc937984a"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-11",
+    "title": "Cloudflare cites March 2027 browser cutoff for P-256 CA keys",
     "tag": "act",
     "tagLabel": "deadline",
-    "body": "Sites whose chain includes a P‑256 CA key will get a full‑page warning. Google also urges operators to move their own server keys off P‑256 and to enable hybrid ML‑KEM.",
+    "body": "Cloudflare states that browsers will start rejecting P-256 CA keys starting in March 2027. It describes how it is upgrading domain cryptography and steps customers can take.",
     "sources": [
      {
-      "label": "Google",
-      "url": "https://blog.google/security/keeping-https-connections-safe-in-chrome/"
-     }
-    ]
-   },
-   {
-    "date": "2026-12-03",
-    "title": "Cloudflare moves its \"fully post‑quantum\" target from 2029 to 2027",
-    "tag": "info",
-    "tagLabel": "industry",
-    "body": "Milestones: PQ Merkle Tree Certificates in Q1, PQ JWT / TLS / SSH interfaces in Q2, and every product plus its critical vendors by the end of 2027. 73% of human traffic to Cloudflare already uses PQ key exchange.",
-    "sources": [
-     {
-      "label": "Cloudflare",
-      "url": "https://blog.cloudflare.com/project-quantum-leap/"
-     }
-    ]
-   },
-   {
-    "date": "2026-12-03",
-    "title": "OpenSSH moves its default key from Ed25519 to ECDSA P‑384",
-    "tag": "act",
-    "tagLabel": "tooling",
-    "body": "In OpenSSH's development tree (after 10.6p2), ssh-keygen now creates ECDSA P‑384 keys by default instead of Ed25519. The signature order puts the ssh‑mldsa44‑ed25519 hybrid first, then P‑384. A second hybrid, ssh‑mldsa87‑p384 (ML‑DSA‑87, the CNSA 2.0 level), landed on 4–5 December but is not enabled by default yet. Ed25519 is not deprecated, and existing keys keep working.",
-    "sources": [
-     {
-      "label": "OpenSSH commit (P‑384)",
-      "url": "https://github.com/openssh/openssh-portable/commit/5b63da24d393ec5f08ec4371e09b692fc86587a8"
-     },
-     {
-      "label": "OpenSSH commit (signature order)",
-      "url": "https://marc.info/?l=openbsd-cvs&m=179629067868097&w=2"
-     },
-     {
-      "label": "OpenSSH commit (ML‑DSA‑87)",
-      "url": "https://github.com/openssh/openssh-portable/commit/fc6f265302adcbf88c5b4273e9cc9f4e5f81ab94"
-     },
-     {
-      "label": "OpenBSD Journal",
-      "url": "https://www.undeadly.org/cgi?action=article;sid=20261205121940"
-     }
-    ]
-   },
-   {
-    "date": "2026-12-03",
-    "title": "UK NCSC: build cryptographic agility into your migration",
-    "tag": "info",
-    "tagLabel": "guidance",
-    "body": "The NCSC says PQC migration should also make organisations crypto‑agile: able to adopt new algorithms and retire weak ones without disrupting operations. It recommends mapping where algorithms and protocols are used, preferring standard protocols that negotiate algorithms and libraries that can be updated, and weighing how configurable a cloud provider's cryptography is. It calls this a series of small steps, not a quick fix.",
-    "sources": [
-     {
-      "label": "NCSC blog",
-      "url": "https://www.ncsc.gov.uk/blogs/cryptographic-agility-part-of-your-pqc-migration"
-     }
-    ]
-   },
-   {
-    "date": "2026-12-04",
-    "title": "NIST \"remains confident\" in ML‑KEM / ML‑DSA",
-    "tag": "info",
-    "tagLabel": "standards",
-    "body": "NIST reviewed the lattice papers and stands by its standards. It is also preparing a more aggressive deprecation timeline for quantum‑vulnerable algorithms.",
-    "sources": [
-     {
-      "label": "CyberScoop",
-      "url": "https://cyberscoop.com/nist-post-quantum-encryption-standards-deprecation-timeline/"
-     }
-    ]
-   },
-   {
-    "date": "2026-12-05",
-    "title": "Anthropic & OpenAI: weaknesses found in some classical crypto",
-    "tag": "act",
-    "tagLabel": "signal",
-    "body": "While testing unreleased models, both labs separately found weaknesses in some of the mathematics behind internet cryptography. These are the discoveries the government referred to. NIST PQC is unaffected, and neither lab is publishing details. Both are moving their own migrations up to the first half of 2027.",
-    "sources": [
-     {
-      "label": "Joint statement",
-      "url": "https://www.anthropic.com/news/joint-statement-cryptography"
+      "label": "Cloudflare blog",
+      "url": "https://blog.cloudflare.com/pq-your-domain/"
      }
     ]
    }
   ],
   "take": [
    {
-    "lead": "Two stories got mixed up.",
-    "text": "The lattice papers are theoretical and are no reason to doubt ML‑KEM or ML‑DSA. The undisclosed weaknesses in classical crypto are what moved the NSA, Chrome, and Cloudflare."
+    "lead": "Check CA key types.",
+    "text": "If your web PKI uses P-256 CA keys, plan for the March 2027 browser cutoff Cloudflare cites."
    },
    {
-    "lead": "Treat 256‑bit ECC as the first thing to retire.",
-    "text": "Nobody has said which algorithms are affected. But Chrome singled out P‑256, and the NSA's inventory list names curves outside CNSA (P‑256, Ed25519). Some experts infer that X25519 and Ed25519 are weaker too. That is an inference, not a confirmed fact. OpenSSH has already acted: its development tree now defaults to P‑384 rather than Ed25519."
+    "lead": "Review RSA key wrapping.",
+    "text": "Applications that encrypt secrets with RSA keys in AWS KMS can evaluate ML-KEM keys as an alternative."
    },
    {
-    "lead": "Hybrid key exchange is still the right first move.",
-    "text": "X25519MLKEM768 stays secure as long as ML‑KEM holds, so step 1 hasn't changed. It has only become more urgent."
-   },
-   {
-    "lead": "PKI moved from \"later\" to \"now\".",
-    "text": "Chrome's deadline is a hard date. Audit your CA chains this month, and prefer RSA‑3072, P‑384, or ML‑DSA for anything new."
-   },
-   {
-    "lead": "Plan against 2027, not 2030 or 2035.",
-    "text": "The regulatory dates for most organisations haven't moved yet. But the industry leaders now target 2027, and NIST is signalling a faster schedule."
-   },
-   {
-    "lead": "Don't panic.",
-    "text": "No one has published a break of RSA‑2048 or ECC. Officials say the threat is not immediate or widespread, and the NCSC still advises a measured approach for most systems."
+    "lead": "Test upcoming SSH and TLS defaults.",
+    "text": "Try the OpenSSH and OpenSSL development-tree changes in a lab, and do not rely on them in production until they ship in a release."
    }
   ],
-  "takeNote": "Points 2–5 are this guide's interpretation of public statements. They are not official guidance. The details of the classical‑crypto findings have not been published.",
+  "takeNote": "The take points are interpretation, not official guidance from the vendors or projects cited.",
   "brief": {
-   "situation": "US security agencies, major browsers and large tech companies brought their post‑quantum plans forward this week, after reports that AI‑assisted research found weaknesses in some of the maths behind today's encryption.",
-   "why": "Encrypted data can be recorded now and read later. Several large tech companies now aim to finish their own migrations in 2027, well ahead of the official 2030–2035 deadlines.",
-   "action": "Ask for an encryption inventory and a migration plan this quarter, switch on post‑quantum key exchange where it's already available, and check public website certificates before Chrome's March 2027 cutoff."
+   "situation": "A cloud provider added quantum-resistant key support, and a major network provider warned of a March 2027 browser cutoff for certain certificate keys.",
+   "why": "Certificate and key-management choices made now may need to change within months.",
+   "action": "Ask for an inventory of certificate authority key types and of services that encrypt secrets with RSA, with a plan for each."
   }
  },
  "timeline": [
@@ -1233,7 +1144,7 @@ window.QREADY_DATA = /*DATA-START*/{
   {
    "year": 2027,
    "title": "Chrome P‑256 cutoff · CNSA 2.0",
-   "detail": "March 15: Chrome stops trusting ECDSA P‑256 CA keys. From January, new national security system acquisitions must be CNSA 2.0 compliant. Cloudflare, Anthropic, and OpenAI target full PQ migration during 2027, the labs in the first half. HQC and FN‑DSA standards are expected around this time. The same day, public TLS certificates are limited to 100 days (CA/Browser Forum), on the way to 47 days in 2029.",
+   "detail": "March 15: Chrome stops trusting ECDSA P‑256 CA keys. From January, new national security system acquisitions must be CNSA 2.0 compliant. Cloudflare, Anthropic, and OpenAI target full PQ migration during 2027, the labs in the first half. HQC and FN‑DSA standards are expected around this time. The same day, public TLS certificates are limited to 100 days (CA/Browser Forum), on the way to 47 days in 2029. Cloudflare states browsers will start rejecting P-256 CA keys starting in March 2027.",
    "kind": "reg"
   },
   {
@@ -1277,7 +1188,8 @@ window.QREADY_DATA = /*DATA-START*/{
     "Hybrid X25519MLKEM768 on by default at the edge, free on all plans",
     "Dec 2026: \"fully post‑quantum\" target pulled from 2029 to 2027",
     "PQ Merkle Tree Certificates Q1 2027; PQ TLS/SSH/JWT interfaces Q2 2027",
-    "PQ to origins (private CA), Tunnel, Zero Trust / IPsec"
+    "PQ to origins (private CA), Tunnel, Zero Trust / IPsec",
+    "Cloudflare states browsers will start rejecting P-256 CA keys in March 2027 and describes how it is upgrading domain cryptography."
    ],
    "note": "73% of human traffic to Cloudflare already uses PQ key exchange. Authentication is still classical, and that is what the 2027 push fixes. The live check at the top of this page uses their trace endpoint."
   },
@@ -1327,7 +1239,8 @@ window.QREADY_DATA = /*DATA-START*/{
    "points": [
     "Hybrid ML‑KEM TLS on KMS, ACM, and Secrets Manager endpoints",
     "KMS ML‑DSA signing keys",
-    "s2n‑tls and AWS‑LC (FIPS‑validated ML‑KEM)"
+    "s2n‑tls and AWS‑LC (FIPS‑validated ML‑KEM)",
+    "AWS KMS supports ML-KEM keys, which can replace RSA keys for encrypting data keys and other secrets."
    ],
    "note": "AWS‑LC was among the first FIPS 140‑3 validated modules to include ML‑KEM."
   },
@@ -1465,6 +1378,182 @@ window.QREADY_DATA = /*DATA-START*/{
     "Quantum Safe Explorer / Remediator tooling"
    ],
    "note": "IBM researchers co‑designed two of the three algorithms NIST finalised in 2024."
+  }
+ ],
+ "newsArchive": [
+  {
+   "from": "2026-11-30",
+   "to": "2026-12-06",
+   "headline": "The week PQC got urgent",
+   "ribbon": "NSA: migrate now · Chrome distrusts P‑256 CAs · OpenSSH moves to P‑384",
+   "lede": "In six days, AI‑assisted cryptanalysis pushed the NSA, Chrome, Cloudflare, and the frontier AI labs to bring their dates forward. Below is what was announced, and what it means for your plan.",
+   "items": [
+    {
+     "date": "2026-11-30",
+     "title": "Anthropic publishes four lattice papers",
+     "tag": "calm",
+     "tagLabel": "theoretical",
+     "body": "The papers describe a quantum algorithm, found with help from an unreleased Claude model, that is asymptotically faster on some module‑lattice problems behind ML‑KEM and ML‑DSA. At the real parameter sets it is far slower than known attacks. A 21‑member Cryptography Incident Review Group judged it nowhere near a break of the NIST standards.",
+     "sources": [
+      {
+       "label": "Tenable FAQ",
+       "url": "https://www.tenable.com/blog/anthropics-lattice-cryptography-papers-what-they-mean-for-post-quantum-security"
+      }
+     ]
+    },
+    {
+     "date": "2026-12-01",
+     "title": "UK NCSC: advice unchanged",
+     "tag": "calm",
+     "tagLabel": "reassurance",
+     "body": "The NCSC said the research does not threaten deployed ML‑KEM and ML‑DSA, and that organisations should keep migrating on the existing 2028 / 2031 / 2035 timeline.",
+     "sources": [
+      {
+       "label": "NCSC statement",
+       "url": "https://www.ncsc.gov.uk/sites/default/files/2026-12/NCSC-statement-on-recent-post-quantum-cryptography-research.pdf"
+      }
+     ]
+    },
+    {
+     "date": "2026-12-02",
+     "title": "NSA: \"immediately accelerate\" PQC migration for national security systems",
+     "tag": "act",
+     "tagLabel": "action",
+     "body": "The NSA cited undisclosed discoveries by frontier AI companies that affect some cryptography in use today. Its advisory Immediate Actions to Push Toward Post‑Quantum asks NSS owners to inventory, require CNSA 2.0 in every purchase, move to TLS 1.3, and reissue certificates on deprecated algorithms. A joint ONCD / NSA / CISA statement says the threat is not immediate or widespread. Nine companies, including Amazon, Apple, Google, Meta, Microsoft, and OpenAI, publicly backed the call to adopt NIST PQC. The NCSC urged high‑value systems to finish their priority actions by 1 Jan 2031.",
+     "sources": [
+      {
+       "label": "The Hacker News",
+       "url": "https://thehackernews.com/2026/12/nsa-urges-immediate-post-quantum.html"
+      },
+      {
+       "label": "Industry statement",
+       "url": "https://www.anthropic.com/news/joint-statement-post-quantum-cryptography"
+      }
+     ]
+    },
+    {
+     "date": "2026-12-03",
+     "title": "Chrome will distrust ECDSA P‑256 CA keys on 15 March 2027",
+     "tag": "act",
+     "tagLabel": "deadline",
+     "body": "Sites whose chain includes a P‑256 CA key will get a full‑page warning. Google also urges operators to move their own server keys off P‑256 and to enable hybrid ML‑KEM.",
+     "sources": [
+      {
+       "label": "Google",
+       "url": "https://blog.google/security/keeping-https-connections-safe-in-chrome/"
+      }
+     ]
+    },
+    {
+     "date": "2026-12-03",
+     "title": "Cloudflare moves its \"fully post‑quantum\" target from 2029 to 2027",
+     "tag": "info",
+     "tagLabel": "industry",
+     "body": "Milestones: PQ Merkle Tree Certificates in Q1, PQ JWT / TLS / SSH interfaces in Q2, and every product plus its critical vendors by the end of 2027. 73% of human traffic to Cloudflare already uses PQ key exchange.",
+     "sources": [
+      {
+       "label": "Cloudflare",
+       "url": "https://blog.cloudflare.com/project-quantum-leap/"
+      }
+     ]
+    },
+    {
+     "date": "2026-12-03",
+     "title": "OpenSSH moves its default key from Ed25519 to ECDSA P‑384",
+     "tag": "act",
+     "tagLabel": "tooling",
+     "body": "In OpenSSH's development tree (after 10.6p2), ssh-keygen now creates ECDSA P‑384 keys by default instead of Ed25519. The signature order puts the ssh‑mldsa44‑ed25519 hybrid first, then P‑384. A second hybrid, ssh‑mldsa87‑p384 (ML‑DSA‑87, the CNSA 2.0 level), landed on 4–5 December but is not enabled by default yet. Ed25519 is not deprecated, and existing keys keep working.",
+     "sources": [
+      {
+       "label": "OpenSSH commit (P‑384)",
+       "url": "https://github.com/openssh/openssh-portable/commit/5b63da24d393ec5f08ec4371e09b692fc86587a8"
+      },
+      {
+       "label": "OpenSSH commit (signature order)",
+       "url": "https://marc.info/?l=openbsd-cvs&m=179629067868097&w=2"
+      },
+      {
+       "label": "OpenSSH commit (ML‑DSA‑87)",
+       "url": "https://github.com/openssh/openssh-portable/commit/fc6f265302adcbf88c5b4273e9cc9f4e5f81ab94"
+      },
+      {
+       "label": "OpenBSD Journal",
+       "url": "https://www.undeadly.org/cgi?action=article;sid=20261205121940"
+      }
+     ]
+    },
+    {
+     "date": "2026-12-03",
+     "title": "UK NCSC: build cryptographic agility into your migration",
+     "tag": "info",
+     "tagLabel": "guidance",
+     "body": "The NCSC says PQC migration should also make organisations crypto‑agile: able to adopt new algorithms and retire weak ones without disrupting operations. It recommends mapping where algorithms and protocols are used, preferring standard protocols that negotiate algorithms and libraries that can be updated, and weighing how configurable a cloud provider's cryptography is. It calls this a series of small steps, not a quick fix.",
+     "sources": [
+      {
+       "label": "NCSC blog",
+       "url": "https://www.ncsc.gov.uk/blogs/cryptographic-agility-part-of-your-pqc-migration"
+      }
+     ]
+    },
+    {
+     "date": "2026-12-04",
+     "title": "NIST \"remains confident\" in ML‑KEM / ML‑DSA",
+     "tag": "info",
+     "tagLabel": "standards",
+     "body": "NIST reviewed the lattice papers and stands by its standards. It is also preparing a more aggressive deprecation timeline for quantum‑vulnerable algorithms.",
+     "sources": [
+      {
+       "label": "CyberScoop",
+       "url": "https://cyberscoop.com/nist-post-quantum-encryption-standards-deprecation-timeline/"
+      }
+     ]
+    },
+    {
+     "date": "2026-12-05",
+     "title": "Anthropic & OpenAI: weaknesses found in some classical crypto",
+     "tag": "act",
+     "tagLabel": "signal",
+     "body": "While testing unreleased models, both labs separately found weaknesses in some of the mathematics behind internet cryptography. These are the discoveries the government referred to. NIST PQC is unaffected, and neither lab is publishing details. Both are moving their own migrations up to the first half of 2027.",
+     "sources": [
+      {
+       "label": "Joint statement",
+       "url": "https://www.anthropic.com/news/joint-statement-cryptography"
+      }
+     ]
+    }
+   ],
+   "take": [
+    {
+     "lead": "Two stories got mixed up.",
+     "text": "The lattice papers are theoretical and are no reason to doubt ML‑KEM or ML‑DSA. The undisclosed weaknesses in classical crypto are what moved the NSA, Chrome, and Cloudflare."
+    },
+    {
+     "lead": "Treat 256‑bit ECC as the first thing to retire.",
+     "text": "Nobody has said which algorithms are affected. But Chrome singled out P‑256, and the NSA's inventory list names curves outside CNSA (P‑256, Ed25519). Some experts infer that X25519 and Ed25519 are weaker too. That is an inference, not a confirmed fact. OpenSSH has already acted: its development tree now defaults to P‑384 rather than Ed25519."
+    },
+    {
+     "lead": "Hybrid key exchange is still the right first move.",
+     "text": "X25519MLKEM768 stays secure as long as ML‑KEM holds, so step 1 hasn't changed. It has only become more urgent."
+    },
+    {
+     "lead": "PKI moved from \"later\" to \"now\".",
+     "text": "Chrome's deadline is a hard date. Audit your CA chains this month, and prefer RSA‑3072, P‑384, or ML‑DSA for anything new."
+    },
+    {
+     "lead": "Plan against 2027, not 2030 or 2035.",
+     "text": "The regulatory dates for most organisations haven't moved yet. But the industry leaders now target 2027, and NIST is signalling a faster schedule."
+    },
+    {
+     "lead": "Don't panic.",
+     "text": "No one has published a break of RSA‑2048 or ECC. Officials say the threat is not immediate or widespread, and the NCSC still advises a measured approach for most systems."
+    }
+   ],
+   "takeNote": "Points 2–5 are this guide's interpretation of public statements. They are not official guidance. The details of the classical‑crypto findings have not been published.",
+   "brief": {
+    "situation": "US security agencies, major browsers and large tech companies brought their post‑quantum plans forward this week, after reports that AI‑assisted research found weaknesses in some of the maths behind today's encryption.",
+    "why": "Encrypted data can be recorded now and read later. Several large tech companies now aim to finish their own migrations in 2027, well ahead of the official 2030–2035 deadlines.",
+    "action": "Ask for an encryption inventory and a migration plan this quarter, switch on post‑quantum key exchange where it's already available, and check public website certificates before Chrome's March 2027 cutoff."
+   }
   }
  ]
 }/*DATA-END*/;
