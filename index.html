@@ -1012,90 +1012,81 @@ details.more[open]{padding-bottom:.6rem}
 /* Content data, edited by hand and by the weekly update pipeline (scripts/update).
    Keep valid JSON between the markers. Plain text only, no HTML. */
 window.QREADY_DATA = /*DATA-START*/{
- "updated": "2026-12-14",
+ "updated": "2026-12-28",
  "news": {
-  "from": "2026-12-07",
-  "to": "2026-12-14",
-  "headline": "AWS KMS ML-KEM and P-256 CA deadline",
-  "ribbon": "Browsers reject P-256 CA keys Mar 2027; AWS KMS adds ML-KEM",
-  "lede": "Two vendor posts gave practitioners concrete migration steps this week. Development-tree changes in OpenSSH and OpenSSL show where defaults are heading, but they are commits, not releases.",
+  "from": "2026-12-21",
+  "to": "2026-12-28",
+  "headline": "OpenSSH tree adds ML-DSA; WhatsApp goes hybrid",
+  "ribbon": "OpenSSH dev tree adds ML-DSA keys; WhatsApp hybrid PQ rollout",
+  "lede": "The OpenSSH development tree gained ML-DSA hybrid key types and matching SSHFP support, and yubikey-agent added post-quantum SSH keys. WhatsApp began rolling out hybrid post-quantum encryption for one-on-one chats.",
   "items": [
    {
-    "date": "2026-12-07",
-    "title": "AWS KMS supports ML-KEM keys to replace RSA encryption",
-    "tag": "act",
+    "date": "2026-12-21",
+    "title": "yubikey-agent v0.2.0 generates post-quantum SSH keys",
+    "tag": "info",
     "tagLabel": "release",
-    "body": "AWS says AWS KMS now supports ML-KEM keys. Its security blog post shows how to use them in place of RSA keys when encrypting data keys and other secrets.",
+    "body": "Filippo Valsorda reports that yubikey-agent v0.2.0 can generate post-quantum SSH keys on current YubiKey 4/5 and upcoming YubiKey 6.",
     "sources": [
      {
-      "label": "AWS Security blog",
-      "url": "https://aws.amazon.com/blogs/security/using-ml-kem-keys-in-aws-kms-to-replace-rsa-encryption/"
+      "label": "Filippo Valsorda",
+      "url": "https://words.filippo.io/yubikey-agent-pqc/"
      }
     ]
    },
    {
-    "date": "2026-12-07",
-    "title": "OpenSSH development tree enables ssh-mldsa87-p384 by default",
+    "date": "2026-12-23",
+    "title": "OpenSSH development tree adds ML-DSA keys and SSHFP support",
     "tag": "info",
-    "tagLabel": "dev tree",
-    "body": "A commit in the OpenSSH development tree enables ssh-mldsa87-p384 in the default proposal, preferenced after ssh-mldsa44-ed25519. A later commit adds it to the allowed CA signature algorithms. These changes are expected in a future release and are not shipped yet.",
+    "tagLabel": "development",
+    "body": "The OpenSSH development tree has a commit adding ML-DSA keys. Another commit adds SSHFP record types for ssh-mldsa44-ed25519 and ssh-mldsa87-p384 keys, citing temporary IANA registrations, and a later commit adds hybrid PQ SSHFP support elsewhere. These are commits in the development tree, not shipped releases; expect them in a future release.",
     "sources": [
      {
-      "label": "OpenSSH commit: default proposal",
-      "url": "https://github.com/openssh/openssh-portable/commit/acb35033def774efcce941b470adba3a8aed7bda"
+      "label": "Add mldsa keys commit",
+      "url": "https://github.com/openssh/openssh-portable/commit/d83324fbb4130852044ba8f78dfd85ea73c19639"
      },
      {
-      "label": "OpenSSH commit: CA signature algorithms",
-      "url": "https://github.com/openssh/openssh-portable/commit/b99a212a5767db0e72a74904006e5dfb31fc8db8"
+      "label": "SSHFP RR types commit",
+      "url": "https://github.com/openssh/openssh-portable/commit/0e79d81f133573541b76c7000c3d8468e8d0466e"
+     },
+     {
+      "label": "Hybrid PQ SSHFP commit",
+      "url": "https://github.com/openssh/openssh-portable/commit/239b74e7686676394d30f735b2842b4163db04cc"
      }
     ]
    },
    {
-    "date": "2026-12-08",
-    "title": "OpenSSL development tree adds TLS support for MLKEM1024X448",
+    "date": "2026-12-23",
+    "title": "WhatsApp begins hybrid post-quantum encryption rollout",
     "tag": "info",
-    "tagLabel": "dev tree",
-    "body": "The OpenSSL development tree merged TLS support for MLKEM1024X448, a hybrid KEM newly registered by IANA. The old name X448MLKEM1024 remains supported, and the hybrid is not initially slated to be marked FIPS approved.",
+    "tagLabel": "release",
+    "body": "WhatsApp has begun rolling out hybrid post-quantum protection for end-to-end encryption of one-on-one chats on mobile and web, per Meta as reported by The Hacker News. It pairs existing encryption with newer methods to address recorded-now-decrypt-later risk.",
     "sources": [
      {
-      "label": "OpenSSL commit",
-      "url": "https://github.com/openssl/openssl/commit/18d04d527e0b91a00d84ac7a323160ccc937984a"
-     }
-    ]
-   },
-   {
-    "date": "2026-12-11",
-    "title": "Cloudflare cites March 2027 browser cutoff for P-256 CA keys",
-    "tag": "act",
-    "tagLabel": "deadline",
-    "body": "Cloudflare states that browsers will start rejecting P-256 CA keys starting in March 2027. It describes how it is upgrading domain cryptography and steps customers can take.",
-    "sources": [
-     {
-      "label": "Cloudflare blog",
-      "url": "https://blog.cloudflare.com/pq-your-domain/"
+      "label": "The Hacker News",
+      "url": "https://thehackernews.com/2026/12/whatsapp-begins-rolling-out-hybrid-post.html"
      }
     ]
    }
   ],
   "take": [
    {
-    "lead": "Check CA key types.",
-    "text": "If your web PKI uses P-256 CA keys, plan for the March 2027 browser cutoff Cloudflare cites."
+    "lead": "SSH:",
+    "text": "Do not change production SSH configuration for the ML-DSA key types yet; wait for a tagged OpenSSH release."
    },
    {
-    "lead": "Review RSA key wrapping.",
-    "text": "Applications that encrypt secrets with RSA keys in AWS KMS can evaluate ML-KEM keys as an alternative."
+    "lead": "Hardware keys:",
+    "text": "If you use YubiKeys for SSH, a pilot of yubikey-agent v0.2.0 post-quantum keys is reasonable in a test environment."
    },
    {
-    "lead": "Test upcoming SSH and TLS defaults.",
-    "text": "Try the OpenSSH and OpenSSL development-tree changes in a lab, and do not rely on them in production until they ship in a release."
+    "lead": "Inventory:",
+    "text": "Add SSHFP records to your DNS-based host key verification inventory, since hybrid PQ key types are getting record types."
    }
   ],
-  "takeNote": "The take points are interpretation, not official guidance from the vendors or projects cited.",
+  "takeNote": "All points are interpretation, not official guidance from the cited sources.",
   "brief": {
-   "situation": "A cloud provider added quantum-resistant key support, and a major network provider warned of a March 2027 browser cutoff for certain certificate keys.",
-   "why": "Certificate and key-management choices made now may need to change within months.",
-   "action": "Ask for an inventory of certificate authority key types and of services that encrypt secrets with RSA, with a plan for each."
+   "situation": "Secure-shell software under development added support for quantum-resistant signing keys, and a major messaging app began rolling out quantum-resistant encryption.",
+   "why": "Quantum-resistant tools are moving from research into products, so planning for them is becoming practical.",
+   "action": "Ask the security team to track the next release of the secure-shell software and plan a small pilot."
   }
  },
  "timeline": [
@@ -1381,6 +1372,91 @@ window.QREADY_DATA = /*DATA-START*/{
   }
  ],
  "newsArchive": [
+  {
+   "from": "2026-12-07",
+   "to": "2026-12-14",
+   "headline": "AWS KMS ML-KEM and P-256 CA deadline",
+   "ribbon": "Browsers reject P-256 CA keys Mar 2027; AWS KMS adds ML-KEM",
+   "lede": "Two vendor posts gave practitioners concrete migration steps this week. Development-tree changes in OpenSSH and OpenSSL show where defaults are heading, but they are commits, not releases.",
+   "items": [
+    {
+     "date": "2026-12-07",
+     "title": "AWS KMS supports ML-KEM keys to replace RSA encryption",
+     "tag": "act",
+     "tagLabel": "release",
+     "body": "AWS says AWS KMS now supports ML-KEM keys. Its security blog post shows how to use them in place of RSA keys when encrypting data keys and other secrets.",
+     "sources": [
+      {
+       "label": "AWS Security blog",
+       "url": "https://aws.amazon.com/blogs/security/using-ml-kem-keys-in-aws-kms-to-replace-rsa-encryption/"
+      }
+     ]
+    },
+    {
+     "date": "2026-12-07",
+     "title": "OpenSSH development tree enables ssh-mldsa87-p384 by default",
+     "tag": "info",
+     "tagLabel": "dev tree",
+     "body": "A commit in the OpenSSH development tree enables ssh-mldsa87-p384 in the default proposal, preferenced after ssh-mldsa44-ed25519. A later commit adds it to the allowed CA signature algorithms. These changes are expected in a future release and are not shipped yet.",
+     "sources": [
+      {
+       "label": "OpenSSH commit: default proposal",
+       "url": "https://github.com/openssh/openssh-portable/commit/acb35033def774efcce941b470adba3a8aed7bda"
+      },
+      {
+       "label": "OpenSSH commit: CA signature algorithms",
+       "url": "https://github.com/openssh/openssh-portable/commit/b99a212a5767db0e72a74904006e5dfb31fc8db8"
+      }
+     ]
+    },
+    {
+     "date": "2026-12-08",
+     "title": "OpenSSL development tree adds TLS support for MLKEM1024X448",
+     "tag": "info",
+     "tagLabel": "dev tree",
+     "body": "The OpenSSL development tree merged TLS support for MLKEM1024X448, a hybrid KEM newly registered by IANA. The old name X448MLKEM1024 remains supported, and the hybrid is not initially slated to be marked FIPS approved.",
+     "sources": [
+      {
+       "label": "OpenSSL commit",
+       "url": "https://github.com/openssl/openssl/commit/18d04d527e0b91a00d84ac7a323160ccc937984a"
+      }
+     ]
+    },
+    {
+     "date": "2026-12-11",
+     "title": "Cloudflare cites March 2027 browser cutoff for P-256 CA keys",
+     "tag": "act",
+     "tagLabel": "deadline",
+     "body": "Cloudflare states that browsers will start rejecting P-256 CA keys starting in March 2027. It describes how it is upgrading domain cryptography and steps customers can take.",
+     "sources": [
+      {
+       "label": "Cloudflare blog",
+       "url": "https://blog.cloudflare.com/pq-your-domain/"
+      }
+     ]
+    }
+   ],
+   "take": [
+    {
+     "lead": "Check CA key types.",
+     "text": "If your web PKI uses P-256 CA keys, plan for the March 2027 browser cutoff Cloudflare cites."
+    },
+    {
+     "lead": "Review RSA key wrapping.",
+     "text": "Applications that encrypt secrets with RSA keys in AWS KMS can evaluate ML-KEM keys as an alternative."
+    },
+    {
+     "lead": "Test upcoming SSH and TLS defaults.",
+     "text": "Try the OpenSSH and OpenSSL development-tree changes in a lab, and do not rely on them in production until they ship in a release."
+    }
+   ],
+   "takeNote": "The take points are interpretation, not official guidance from the vendors or projects cited.",
+   "brief": {
+    "situation": "A cloud provider added quantum-resistant key support, and a major network provider warned of a March 2027 browser cutoff for certain certificate keys.",
+    "why": "Certificate and key-management choices made now may need to change within months.",
+    "action": "Ask for an inventory of certificate authority key types and of services that encrypt secrets with RSA, with a plan for each."
+   }
+  },
   {
    "from": "2026-11-30",
    "to": "2026-12-06",
